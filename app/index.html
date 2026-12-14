@@ -293,6 +293,24 @@ textarea.code{width:100%;height:200px;font-family:ui-monospace,monospace;font-si
 @media (max-width:560px){.top{gap:6px;padding:0 10px}.bname{display:none}.top .btn{padding:6px 9px;font-size:13px;white-space:nowrap}.top .iconbtn{flex:none}.top .mobileSwitch{flex:none}.top .mobileSwitch button{padding:5px 8px;white-space:nowrap}.top .brand{flex:none}}
 @media (max-width:560px){#bList,#bPulpit{font-size:0!important}#bList::after{content:'목록';font-size:13px}#bPulpit::after{content:'원고';font-size:13px}#bSet .lbl{display:none}#bSet{padding:5px 8px}.top{overflow-x:auto;scrollbar-width:none}}
 @media (max-width:380px){.top .btn{padding:5px 7px;font-size:12.5px}}
+/* 1.4 화면 맞춤 */
+.brk{display:none}
+.stabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.stabs::-webkit-scrollbar{display:none}
+.stabs button.t{white-space:nowrap;flex:none}
+@media (max-width:560px){
+  .top{height:100px;flex-wrap:wrap;align-content:center;row-gap:8px;padding:0 10px;overflow:visible}
+  .main{height:calc(100% - 100px)}
+  .brk{display:block;flex-basis:100%;height:0}
+  .top .mobileSwitch{flex:1}.top .mobileSwitch button{flex:1;padding:7px 8px;font-size:14px}
+  .top .btn{flex:1 1 0;min-width:0;justify-content:center;text-align:center;padding:7px 2px}
+  .top .btn{height:38px;box-sizing:border-box}
+  #bSet{flex:0 0 44px;padding:0}
+  .rwrap{padding:12px 12px 150px}.head{padding:14px 14px}.tinput{font-size:22px}
+  .footer{padding:8px 10px}.fbar{padding:8px 10px;gap:8px}
+  .stabs .zbtn{display:none}
+  .lhead{padding:10px 12px 8px;gap:6px}
+}
+@media (min-width:561px) and (max-width:1100px){.stabs button.t{padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -300,6 +318,7 @@ textarea.code{width:100%;height:200px;font-family:ui-monospace,monospace;font-si
   <div class="brand"><div class="mark"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.2 5.2 7.6 4.6 4 4.8v13.4c3.6-.2 6.2.4 8 1.7 1.8-1.3 4.4-1.9 8-1.7V4.8c-3.6-.2-6.2.4-8 1.7z"/><path d="M12 6.5v13.4"/></svg></div><span class="bname">렉시오<small>읽고 · 묵상하고 · 전하다</small></span></div>
   <div class="mobileSwitch seg"><button id="mL" class="on">성경</button><button id="mR">설교</button></div>
   <div class="title" id="topTitle"></div>
+  <span class="brk"></span>
   <span class="status local hideNarrow" id="status"><span class="dot"></span>준비 중</span>
   <button class="btn ghost hideNarrow" id="bLeft" title="성경 화면 넓게/좁게/접기">↔ 성경 화면</button>
   <button class="btn" id="bList">설교 목록</button>
@@ -480,7 +499,7 @@ const saveView=()=>ls.set("sw.view",{book:ST.book,ch:ST.ch,prim:ST.prim,cmp:ST.c
 function renderLeft(){
   const L=$("#left");
   if(!SQL||!bibles().length){L.innerHTML=welcomeHTML();bindWelcome();return}
-  if(!ST.prim||!byLabel(ST.prim)){const s=LIB.find(x=>x.kind==="s")||bibles().find(x=>/개역개정/.test(x.label))||bibles().find(x=>/개역한글|새번역|우리말|쉬운|현대인|공동|한글/.test(x.label))||bibles()[0];ST.prim=s.label}
+  if(!ST.prim||!byLabel(ST.prim)){const s=LIB.find(x=>x.kind==="s"&&/개역/.test(x.label))||bibles().find(x=>/개역개정/.test(x.label))||bibles().find(x=>/개역한글|새번역|우리말|쉬운|현대인|공동|한글/.test(x.label))||bibles()[0];ST.prim=s.label}
   ST.cmp=ST.cmp.filter(l=>byLabel(l)&&l!==ST.prim);
   if(missing()){L.innerHTML=`<div class="empty" style="margin-top:40px"><span class="spin"></span> 자료를 여는 중…</div>`;need().then(()=>{if(!missing())renderLeft()});return}
   const bk=BOOKS[ST.book-1];
@@ -609,7 +628,7 @@ function renderStudy(){
   if(ST.tab==="cmt")return renderCmt(B);
   if(ST.tab==="find")return renderFind(B);
   if(ST.tab==="xref")return renderXref(B);
-  if(!ST.word){B.innerHTML=`<div class="empty">${LIB.some(x=>x.kind==="s")?"본문의 <b>단어</b>를 누르면 원어 뜻, 개역개정 번역 용례, 같은 원어가 쓰인 구절이 여기에 나타납니다.":"단어별 원어 연결은 <b>개역개정S</b>(스트롱 코드) 파일을 불러오면 쓸 수 있습니다."}</div>`;return}
+  if(!ST.word){B.innerHTML=`<div class="empty">${LIB.some(x=>x.kind==="s")?document.querySelector(".w[data-s]")?"본문의 <b>단어</b>를 누르면 원어 뜻, 번역 용례, 같은 원어가 쓰인 구절이 여기에 나타납니다.":"단어를 눌러 원어를 보려면 위 성경 목록에서 <b>"+esc(LIB.filter(x=>x.kind==="s").map(x=>x.label).join("</b> 또는 <b>"))+"</b>을(를) 고르세요.":"단어를 누르면 원어 뜻이 나오게 하려면 <b>자료실 → 원어</b>에서 스트롱 성경을 받으세요.<br><button class=\"btn sm primary\" id=\"oGet\" style=\"margin-top:10px\">자료실 열기</button>"}</div>`;const og=$("#oGet");og&&(og.onclick=openLibrary);return}
   const s=ST.word,L=s[0],n=+s.slice(1);
   if(ST.tab==="orig"){
     const e=(L==="H"?LEX.H:LEX.G)||{};const d=e[n];
