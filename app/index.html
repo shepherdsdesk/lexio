@@ -305,6 +305,7 @@ textarea.code{width:100%;height:200px;font-family:ui-monospace,monospace;font-si
   <button class="btn" id="bList">설교 목록</button>
   <button class="btn" id="bExport">내보내기</button>
   <button class="btn" id="bPulpit" title="큰 글씨로 설교 원고 보기 (강단·아이패드)">설교 원고 보기</button>
+  <button class="btn" id="bLib" title="성경·주석·관주 내려받기">자료실</button>
   <button class="btn" id="bSet" title="설정 · 성경 자료 · 화면 꾸미기"><span class="gear">⚙︎</span><span class="lbl">설정</span></button>
 </div>
 <div class="main" id="main">
@@ -412,7 +413,7 @@ async function initSQL(){
 
 /* 자료 목록 */
 const LIB=[]; // {name,label,kind:'b'|'s'|'c',size,bytes,db}
-function kindOf(n){const e=n.split(".").pop().toLowerCase();return e==="sdb"?"s":e==="cdb"?"c":"b"}
+function kindOf(n){const e=n.split(".").pop().toLowerCase();return e==="sdb"?"s":e==="cdb"?"c":e==="xdb"?"x":"b"}
 // 맥에서 고른 파일은 한글 이름이 자모로 분리(NFD)되어 오므로 완성형(NFC)으로 맞춥니다
 const nfc=s=>typeof s==="string"?s.normalize("NFC"):s;
 function labelOf(n){return nfc(decName(n)).replace(/\.(bdb|sdb|cdb)$/i,"")}
@@ -420,7 +421,7 @@ function isOrig(it){return /BHS|LXX|SBL|WLC|Byz|히브리어|헬라어|^TR\b/i.t
 function openDB(it){if(!it.db){if(!it.bytes)throw new Error("not loaded: "+it.label);it.db=new SQL.Database(new Uint8Array(it.bytes));it.bytes=null}return it.db}
 const isOpen=it=>!!(it&&(it.db||it.bytes));
 const saveMeta=()=>ls.set("sw.libmeta",LIB.map(({name,label,kind,size})=>({name,label,kind,size})));
-function neededLabels(){const s=LIB.find(x=>x.kind==="s");const set=new Set([ST.prim,plainLabel(),s&&s.label]);if(ST.mode==="cmp")ST.cmp.forEach(l=>set.add(l));if(ST.tab==="cmt"&&!ST.studyMin&&ST.cmt)set.add(ST.cmt);set.delete(undefined);set.delete(null);return set}
+function neededLabels(){const set=new Set([ST.prim,plainLabel()]);idxFiles().forEach(f=>set.add(f.label));if(ST.mode==="cmp")ST.cmp.forEach(l=>set.add(l));if(ST.tab==="cmt"&&!ST.studyMin&&ST.cmt)set.add(ST.cmt);if(ST.tab==="xref"&&!ST.studyMin&&xrefs()[0])set.add(xrefs()[0].label);set.delete(undefined);set.delete(null);return set}
 let needBusy=null;
 async function need(extra){
   const want=neededLabels();(extra||[]).forEach(l=>want.add(l));
@@ -434,7 +435,8 @@ const missing=extra=>{const want=neededLabels();(extra||[]).forEach(l=>want.add(
 const needsBaptismFix=it=>S.baptism==="세례"&&it.kind!=="c"&&/[가-힣]/.test(it.label)&&!/킹흠정|한글킹/.test(it.label);
 const fixBaptism=v=>typeof v==="string"?v.replace(/침례/g,"세례").replace(/浸禮/g,"洗禮"):v;
 function q(it,sql,params){if(!isOpen(it))return[];const st=openDB(it).prepare(sql);st.bind(params||[]);const out=[];const fx=needsBaptismFix(it);while(st.step()){const r=st.get();out.push(fx?r.map(fixBaptism):r)}st.free();return out}
-const bibles=()=>LIB.filter(x=>x.kind!=="c");
+const bibles=()=>LIB.filter(x=>x.kind==="b"||x.kind==="s");
+const xrefs=()=>LIB.filter(x=>x.kind==="x");
 const comms=()=>LIB.filter(x=>x.kind==="c");
 const byLabel=l=>LIB.find(x=>x.label===l);
 
@@ -450,11 +452,13 @@ function parseTagged(t){
   if(last<t.length)out.push({w:t.slice(last),s:null});return out;
 }
 const cleanTagged=t=>t.replace(/<W[^>]*>/g,"");
+// 스트롱 색인: 개역개정S가 있으면 그것으로, 없으면 원어(스트롱) 파일들을 모두 묶어서
+function idxFiles(){const ss=LIB.filter(x=>x.kind==="s");const k=ss.find(x=>/개역/.test(x.label));return k?[k]:ss}
 async function buildIndex(){
-  const it=LIB.find(x=>x.kind==="s");if(!it||IDX.building||(IDX.ready&&IDX.label===it.label))return;
-  IDX.building=true;if(!isOpen(it))await need();await wait(30);if(!isOpen(it)){IDX.building=false;return}
+  const files=idxFiles();if(!files.length||IDX.building)return;const key=files.map(f=>f.label).join("+");if(IDX.ready&&IDX.key===key)return;
+  IDX.building=true;if(files.some(f=>!isOpen(f)))await need(files.map(f=>f.label));await wait(30);if(files.some(f=>!isOpen(f))){IDX.building=false;return}
   const occ={},ko={};
-  const rows=q(it,"select book,chapter,verse,btext from Bible");
+  const rows=[];for(const f of files)for(const r of q(f,"select book,chapter,verse,btext from Bible"))rows.push(r);
   for(const [b,c,v,t] of rows){
     for(const tk of parseTagged(t||"")){
       if(!tk.s||/^[HG]0$/.test(tk.s))continue;
@@ -464,7 +468,7 @@ async function buildIndex(){
     }
   }
   for(const k in occ)occ[k]=[...new Set(occ[k])];
-  Object.assign(IDX,{occ,ko,ready:true,building:false,label:it.label});
+  Object.assign(IDX,{occ,ko,ready:true,building:false,key,labels:files.map(f=>f.label),label:files.length>1?"원어 본문":files[0].label});
 }
 
 /* ============ 상태 ============ */
@@ -506,6 +510,7 @@ function renderLeft(){
       <button class="t ${ST.tab==="orig"?"on":""}" data-t="orig">원어</button>
       <button class="t ${ST.tab==="occ"?"on":""}" data-t="occ">용례·관련 구절</button>
       <button class="t ${ST.tab==="cmt"?"on":""}" data-t="cmt">주석</button>
+      <button class="t ${ST.tab==="xref"?"on":""}" data-t="xref">관주</button>
       <button class="t ${ST.tab==="find"?"on":""}" data-t="find">검색</button>
       <span style="flex:1"></span>
       <button class="zbtn" data-zs="-1" title="연구 창 글자 작게">가−</button><button class="zbtn" data-zs="1" title="연구 창 글자 크게">가+</button>
@@ -603,6 +608,7 @@ function renderStudy(){
   const B=$("#sbody");if(!B)return;
   if(ST.tab==="cmt")return renderCmt(B);
   if(ST.tab==="find")return renderFind(B);
+  if(ST.tab==="xref")return renderXref(B);
   if(!ST.word){B.innerHTML=`<div class="empty">${LIB.some(x=>x.kind==="s")?"본문의 <b>단어</b>를 누르면 원어 뜻, 개역개정 번역 용례, 같은 원어가 쓰인 구절이 여기에 나타납니다.":"단어별 원어 연결은 <b>개역개정S</b>(스트롱 코드) 파일을 불러오면 쓸 수 있습니다."}</div>`;return}
   const s=ST.word,L=s[0],n=+s.slice(1);
   if(ST.tab==="orig"){
@@ -617,7 +623,7 @@ function renderStudy(){
      <div class="def"><div class="k">뜻 (Strong)</div>${linkify(esc(d[3]||"—"))}</div>
      ${d[4]?`<div class="def"><div class="k">KJV 번역</div>${esc(d[4])}</div>`:""}
      ${d[5]?`<div class="def"><div class="k">어원</div>${linkify(esc(d[5]))}</div>`:""}`:`<div class="muted">${LEX.H?"사전에 없는 번호입니다.":"사전을 불러오는 중…"}</div>`}
-     <div class="def"><div class="k">개역개정은 이렇게 옮겼습니다</div>${ko.length?`<div class="usage">${ko.map(([w,c])=>`<span>${esc(w)}<i>${c}</i></span>`).join("")}</div>`:(IDX.ready?"—":`<span class="spin"></span> 색인을 만드는 중…`)}</div>
+     <div class="def"><div class="k">${esc(IDX.label||"이 성경")}에서는 이렇게 옮겼습니다</div>${ko.length?`<div class="usage">${ko.map(([w,c])=>`<span>${esc(w)}<i>${c}</i></span>`).join("")}</div>`:(IDX.ready?"—":`<span class="spin"></span> 색인을 만드는 중…`)}</div>
      <div class="links">${lnk.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`).join("")}</div>
      <div class="row" style="margin-top:6px"><button class="btn sm" id="wNote">연구 메모에 넣기</button><button class="btn sm" id="wOcc">관련 구절 보기 →</button></div>`;
     B.querySelectorAll("[data-sn]").forEach(a=>a.onclick=()=>{ST.word=a.dataset.sn;renderStudy()});
@@ -625,10 +631,10 @@ function renderStudy(){
     $("#wOcc").onclick=()=>{ST.tab="occ";renderStudyTabs();renderStudy()};
   }else if(ST.tab==="occ"){
     if(!IDX.ready){B.innerHTML=`<div class="empty"><span class="spin"></span> 용례 색인을 만드는 중입니다…</div>`;buildIndex().then(renderStudy);return}
-    const list=IDX.occ[s]||[];const it=LIB.find(x=>x.kind==="s");
+    const list=IDX.occ[s]||[];const idxL=(IDX.labels||[]).map(byLabel).filter(Boolean);
     const show=list.slice(0,120);
     B.innerHTML=`<div class="small muted" style="margin-bottom:6px"><span class="sn">${s}</span>이 원어가 쓰인 구절 ${list.length}개${list.length>120?" (처음 120개)":""}</div>`+
-     show.map(k=>{const b=Math.floor(k/1e6),c=Math.floor(k/1e3)%1000,v=k%1000;const r=q(it,"select btext from Bible where book=? and chapter=? and verse=?",[b,c,v]);const t=r.length?r[0][0]:"";
+     show.map(k=>{const b=Math.floor(k/1e6),c=Math.floor(k/1e3)%1000,v=k%1000;let r=[];for(const f of idxL){r=q(f,"select btext from Bible where book=? and chapter=? and verse=?",[b,c,v]);if(r.length)break}const t=r.length?r[0][0]:"";
        const pl=plainLabel();const pr=pl?q(byLabel(pl),"select btext from Bible where book=? and chapter=? and verse=?",[b,c,v]):[];
        const html=wordsHTML(t,pr.length?pr[0][0]:null).replace(/<span class="w[^"]*" data-s="([^"]+)">(.*?)<\/span>/g,(m,k,x)=>k===s?`<mark>${x}</mark>`:x);
        return `<div class="occ" data-k="${k}"><b>${ref(b,c,v)}</b>${html}</div>`}).join("");
@@ -752,7 +758,7 @@ async function addFiles(fl){
   if(n&&window.LX_onFilesAdded)window.LX_onFilesAdded(fl);
   if(n){toast(n+"개 자료를 넣었습니다");if(LIB.some(x=>x.kind==="s"))buildIndex().then(()=>{if(ST.word)renderStudy()});renderLeft();if($("#setModal"))openSettings()}
 }
-function sortLib(a,b){const o=x=>x.kind==="s"?0:x.kind==="c"?3:isOrig(x)?2:/[가-힣]/.test(x.label)?1:1.5;return o(a)-o(b)||a.label.localeCompare(b.label,"ko")}
+function sortLib(a,b){const o=x=>x.kind==="s"?0:x.kind==="x"?4:x.kind==="c"?3:isOrig(x)?2:/[가-힣]/.test(x.label)?1:1.5;return o(a)-o(b)||a.label.localeCompare(b.label,"ko")}
 
 /* ============ 설교 데이터 ============ */
 let SER=null,LIST=ls.get("sw.list",[]); // LIST: [{id,title,passage,date,place,updated}]
@@ -936,8 +942,10 @@ function renderFooter(){
   F.innerHTML=`<div class="fbar"><div class="meter"><div class="bar"><i class="${cls}" style="width:${pct}%"></i></div>
    <div class="lbl">원고 <b>${chars.toLocaleString()}자</b> · 약 <b>${min.toFixed(1)}분</b> / 목표 ${goal}분 <span class="muted">(분당 ${S.cpm}자 기준)</span>${min>goal*1.02?` · <span style="color:var(--warn)">${Math.round((min-goal)*S.cpm).toLocaleString()}자 넘침</span>`:min<goal*.8&&chars?` · <span class="muted">${Math.round((goal-min)*S.cpm).toLocaleString()}자 더 쓸 수 있음</span>`:""}</div></div>
    <button class="btn" id="fNew">+ 새 설교</button></div>
+   ${backupNudge()}
    <div class="credit"><a href="${SITE}" target="_blank" rel="noopener">렉시오</a> · 만든 사람 이세진 목사 · 의견과 고칠 점은 <a href="mailto:contact@mokyangdesk.com?subject=%EB%A0%89%EC%8B%9C%EC%98%A4%20%ED%94%BC%EB%93%9C%EB%B0%B1">contact@mokyangdesk.com</a> <button class="linkbtn" id="cpMail">주소 복사</button></div>`;
   $("#cpMail").onclick=()=>copyText("contact@mokyangdesk.com","이메일 주소를 복사했습니다");
+  const nb=$("#nudgeBak");nb&&(nb.onclick=()=>{openExport();setTimeout(()=>{const b=$("#xBak");b&&b.scrollIntoView({block:"center"})},50)});
   $("#fNew").onclick=()=>{SER=newSermon();saveLocal();renderRight();$("#topTitle").textContent="새 설교";toast("새 설교를 시작합니다")};
 }
 
@@ -1092,7 +1100,7 @@ function openExport(){
   $("#xImp").onclick=()=>$("#bakIn").click();
   if(canDL()){$("#xDoc").onclick=()=>download(nm+".doc","﻿"+docHTML(),"application/msword");
     $("#xTxt").onclick=()=>download(nm+".txt","﻿"+plainText(),"text/plain;charset=utf-8");
-    $("#xBak").onclick=()=>download("렉시오_백업_"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(LIST.map(m=>ls.get("sw.s."+m.id,null)).filter(Boolean)),"application/json")}
+    $("#xBak").onclick=()=>{try{localStorage.setItem("sw.lastBackup",String(Date.now()))}catch(e){}return download("렉시오_백업_"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(LIST.map(m=>ls.get("sw.s."+m.id,null)).filter(Boolean)),"application/json")}}
 }
 function openPulpit(){
   const p=SER.passage;let size=ls.get("sw.pSize",30);let dark=ls.get("sw.pDark",false);
@@ -1137,8 +1145,8 @@ function openList(){
 function openSettings(){hideSelPop();
   const fmt=n=>n>1048576?(n/1048576).toFixed(1)+"MB":Math.round(n/1024)+"KB";
   modal("설정 · 성경 자료",`
-   <div class="drop" id="drop"><b>성경 파일을 여기에 끌어 놓거나</b><br><button class="btn primary" id="sPick" style="margin-top:8px">파일 고르기</button><div class="small muted" style="margin-top:6px">.bdb(성경) · .sdb(스트롱 코드 성경) · .cdb(주석) — ${window.LX_HOST?"이 기기와 내 구글 드라이브에만 보관됩니다":"이 기기 안에만 저장됩니다"}</div></div>
-   <div class="flist">${LIB.length?LIB.map(x=>`<div class="fitem"><span class="kind ${x.kind}">${x.kind==="s"?"원어연결":x.kind==="c"?"주석":isOrig(x)?"원어":"성경"}</span><span class="nm">${esc(x.label)}</span><span class="small muted">${fmt(x.size||0)}</span><button class="iconbtn" data-rmf="${esc(x.name)}" title="빼기">✕</button></div>`).join(""):`<div class="empty">아직 불러온 자료가 없습니다.</div>`}</div>
+   <div class="drop" id="drop"><b>성경 파일을 여기에 끌어 놓거나</b><br><button class="btn primary" id="sPick" style="margin-top:8px">파일 고르기</button><div class="small muted" style="margin-top:6px"><b>자료실</b>에서 무료 성경·주석·관주를 받을 수도 있습니다 · .bdb(성경) · .sdb(스트롱 코드 성경) · .cdb(주석) — ${window.LX_HOST?"이 기기와 내 구글 드라이브에만 보관됩니다":"이 기기 안에만 저장됩니다"}</div></div>
+   <div class="flist">${LIB.length?LIB.map(x=>`<div class="fitem"><span class="kind ${x.kind}">${x.kind==="s"?"원어연결":x.kind==="c"?"주석":x.kind==="x"?"관주":isOrig(x)?"원어":"성경"}</span><span class="nm">${esc(x.label)}</span><span class="small muted">${fmt(x.size||0)}</span><button class="iconbtn" data-rmf="${esc(x.name)}" title="빼기">✕</button></div>`).join(""):`<div class="empty">아직 불러온 자료가 없습니다.</div>`}</div>
    <h3 style="margin:22px 0 4px;font-size:15px">읽기·쓰기 설정</h3>
    <div class="setrow"><span class="l">본문 글꼴</span><select class="sel" id="oFont">${["Noto Serif KR","Gowun Batang","Nanum Myeongjo","Noto Sans KR"].map(f=>`<option ${S.readFont===f?"selected":""} value="${f}">${{"Noto Serif KR":"본명조 (기본)","Gowun Batang":"고운바탕","Nanum Myeongjo":"나눔명조","Noto Sans KR":"본고딕"}[f]}</option>`).join("")}</select></div>
    <div class="setrow"><span class="l">성경 글자 크기<small>성경 화면 위쪽 ‘가− 가+’로도 바꿀 수 있습니다</small></span><span><input type="range" id="oRS" min="14" max="30" value="${S.readSize}"> <b id="oRSv">${S.readSize}</b></span></div>
@@ -1176,7 +1184,7 @@ function openSettings(){hideSelPop();
   $("#oNight").onchange=e=>{S.night=e.target.checked;applySettings()};
   bindAppAI();
   const og=$("#oGuide");og&&(og.onchange=()=>{const v=og.value.trim();S.aiGuide=(v===SYS_DEFAULT.trim())?"":v;applySettings();if(!v)og.value=SYS_DEFAULT;toast("AI 지침을 저장했습니다")});
-  $("#oBap").onchange=e=>{S.baptism=e.target.value;applySettings();IDX.ready=false;IDX.label=null;renderLeft();buildIndex().then(()=>{if(ST.word)renderStudy()})};
+  $("#oBap").onchange=e=>{S.baptism=e.target.value;applySettings();IDX.ready=false;IDX.label=null;IDX.key=null;renderLeft();buildIndex().then(()=>{if(ST.word)renderStudy()})};
 }
 function showRight(r){$("#main").classList.toggle("showRight",r);$("#mL").classList.toggle("on",!r);$("#mR").classList.toggle("on",r)}
 
@@ -1231,10 +1239,145 @@ function bindStudyGrip(){
 }
 
 /* ============ 시작 ============ */
+
+/* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
+const LX_VERSION="1.4.0";
+const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
+const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
+const HAO="https://bible.helloao.org";
+// 처음부터 들어 있는 공개 성경 (app/bible 폴더)
+const BUILTIN=[{f:"KRV.bdb",label:"개역한글"},{f:"BSB.bdb",label:"BSB"},{f:"WLC.bdb",label:"WLC 히브리어"},{f:"TR.bdb",label:"TR 헬라어"}];
+// 자료실 목록 — 모두 퍼블릭 도메인이거나 자유 라이선스
+const CATALOG=[
+ {g:"성경",id:"loc-kjv",label:"KJV",src:"local",f:"KJV.bdb",ext:"bdb",size:"5MB",lic:"KJV (CrossWire, GPL)",desc:"킹제임스 성경 (1769)"},
+ {g:"성경",id:"loc-asv",label:"ASV",src:"local",f:"ASV.bdb",ext:"bdb",size:"5MB",lic:"퍼블릭 도메인",desc:"American Standard Version (1901)"},
+ {g:"성경",id:"loc-ylt",label:"YLT",src:"local",f:"YLT.bdb",ext:"bdb",size:"5MB",lic:"퍼블릭 도메인",desc:"Young's Literal Translation — 직역"},
+ {g:"성경",id:"loc-darby",label:"Darby",src:"local",f:"Darby.bdb",ext:"bdb",size:"5MB",lic:"퍼블릭 도메인",desc:"Darby Bible (1889)"},
+ {g:"성경",id:"hao-webp",label:"WEB",src:"hao-tr",hid:"ENGWEBP",ext:"bdb",size:"7MB",lic:"퍼블릭 도메인",desc:"World English Bible — 현대 영어"},
+ {g:"성경",id:"hao-lsv",label:"LSV",src:"hao-tr",hid:"eng_lsv",ext:"bdb",size:"7MB",lic:"CC BY-SA 4.0",desc:"Literal Standard Version — 현대 영어 직역"},
+ {g:"성경",id:"hao-kor1910",label:"한글 성경 1910",src:"hao-tr",hid:"kor_old",ext:"bdb",size:"7MB",lic:"퍼블릭 도메인",desc:"1910년 『셩경젼셔』 — 옛 한글 성경"},
+ {g:"원어",id:"hao-il-ot",label:"원어 구약 히브리어 (스트롱)",src:"hao-il",range:[1,39],ext:"sdb",size:"약 8MB · 1~2분",lic:"BSB 행간 자료 (퍼블릭 도메인)",desc:"단어를 누르면 원어 뜻이 열리는 히브리어 구약"},
+ {g:"원어",id:"hao-il-nt",label:"원어 신약 헬라어 (스트롱)",src:"hao-il",range:[40,66],ext:"sdb",size:"약 3MB · 1분",lic:"BSB 행간 자료 (퍼블릭 도메인)",desc:"단어를 누르면 원어 뜻이 열리는 헬라어 신약"},
+ {g:"관주",id:"hao-xref",label:"관주 (OpenBible)",src:"hao-x",hid:"open-cross-ref",ext:"xdb",size:"약 10MB · 2분",lic:"CC BY 4.0 · OpenBible.info",desc:"구절마다 연결된 구절 34만 개 — 관주 탭에서 보기"},
+ {g:"주석",id:"hao-calvin",label:"칼빈 주석 (영문)",src:"hao-c",hid:"john-calvin",ext:"cdb",size:"약 30MB · 1분",lic:"퍼블릭 도메인",desc:"John Calvin's Commentaries — 개혁주의 고전"},
+ {g:"주석",id:"hao-mh",label:"매튜 헨리 주석 (영문)",src:"hao-c",hid:"matthew-henry",ext:"cdb",size:"약 1~2분",lic:"퍼블릭 도메인",desc:"Matthew Henry — 설교자를 위한 경건한 주석"},
+ {g:"주석",id:"hao-gill",label:"존 길 주석 (영문)",src:"hao-c",hid:"john-gill",ext:"cdb",size:"약 1~2분",lic:"퍼블릭 도메인",desc:"John Gill — 침례교 칼빈주의, 유대 문헌에 밝음"},
+ {g:"주석",id:"hao-kd",label:"카일·델리취 구약 주석 (영문)",src:"hao-c",hid:"keil-delitzsch",ext:"cdb",size:"약 1~2분",lic:"퍼블릭 도메인",desc:"Keil & Delitzsch — 구약 원문 주해"},
+ {g:"주석",id:"hao-jfb",label:"JFB 주석 (영문)",src:"hao-c",hid:"jamieson-fausset-brown",ext:"cdb",size:"약 1~2분",lic:"퍼블릭 도메인",desc:"Jamieson-Fausset-Brown — 간결한 절별 주석"},
+ {g:"주석",id:"hao-clarke",label:"아담 클라크 주석 (영문)",src:"hao-c",hid:"adam-clarke",ext:"cdb",size:"약 1~2분",lic:"퍼블릭 도메인",desc:"Adam Clarke — 웨슬리 전통"},
+ {g:"주석",id:"hao-geneva",label:"제네바 성경 주 (영문)",src:"hao-c",hid:"geneva",ext:"cdb",size:"약 1분",lic:"퍼블릭 도메인",desc:"Geneva Bible Notes (1599) — 종교개혁자들의 난외주"},
+ {g:"주석",id:"hao-barnes",label:"반즈 신약 주석 (영문)",src:"hao-c",hid:"barnes",ext:"cdb",size:"약 30초",lic:"퍼블릭 도메인",desc:"Barnes' Notes — 신약"},
+ {g:"주석",id:"hao-tyndale",label:"틴데일 스터디 노트 (영문)",src:"hao-c",hid:"tyndale",ext:"cdb",size:"약 1~2분",lic:"CC BY-SA 4.0 · Tyndale House",desc:"Tyndale Open Study Notes — 현대 복음주의 스터디 노트"}
+];
+const catName=c=>"lib:"+c.id+"."+c.ext;
+const haveCat=c=>LIB.some(x=>x.name===catName(c)||x.label===c.label);
+
+// 저장 공간 보호 · 오프라인
+function keepStorage(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+function regSW(){try{if(location.protocol==="https:"&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
+
+// 백업 알림
+function backupNudge(){
+  const has=LIST.some(m=>(m.chars||0)>0||m.title);if(!has)return"";
+  let last=0;try{last=+localStorage.getItem("sw.lastBackup")||0}catch(e){}
+  const days=last?Math.floor((Date.now()-last)/864e5):null;
+  if(days!==null&&days<14)return"";
+  return `<div class="credit" style="margin-top:4px">${days===null?"원고를 아직 백업하지 않았습니다":`마지막 백업 후 ${days}일이 지났습니다`} — 원고는 이 기기에만 있습니다. <button class="linkbtn" id="nudgeBak">지금 백업하기</button></div>`;
+}
+
+// 공개 성경 기본 넣기 (처음 한 번)
+async function ensureBuiltins(){
+  if(!SQL)return;let done=ls.get("sw.builtinDone",[]);const todo=BUILTIN.filter(b=>!done.includes(b.f)&&!LIB.some(x=>x.label===b.label));
+  if(!todo.length)return;
+  let n=0;
+  for(const b of todo){
+    try{const r=await fetch(ASSET+"bible/"+b.f);if(!r.ok)throw 0;const bytes=await r.arrayBuffer();
+      const name="builtin:"+b.f;const ok=await IDB.put({name,label:b.label,kind:"b",size:bytes.byteLength,bytes});
+      if(ok){LIB.push({name,label:b.label,kind:"b",size:bytes.byteLength,bytes:null,db:null});n++}
+      done.push(b.f);ls.set("sw.builtinDone",done)}catch(e){console.warn("기본 성경",b.f,e)}
+  }
+  if(n){LIB.sort(sortLib);saveMeta();if(!ST.prim||!byLabel(ST.prim)){const k=byLabel("개역한글");if(k)ST.prim=k.label}renderLeft();toast(`공개 성경 ${n}가지를 넣었습니다`)}
+}
+
+// 작업 풀
+async function pool(items,limit,fn,onStep){let i=0,doneN=0;const errs=[];const run=async()=>{while(i<items.length){const k=i++;try{await fn(items[k])}catch(e){errs.push(e)}doneN++;onStep&&onStep(doneN,items.length)}};await Promise.all(Array.from({length:Math.min(limit,items.length)},run));return errs}
+async function getJ(u,tries=3){for(let t=0;t<tries;t++){try{const r=await fetch(u);if(r.ok)return await r.json();if(r.status===404)return null}catch(e){}await wait(600*(t+1))}throw new Error("받지 못함: "+u)}
+const flat=c=>Array.isArray(c)?c.map(flat).join(""):c==null?"":typeof c==="string"?c:typeof c==="object"?(c.text!=null?String(c.text):c.content?flat(c.content):c.lineBreak?" ":""):String(c);
+function makeDB(rows,kind){const d=new SQL.Database();d.run("create table Bible(book int, chapter int, verse int, btext text)");d.run("begin");const st=d.prepare("insert into Bible values(?,?,?,?)");for(const r of rows)st.run(r);st.free();d.run("commit");d.run("create index i on Bible(book,chapter,verse)");const u=d.export();d.close();return u}
+
+let LIBJOB=null;
+async function fetchCatalog(c,prog){
+  if(c.src==="local"){const r=await fetch(ASSET+"bible/"+c.f);if(!r.ok)throw new Error("파일을 받지 못했습니다");return new Uint8Array(await r.arrayBuffer())}
+  if(c.src==="hao-tr"){prog(0,1);const j=await getJ(`${HAO}/api/${c.hid}/complete.json`);const rows=[];
+    for(const bk of j.books){const b=bookNo(bk.id);if(!b)continue;for(const ch of bk.chapters){const C=ch.chapter;for(const it of C.content||[]){if(it.type==="verse"){const t=flat(it.content).replace(/\s+/g," ").trim();if(t)rows.push([b,C.number,it.number,t])}}}}
+    prog(1,1);return makeDB(rows)}
+  if(c.src==="hao-c"){const bj=await getJ(`${HAO}/api/c/${c.hid}/books.json`);const jobs=[];
+    for(const bk of bj.books){const b=bookNo(bk.id);if(!b)continue;for(let ch=bk.firstChapterNumber||1;ch<=(bk.lastChapterNumber||bk.numberOfChapters);ch++)jobs.push([bk.id,b,ch])}
+    const rows=[];const errs=await pool(jobs,8,async([id,b,ch])=>{if(LIBJOB&&LIBJOB.stop)throw new Error("stop");const j=await getJ(`${HAO}/api/c/${c.hid}/${id}/${ch}.json`);if(!j)return;const C=j.chapter;
+      if(C.introduction){const t=flat(C.introduction).trim();if(t)rows.push([b,ch,0,esc(t).replace(/\n+/g,"<br>")])}
+      for(const it of C.content||[]){if(it.type!=="verse")continue;const t=(Array.isArray(it.content)?it.content.map(flat).join("\n"):flat(it.content)).trim();if(t)rows.push([b,ch,it.number,esc(t).replace(/\n{2,}/g,"<br><br>").replace(/\n/g,"<br>")])}},prog);
+    if(LIBJOB&&LIBJOB.stop)throw new Error("멈췄습니다");if(errs.length>jobs.length*0.05)throw new Error(`${errs.length}개 장을 받지 못했습니다. 잠시 뒤 다시 해 보세요`);
+    return makeDB(rows)}
+  if(c.src==="hao-il"){const jobs=[];for(let b=c.range[0];b<=c.range[1];b++)for(let ch=1;ch<=BOOKS[b-1][2];ch++)jobs.push([USFM[b-1],b,ch]);const rows=[];
+    const errs=await pool(jobs,8,async([id,b,ch])=>{if(LIBJOB&&LIBJOB.stop)throw new Error("stop");const j=await getJ(`${HAO}/api/d/bsb-interlinear/${id}/${ch}.json`);if(!j)return;
+      for(const v of j.chapter.content||[]){const ws=(v.words||[]).slice().sort((a,b)=>(a.pos||0)-(b.pos||0));const t=ws.map(w=>{const m=/([HG])0*(\d+)/.exec(w.strongs||"");return (w.text||"")+(m?`<W${m[1]}${m[2]}>`:"")}).join(" ").trim();if(t)rows.push([b,ch,v.verse,t])}},prog);
+    if(LIBJOB&&LIBJOB.stop)throw new Error("멈췄습니다");if(errs.length>jobs.length*0.05)throw new Error(`${errs.length}개 장을 받지 못했습니다. 잠시 뒤 다시 해 보세요`);return makeDB(rows)}
+  if(c.src==="hao-x"){const jobs=[];for(let b=1;b<=66;b++)for(let ch=1;ch<=BOOKS[b-1][2];ch++)jobs.push([USFM[b-1],b,ch]);const rows=[];
+    const errs=await pool(jobs,8,async([id,b,ch])=>{if(LIBJOB&&LIBJOB.stop)throw new Error("stop");const j=await getJ(`${HAO}/api/d/${c.hid}/${id}/${ch}.json`);if(!j)return;
+      for(const v of j.chapter.content||[]){const refs=(v.references||[]).slice().sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,40).map(r=>[bookNo(r.book),r.chapter,r.verse,r.endVerse||0,r.score||0]).filter(r=>r[0]);if(refs.length)rows.push([b,ch,v.verse,JSON.stringify(refs)])}},prog);
+    if(LIBJOB&&LIBJOB.stop)throw new Error("멈췄습니다");if(errs.length>jobs.length*0.05)throw new Error(`${errs.length}개 장을 받지 못했습니다. 잠시 뒤 다시 해 보세요`);return makeDB(rows)}
+  throw new Error("알 수 없는 자료")
+}
+async function getCatalog(c){
+  if(LIBJOB)return toast("다른 자료를 받는 중입니다. 끝난 뒤에 눌러 주세요");
+  if(!SQL){await initSQL();if(!SQL)return toast("데이터 엔진을 불러오지 못했습니다")}
+  LIBJOB={id:c.id,done:0,total:0,stop:false};drawLibrary();
+  try{
+    const u=await fetchCatalog(c,(d,t)=>{LIBJOB.done=d;LIBJOB.total=t;const el=document.querySelector(`[data-prog="${c.id}"]`);if(el)el.textContent=t>1?`받는 중 ${Math.round(d/t*100)}% (${d}/${t})`:"받는 중…"});
+    const name=catName(c);const ok=await IDB.put({name,label:c.label,kind:c.ext==="sdb"?"s":c.ext==="cdb"?"c":c.ext==="xdb"?"x":"b",size:u.byteLength,bytes:u});
+    if(!ok)throw new Error("기기 저장 공간이 부족합니다");
+    const kind=c.ext==="sdb"?"s":c.ext==="cdb"?"c":c.ext==="xdb"?"x":"b";const i=LIB.findIndex(x=>x.label===c.label);if(i>=0)LIB.splice(i,1);
+    LIB.push({name,label:c.label,kind,size:u.byteLength,bytes:null,db:null});LIB.sort(sortLib);saveMeta();
+    toast(`${c.label}을(를) 받았습니다`);if(kind==="s")buildIndex().then(()=>{if(ST.word)renderStudy()});renderLeft();
+  }catch(e){toast(String(e.message||e),4000)}
+  LIBJOB=null;drawLibrary();
+}
+function openLibrary(){hideSelPop&&hideSelPop();
+  modal("자료실",`<p class="small muted" style="margin:0 0 10px">누구나 자유롭게 쓸 수 있는 성경·원어·관주·주석입니다. <b>받기</b>를 누르면 이 기기에 저장되고, 그다음부터는 인터넷 없이도 열립니다. 주석과 원어·관주는 <a href="https://bible.helloao.org" target="_blank" rel="noopener">Free Use Bible API</a>에서 받아 옵니다.</p><div id="libList"></div>
+   <p class="small muted" style="margin-top:12px">개역개정·새번역·ESV·NIV 같은 저작권 자료는 자료실에 없습니다. 정식으로 가지신 파일은 ⚙︎ 설정에서 직접 넣어 쓰세요.</p>`);
+  drawLibrary();
+}
+function drawLibrary(){
+  const L=$("#libList");if(!L)return;const groups=["성경","원어","관주","주석"];
+  L.innerHTML=groups.map(g=>`<h3 style="margin:16px 0 6px;font-size:14.5px">${g}</h3><div class="flist">${CATALOG.filter(c=>c.g===g).map(c=>{const has=haveCat(c);const busy=LIBJOB&&LIBJOB.id===c.id;
+    return `<div class="fitem"><span class="nm">${esc(c.label)}<br><span class="small muted" style="font-weight:400">${esc(c.desc)} · ${esc(c.lic)} · ${esc(c.size)}</span></span>
+     ${busy?`<span class="small" data-prog="${c.id}">받는 중…</span><button class="btn sm ghost" data-stop>멈추기</button>`:has?`<span class="kind s">받음</span><button class="btn sm ghost" data-del="${c.id}">지우기</button>`:`<button class="btn sm primary" data-get="${c.id}" ${LIBJOB?"disabled":""}>받기</button>`}</div>`}).join("")}</div>`).join("");
+  L.querySelectorAll("[data-get]").forEach(b=>b.onclick=()=>getCatalog(CATALOG.find(c=>c.id===b.dataset.get)));
+  L.querySelectorAll("[data-stop]").forEach(b=>b.onclick=()=>{if(LIBJOB)LIBJOB.stop=true});
+  L.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent="정말 지우기";return}const c=CATALOG.find(x=>x.id===b.dataset.del);const i=LIB.findIndex(x=>x.name===catName(c)||x.label===c.label);if(i>=0){const it=LIB[i];try{it.db&&it.db.close()}catch(e){}LIB.splice(i,1);await IDB.del(it.name)}saveMeta();renderLeft();drawLibrary();toast("지웠습니다")});
+}
+
+// 관주 탭
+function renderXref(B){
+  const xs=xrefs();
+  if(!xs.length){B.innerHTML=`<div class="empty">관주 자료가 없습니다.<br><button class="btn sm primary" id="xGet" style="margin-top:10px">자료실에서 관주 받기</button></div>`;$("#xGet").onclick=openLibrary;return}
+  const it=xs[0];if(!isOpen(it)){B.innerHTML=`<div class="empty"><span class="spin"></span> 관주를 여는 중…</div>`;need([it.label]).then(()=>{if(ST.tab==="xref")renderStudy()});return}
+  const v=ST.sel?Math.min(ST.sel.a,ST.sel.b):null;
+  if(!v){B.innerHTML=`<div class="empty">절 번호를 누르면 그 절과 연결된 구절이 여기에 나타납니다.</div>`;return}
+  const r=q(it,"select btext from Bible where book=? and chapter=? and verse=?",[ST.book,ST.ch,v]);
+  let refs=[];try{refs=r.length?JSON.parse(r[0][0]):[]}catch(e){}
+  if(!refs.length){B.innerHTML=`<div class="empty">${ref(ST.book,ST.ch,v)}에 연결된 구절이 없습니다.</div>`;return}
+  const lab=ST.prim;
+  B.innerHTML=`<div class="small muted" style="margin-bottom:6px"><b style="color:var(--ink)">${ref(ST.book,ST.ch,v)}</b>과 연결된 구절 ${refs.length}개 <span class="muted">(OpenBible.info, 많이 연결된 순)</span> <button class="btn sm" id="xNote" style="margin-left:6px">메모에 넣기</button></div>`+
+   refs.map(([b,c,v1,v2])=>{const t=[];for(let k=v1;k<=(v2||v1)&&k<v1+4;k++){const s=verseText(lab,b,c,k);if(s)t.push(s)}return `<div class="occ" data-k="${b*1e6+c*1e3+v1}"><b>${ref(b,c,v1,v2||v1)}</b>${esc(t.join(" ")).slice(0,260)}</div>`}).join("");
+  B.querySelectorAll(".occ").forEach(o=>o.onclick=()=>{const k=+o.dataset.k;ST.book=Math.floor(k/1e6);ST.ch=Math.floor(k/1e3)%1000;go(k%1000)});
+  $("#xNote").onclick=()=>appendNote(`[관주 ${ref(ST.book,ST.ch,v)}] ${refs.slice(0,20).map(([b,c,v1,v2])=>ref(b,c,v1,v2||v1)).join(", ")}`);
+}
+
 async function start(){
   applySettings();bindSplit();bindSelTools();
   if(window.lexioApp&&window.lexioApp.onMenu)window.lexioApp.onMenu(k=>{if(k==="selNote")selToNote();if(k==="selIns")selToSermon();if(k==="pulpit")openPulpit();if(k==="settings")openSettings()});
-  $("#bList").onclick=openList;$("#bExport").onclick=openExport;$("#bPulpit").onclick=openPulpit;$("#bSet").onclick=openSettings;
+  $("#bList").onclick=openList;$("#bLib").onclick=openLibrary;$("#bExport").onclick=openExport;$("#bPulpit").onclick=openPulpit;$("#bSet").onclick=openSettings;
   $("#bLeft").onclick=()=>{S.leftMode=(S.leftMode+1)%3;applySettings()};
   $("#mL").onclick=()=>showRight(false);$("#mR").onclick=()=>showRight(true);
   $("#bakIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importBackup(f)};
@@ -1253,6 +1396,7 @@ async function start(){
   ST.prim=nfc(ST.prim);ST.cmp=(ST.cmp||[]).map(nfc);ST.cmt=nfc(ST.cmt);FIND.label=nfc(FIND.label);
   LIB.sort(sortLib);saveMeta();
   renderLeft();
+  if(!IS_APP&&!window.LX_HOST){ensureBuiltins();keepStorage();regSW()}
   if(LIB.some(x=>x.kind==="s"))setTimeout(()=>buildIndex().then(()=>{if(ST.word)renderStudy()}),300);
   // Claude 기능
   cap("db").then(async d=>{if(!d)return;const u=await cap("user");let id=null;try{id=u&&await u.id()}catch(e){}if(!id)return;CAP.db=d;CAP.uid=id;await pullRemote();
