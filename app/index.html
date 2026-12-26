@@ -1301,7 +1301,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.1";
+const LX_VERSION="1.4.2";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -1334,6 +1334,26 @@ const haveCat=c=>LIB.some(x=>x.name===catName(c)||x.label===c.label);
 
 // 저장 공간 보호 · 오프라인
 function keepStorage(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+// 새 버전 자동 반영 — 켜 둔 채로 있어도, 다시 열 때도
+let UPD_PENDING=false;
+async function checkUpdate(){
+  if(UPD_PENDING||!navigator.onLine)return;
+  try{const r=await fetch("index.html",{cache:"reload"});if(!r.ok)return;const t=await r.text();
+    const m=/const LX_VERSION="([^"]+)"/.exec(t);if(!m||m[1]===LX_VERSION)return;
+    UPD_PENDING=true;try{const reg=await navigator.serviceWorker?.getRegistration();reg&&reg.update()}catch(e){}
+    applyUpdate(m[1])}catch(e){}
+}
+function typing(){const a=document.activeElement;return a&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT")}
+function applyUpdate(v){
+  const go=()=>{try{SER&&saveLocal()}catch(e){}location.reload()};
+  if(document.hidden||!typing())return go();
+  // 글을 쓰는 중이면 방해하지 않고, 손을 뗐을 때 바꿉니다
+  toast(`새 버전 ${v}이 나왔습니다. 쓰기를 멈추면 저절로 바뀝니다`,4000);
+  let idle=null;const arm=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(!typing())go();else arm()},60000)};
+  document.addEventListener("input",arm,true);document.addEventListener("focusout",()=>setTimeout(()=>{if(!typing())go()},1500),true);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)go()});arm();
+}
+function autoUpdate(){checkUpdate();setInterval(checkUpdate,15*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});addEventListener("online",checkUpdate)}
 function regSW(){try{if(location.protocol==="https:"&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
 
 // 백업 알림
@@ -1520,7 +1540,7 @@ async function start(){
   ST.prim=nfc(ST.prim);ST.cmp=(ST.cmp||[]).map(nfc);ST.cmt=nfc(ST.cmt);FIND.label=nfc(FIND.label);
   LIB.sort(sortLib);saveMeta();
   renderLeft();
-  if(!IS_APP&&!window.LX_HOST){ensureBuiltins();keepStorage();regSW()}
+  if(!IS_APP&&!window.LX_HOST){ensureBuiltins();keepStorage();regSW();autoUpdate()}
   if(LIB.some(x=>x.kind==="s"))setTimeout(()=>buildIndex().then(()=>{if(ST.word)renderStudy()}),300);
   // Claude 기능
   cap("db").then(async d=>{if(!d)return;const u=await cap("user");let id=null;try{id=u&&await u.id()}catch(e){}if(!id)return;CAP.db=d;CAP.uid=id;await pullRemote();
