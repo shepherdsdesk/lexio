@@ -293,6 +293,36 @@ textarea.code{width:100%;height:200px;font-family:ui-monospace,monospace;font-si
 @media (max-width:560px){.top{gap:6px;padding:0 10px}.bname{display:none}.top .btn{padding:6px 9px;font-size:13px;white-space:nowrap}.top .iconbtn{flex:none}.top .mobileSwitch{flex:none}.top .mobileSwitch button{padding:5px 8px;white-space:nowrap}.top .brand{flex:none}}
 @media (max-width:560px){#bList,#bPulpit{font-size:0!important}#bList::after{content:'목록';font-size:13px}#bPulpit::after{content:'원고';font-size:13px}#bSet .lbl{display:none}#bSet{padding:5px 8px}.top{overflow-x:auto;scrollbar-width:none}}
 @media (max-width:380px){.top .btn{padding:5px 7px;font-size:12.5px}}
+/* 부호 패널 */
+.right{position:relative}
+.symTab{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:30;writing-mode:vertical-rl;letter-spacing:.2em;padding:14px 7px;border:1px solid var(--line2);border-right:none;border-radius:10px 0 0 10px;background:var(--paper);color:var(--ink2);font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow)}
+.symTab:hover{color:var(--accent)}
+.symOpen .symTab{display:none}
+.symPanel{position:absolute;top:0;right:0;bottom:0;width:300px;max-width:88vw;z-index:31;background:var(--paper);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.06);display:none;flex-direction:column}
+.symOpen .symPanel{display:flex}
+@media (min-width:1101px){.symOpen .rscroll,.symOpen .footer{margin-right:300px}}
+.symHead{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.symHead b{font-size:15px}
+.symHead .small{flex:1}
+.symBody{flex:1;overflow:auto;padding:4px 14px 20px}
+.symSec h4{margin:16px 0 8px;font-size:12.5px;color:var(--ink2);font-weight:700;display:flex;align-items:center;gap:6px}
+.symSec h4 .sp{flex:1}
+.symGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.symBtn{height:54px;border:1px solid var(--line);border-radius:9px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0 2px;min-width:0}
+.symBtn:hover{border-color:var(--accent2);background:var(--accentSoft)}
+.symBtn .g{font-size:18px;line-height:1.1;color:var(--ink);font-family:var(--read)}
+.symBtn .n{font-size:10.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.symNote{font-size:11.5px;color:var(--ink3);line-height:1.55;margin:6px 0 0}
+.symRef{font-size:12.5px;line-height:1.9;color:var(--ink2);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.symRef code{font-family:var(--read);color:var(--ink);font-size:13.5px}
+.abbrRow{display:grid;grid-template-columns:54px 1fr 30px;gap:6px;margin-bottom:6px}
+.abbrRow input{border:1px solid var(--line2);border-radius:8px;padding:6px 8px;background:var(--panel);min-width:0;text-align:center}
+.abbrRow input.w{text-align:left}
+.symChk{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:var(--ink2);margin-top:8px;line-height:1.5}
+@media (max-width:900px){.symTab{top:auto;bottom:110px;transform:none}
+  .symPanel{top:auto;left:0;width:auto;max-width:none;height:44%;border-left:none;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.08)}
+  .symOpen .footer{display:none}.symOpen .rscroll{padding-bottom:44vh}
+  .symGrid{grid-template-columns:repeat(6,1fr)}.symBtn{height:48px}.symHead .small{display:none}.symHead b{flex:1}}
 /* 1.4 화면 맞춤 */
 .brk{display:none}
 .stabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.stabs::-webkit-scrollbar{display:none}
@@ -332,6 +362,8 @@ textarea.code{width:100%;height:200px;font-family:ui-monospace,monospace;font-si
   <section class="right" id="right">
     <div class="rscroll" id="rscroll"><div class="rwrap" id="rwrap"></div></div>
     <div class="footer" id="footer"></div>
+    <button class="symTab" id="symTab" title="문장 부호 · 신앙 약어 · 원고 표시">부호</button>
+    <aside class="symPanel" id="symPanel" aria-label="부호 패널"></aside>
   </section>
 </div>
 <input type="file" id="fileIn" multiple accept=".bdb,.sdb,.cdb" class="hidden">
@@ -978,8 +1010,8 @@ function ctxText(){
   const p=SER.passage;let t=`[설교 정보]\n제목: ${SER.title||"(미정)"}\n종류: ${typeName()||"-"} / 구조: ${structName()||"-"} / 예배: ${SER.place||"-"} / 목표 ${SER.minutes}분 (약 ${(SER.minutes*S.cpm).toLocaleString()}자)\n중심 메시지: ${SER.bigIdea||"(미정)"}\n`;
   if(p&&LIB.length){t+=`\n[설교 본문: ${p.label} (개역개정)]\n`;const label=(LIB.find(x=>/개역개정/.test(x.label)&&x.kind!=="c")||{}).label||ST.prim;for(let v=p.v1;v<=p.v2;v++){const s=verseText(label,p.b,p.c,v);if(s)t+=`${v} ${s}\n`}}
   else if(p)t+=`\n[설교 본문] ${p.label}\n`;
-  if(SER.notes)t+=`\n[목사님의 연구 메모]\n${SER.notes.slice(0,4000)}\n`;
-  t+=`\n[설교 순서와 현재 원고]\n`+SER.blocks.map((b,i)=>`${i+1}. ${b.title}${b.text?`\n${b.text.slice(0,1500)}`:" (아직 비어 있음)"}`).join("\n\n");
+  if(SER.notes)t+=`\n[목사님의 연구 메모]\n${expandAbbr(SER.notes.slice(0,4000))}\n`;
+  t+=`\n[설교 순서와 현재 원고]\n`+SER.blocks.map((b,i)=>`${i+1}. ${b.title}${b.text?`\n${expandAbbr(b.text.slice(0,1500))}`:" (아직 비어 있음)"}`).join("\n\n");
   return t;
 }
 const AI_TASKS={
@@ -1083,14 +1115,14 @@ function plainText(){
   const p=SER.passage;let t=`${SER.title||"제목 없는 설교"}\n${p?"본문: "+p.label+"\n":""}${SER.date?SER.date:""}${SER.place?" · "+SER.place:""}\n`;
   if(p&&LIB.length){const label=(LIB.find(x=>/개역개정/.test(x.label)&&x.kind!=="c")||{}).label||ST.prim;const ts=[];for(let v=p.v1;v<=p.v2;v++){const s=verseText(label,p.b,p.c,v);if(s)ts.push(v+" "+s)}if(ts.length)t+="\n"+ts.join("\n")+"\n"}
   if(SER.bigIdea)t+=`\n중심 메시지: ${SER.bigIdea}\n`;
-  t+=SER.blocks.map(b=>`\n■ ${b.title}\n${b.text}`).join("\n");return t;
+  t+=SER.blocks.map(b=>`\n■ ${b.title}\n${b.text}`).join("\n");return expandAbbr(t);
 }
 function docHTML(){
   const p=SER.passage;
   return `<html><head><meta charset="utf-8"><style>body{font-family:'바탕',Batang,serif;font-size:13pt;line-height:1.9}h1{font-size:18pt;margin:0}.m{color:#666;font-size:10.5pt}h3{font-size:12pt;color:#1f4e5f;margin:18pt 0 4pt}p{margin:0 0 8pt;white-space:pre-wrap}</style></head><body>
   <h1>${esc(SER.title||"제목 없는 설교")}</h1><div class="m">${p?esc(p.label)+" · ":""}${esc(SER.date||"")} ${esc(SER.place||"")}</div>
   ${SER.bigIdea?`<p><b>중심 메시지:</b> ${esc(SER.bigIdea)}</p>`:""}
-  ${SER.blocks.map(b=>`<h3>${esc(b.title)}</h3>${(b.text||"").split(/\n{2,}/).map(x=>`<p>${esc(x)}</p>`).join("")}`).join("")}</body></html>`;
+  ${SER.blocks.map(b=>`<h3>${esc(b.title)}</h3>${expandAbbr(b.text||"").split(/\n{2,}/).map(x=>`<p>${esc(x)}</p>`).join("")}`).join("")}</body></html>`;
 }
 function claudePrompt(){return `${sysText()}\n\n${ctxText()}\n\n[요청] 위 설교의 비어 있는 블록을 채우고, 이미 쓴 부분은 문장을 다듬어 전체 설교 원고를 목표 분량에 맞게 완성해 주세요. 블록 제목을 ■로 표시해 주세요.`}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||"복사했습니다")}catch(e){showCopyBox(t)}}
@@ -1129,7 +1161,7 @@ function openPulpit(){
   el.innerHTML=`<div class="pbar"><span class="sp">${esc(SER.title||"")}</span><button class="btn sm" data-z="-">가−</button><button class="btn sm" data-z="+">가+</button><button class="btn sm" data-d>밤/낮</button><button class="btn sm primary" data-x>닫기</button></div>
    <div class="pdoc"><h1>${esc(SER.title||"제목 없는 설교")}</h1><div class="pp">${p?esc(p.label):""}</div>
    ${ptxt?`<div class="pt" style="opacity:.8;margin-bottom:1em">${ptxt}</div>`:""}
-   ${SER.blocks.map(b=>`<h4>${esc(b.title)}</h4><div class="pt">${esc(b.text||"")}</div>`).join("")}</div>`;
+   ${SER.blocks.map(b=>`<h4>${esc(b.title)}</h4><div class="pt">${esc(expandAbbr(b.text||""))}</div>`).join("")}</div>`;
   document.body.appendChild(el);draw();
   el.onclick=e=>{const t=e.target;if(t.dataset.z){size=Math.max(16,Math.min(60,size+(t.dataset.z==="+"?2:-2)));ls.set("sw.pSize",size);draw()}if(t.hasAttribute("data-d")){dark=!dark;ls.set("sw.pDark",dark);el.classList.toggle("dark",dark)}if(t.hasAttribute("data-x"))el.remove()};
 }
@@ -1260,7 +1292,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.0";
+const LX_VERSION="1.4.1";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -1393,10 +1425,74 @@ function renderXref(B){
   $("#xNote").onclick=()=>appendNote(`[관주 ${ref(ST.book,ST.ch,v)}] ${refs.slice(0,20).map(([b,c,v1,v2])=>ref(b,c,v1,v2||v1)).join(", ")}`);
 }
 
+/* ================= 부호 패널 (1.4.1) ================= */
+const ABBR_DEFAULT=[["Θ","하나님"],["Ⓙ","예수님"],["Χ","그리스도"],["Ⓢ","성령님"],["✝","십자가"],["Ⓖ","복음"],["Ⓒ","교회"],["Ⓦ","말씀"]];
+let ABBR=ls.get("sw.abbr",null)||ABBR_DEFAULT.map(x=>x.slice());
+const SYM={
+ punct:[[".","마침표"],["?","물음표"],["!","느낌표"],[",","쉼표"],["·","가운뎃점"],[":","쌍점"],["/","빗금"],["……","줄임표"],["~","물결표"],["—","줄표"],["-","붙임표"],["※","참고표"]],
+ pair:[["“","”","큰따옴표"],["‘","’","작은따옴표"],["(",")","소괄호"],["[","]","대괄호"],["『","』","겹낫표"],["「","」","홑낫표"],["《","》","겹화살괄호"],["〈","〉","홑화살괄호"]],
+ mark:[["★","강조"],["◎","핵심 문장"],["▶","본문 읽기"],["◆","예화"],["▷","적용"],["☞","참조 구절"],["∨","잠깐 쉼"],["∥","길게 쉼"]],
+ num:[["Ⅰ","대지 1"],["Ⅱ","대지 2"],["Ⅲ","대지 3"],["Ⅳ","대지 4"],["①","소지 1"],["②","소지 2"],["③","소지 3"],["④","소지 4"],["㉠","ㄱ"],["㉡","ㄴ"],["㉢","ㄷ"],["•","항목"]],
+ rel:[["→","그래서"],["⇒","결론"],["↔","대조"],["∴","그러므로"],["∵","왜냐하면"],["=","같다"],["≠","다르다"],["vs","비교"]]
+};
+let lastField=null;
+document.addEventListener("focusin",e=>{const t=e.target;if(t.closest&&t.closest("#rwrap")&&(t.tagName==="TEXTAREA"||(t.tagName==="INPUT"&&(t.type==="text"||!t.getAttribute("type")))))lastField=t});
+document.addEventListener("focusout",e=>{const t=e.target;if(t===lastField){t._s=t.selectionStart;t._e=t.selectionEnd}});
+function symField(){
+  if(lastField&&lastField.isConnected)return lastField;
+  if(lastTA&&lastTA.isConnected)return lastTA;
+  const all=[...document.querySelectorAll("#rwrap .block textarea")];return all.find(x=>!x.value.trim())||all[all.length-1]||null;
+}
+function symInsert(open,close){
+  const f=symField();if(!f){toast("원고를 쓰는 칸을 먼저 눌러 주세요");return}
+  const focused=document.activeElement===f;
+  const a=focused?f.selectionStart:(f._s??f.value.length),b=focused?f.selectionEnd:(f._e??a);
+  const sel=f.value.slice(a,b);const ins=close!=null?open+sel+close:open;
+  f.value=f.value.slice(0,a)+ins+f.value.slice(b);
+  const caret=close!=null&&!sel?a+open.length:a+ins.length;
+  f.dispatchEvent(new Event("input"));
+  try{f.focus({preventScroll:true});f.setSelectionRange(caret,caret)}catch(e){}
+  f._s=f._e=caret;
+}
+function expandAbbr(t){if(!t||!ls.get("sw.abbrExpand",true))return t;for(const [k,v] of ABBR.slice().sort((x,y)=>y[0].length-x[0].length))if(k&&v)t=t.split(k).join(v);return t}
+function symBtn(g,n,attrs){return `<button class="symBtn" ${attrs} title="${esc(n)}"><span class="g">${esc(g)}</span><span class="n">${esc(n)}</span></button>`}
+let ABBR_EDIT=false;
+function renderSym(){
+  const P=$("#symPanel");if(!P)return;
+  const sec=(t,html,extra="")=>`<div class="symSec"><h4><span class="sp">${t}</span>${extra}</h4>${html}</div>`;
+  const abbr=ABBR_EDIT?`<div id="abbrEd">${ABBR.map(([k,v],i)=>`<div class="abbrRow"><input data-k="${i}" value="${esc(k)}" maxlength="4" placeholder="부호"><input class="w" data-v="${i}" value="${esc(v)}" placeholder="낱말"><button class="iconbtn" data-del="${i}" title="지우기">✕</button></div>`).join("")}
+     <div style="display:flex;gap:6px;margin-top:4px"><button class="btn sm" id="abAdd">+ 더하기</button><button class="btn sm ghost" id="abReset">처음대로</button><span style="flex:1"></span><button class="btn sm primary" id="abDone">저장</button></div></div>`
+    :`<div class="symGrid">${ABBR.filter(x=>x[0]).map(([k,v])=>symBtn(k,v,`data-ins="${esc(k)}"`)).join("")}</div>
+     <label class="symChk"><input type="checkbox" id="abExp" ${ls.get("sw.abbrExpand",true)?"checked":""}> 복사·내보내기·원고 보기에서는 원래 낱말로 풀어 씁니다</label>`;
+  P.innerHTML=`<div class="symHead"><b>부호</b><span class="small muted">누르면 커서 자리에 들어갑니다</span><button class="iconbtn" id="symX" title="닫기">✕</button></div>
+  <div class="symBody">
+   ${sec("신앙 약어",abbr,ABBR_EDIT?"":`<button class="linkbtn" id="abEdit">고치기</button>`)}
+   ${sec("문장 부호",`<div class="symGrid">${SYM.punct.map(([g,n])=>symBtn(g,n,`data-ins="${esc(g)}"`)).join("")}</div>`)}
+   ${sec("묶음 부호",`<div class="symGrid">${SYM.pair.map(([o,c,n])=>symBtn(o+" "+c,n,`data-ins="${esc(o)}" data-close="${esc(c)}"`)).join("")}</div><p class="symNote">글자를 골라 놓고 누르면 그 글자를 감쌉니다.</p>`)}
+   ${sec("설교 원고 표시",`<div class="symGrid">${SYM.mark.map(([g,n])=>symBtn(g,n,`data-ins="${esc(g)} "`)).join("")}</div><p class="symNote">강단에서 읽을 때 보는 표시입니다. 원고 보기 화면에도 그대로 나옵니다.</p>`)}
+   ${sec("번호 · 대지",`<div class="symGrid">${SYM.num.map(([g,n])=>symBtn(g,n,`data-ins="${esc(g)} "`)).join("")}</div>`)}
+   ${sec("흐름 · 관계",`<div class="symGrid">${SYM.rel.map(([g,n])=>symBtn(g,n,`data-ins="${esc(g)}"`)).join("")}</div>`)}
+   ${sec("성경 인용 쓰는 법",`<div class="symRef"><code>요 3:16</code> 한 절<br><code>요 3:16-18</code> 이어진 절<br><code>요 3:16, 18</code> 떨어진 절<br><code>요 3:16; 4:1</code> 다른 장<br><code>요 3-4장</code> 여러 장</div>`)}
+  </div>`;
+  P.querySelectorAll(".symBtn").forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>symInsert(b.dataset.ins,b.dataset.close!=null?b.dataset.close:null)});
+  $("#symX").onclick=()=>toggleSym(false);
+  const ex=$("#abExp");ex&&(ex.onchange=()=>ls.set("sw.abbrExpand",ex.checked));
+  const ed=$("#abEdit");ed&&(ed.onclick=()=>{ABBR_EDIT=true;renderSym()});
+  if(ABBR_EDIT){
+    P.querySelectorAll("[data-k]").forEach(i=>i.oninput=()=>{ABBR[+i.dataset.k][0]=i.value.trim()});
+    P.querySelectorAll("[data-v]").forEach(i=>i.oninput=()=>{ABBR[+i.dataset.v][1]=i.value.trim()});
+    P.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ABBR.splice(+b.dataset.del,1);renderSym()});
+    $("#abAdd").onclick=()=>{ABBR.push(["",""]);renderSym();const r=P.querySelectorAll("[data-k]");r[r.length-1].focus()};
+    $("#abReset").onclick=()=>{ABBR=ABBR_DEFAULT.map(x=>x.slice());renderSym()};
+    $("#abDone").onclick=()=>{ABBR=ABBR.filter(x=>x[0]&&x[1]);ls.set("sw.abbr",ABBR);ABBR_EDIT=false;renderSym();toast("약어를 저장했습니다")};
+  }
+}
+function toggleSym(on){const R=$("#right");on=on==null?!R.classList.contains("symOpen"):on;R.classList.toggle("symOpen",on);ls.set("sw.symOpen",on);if(on)renderSym()}
+
 async function start(){
   applySettings();bindSplit();bindSelTools();
   if(window.lexioApp&&window.lexioApp.onMenu)window.lexioApp.onMenu(k=>{if(k==="selNote")selToNote();if(k==="selIns")selToSermon();if(k==="pulpit")openPulpit();if(k==="settings")openSettings()});
-  $("#bList").onclick=openList;$("#bLib").onclick=openLibrary;$("#bExport").onclick=openExport;$("#bPulpit").onclick=openPulpit;$("#bSet").onclick=openSettings;
+  $("#bList").onclick=openList;$("#bLib").onclick=openLibrary;$("#symTab").onclick=()=>toggleSym(true);if(ls.get("sw.symOpen",false))toggleSym(true);$("#bExport").onclick=openExport;$("#bPulpit").onclick=openPulpit;$("#bSet").onclick=openSettings;
   $("#bLeft").onclick=()=>{S.leftMode=(S.leftMode+1)%3;applySettings()};
   $("#mL").onclick=()=>showRight(false);$("#mR").onclick=()=>showRight(true);
   $("#bakIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importBackup(f)};
