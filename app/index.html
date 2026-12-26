@@ -550,6 +550,8 @@ function renderLeft(){
     <div class="row">
       <select class="sel" id="primSel" title="기본 번역본">${bibles().map(x=>`<option ${x.label===ST.prim?"selected":""} value="${esc(x.label)}">${esc(x.label)}${x.kind==="s"?" · 원어연결":""}</option>`).join("")}</select>
       ${ST.mode==="cmp"?`<span class="muted small">함께 보기</span>`:""}
+      <span style="flex:1"></span>
+      ${NAV_BACK.length?`<button class="btn sm" id="navBack" title="건너뛰기 전에 보던 곳으로 돌아갑니다">← 돌아가기 · ${esc(navLabel(NAV_BACK[NAV_BACK.length-1]))}</button>`:""}
     </div>
     ${ST.mode==="cmp"?`<div class="chips" id="cmpChips">${bibles().filter(x=>x.label!==ST.prim).map(x=>`<button class="chip ${ST.cmp.includes(x.label)?"on":""}" data-l="${esc(x.label)}">${esc(x.label)}</button>`).join("")}</div>`:""}
   </div>
@@ -569,7 +571,8 @@ function renderLeft(){
     </div>
     <div class="sbody" id="sbody"></div>
   </div>`;
-  $("#bkSel").onchange=e=>{ST.book=+e.target.value;ST.ch=1;go()};
+  $("#bkSel").onchange=e=>{jumpTo(+e.target.value,1)};
+  const nb=$("#navBack");nb&&(nb.onclick=navBack);
   $("#chSel").onchange=e=>{ST.ch=+e.target.value;go()};
   $("#pv").onclick=()=>step(-1);$("#nx").onclick=()=>step(1);
   $("#findBtn").onclick=()=>{ST.tab="find";ST.studyMin=false;saveView();renderStudyTabs();renderStudy();setTimeout(()=>{const i=$("#fq");i&&i.focus()},30)};
@@ -585,6 +588,12 @@ function renderLeft(){
 }
 function renderStudyTabs(){document.querySelectorAll(".stabs .t").forEach(b=>b.classList.toggle("on",b.dataset.t===ST.tab));$("#study").classList.toggle("min",ST.studyMin)}
 function step(d){let b=ST.book,c=ST.ch+d;if(c<1){b--;if(b<1)return;c=BOOKS[b-1][2]}if(c>BOOKS[b-1][2]){b++;if(b>66)return;c=1}ST.book=b;ST.ch=c;go()}
+// 보던 곳 기억하기 — 관주·용례·검색·본문으로 건너뛴 뒤 돌아오기
+let NAV_BACK=[];
+function navHere(){const t=$("#ltext");return {b:ST.book,c:ST.ch,sel:ST.sel?{...ST.sel}:null,top:t?t.scrollTop:0}}
+function jumpTo(b,c,v,v2){const h=navHere();if(h.b!==b||h.c!==c||!h.sel||h.sel.a!==v){NAV_BACK.push(h);if(NAV_BACK.length>30)NAV_BACK.shift()}ST.book=b;ST.ch=c;if(v2&&v2!==v){ST.sel={a:v,b:v2};saveView();renderLeft();setTimeout(()=>{const el=document.querySelector(`[data-v="${v}"]`);el&&el.scrollIntoView({block:"center"})},30)}else go(v)}
+function navBack(){const h=NAV_BACK.pop();if(!h)return;ST.book=h.b;ST.ch=h.c;ST.sel=h.sel;saveView();renderLeft();setTimeout(()=>{const t=$("#ltext");if(t)t.scrollTop=h.top},30)}
+const navLabel=h=>`${BOOKS[h.b-1][1]||BOOKS[h.b-1][0]} ${h.c}${h.sel?":"+h.sel.a:"장"}`;
 function go(v){ST.sel=v?{a:v,b:v}:null;saveView();renderLeft();if(v)setTimeout(()=>{const el=document.querySelector(`[data-v="${v}"]`);el&&el.scrollIntoView({block:"center"})},30)}
 function chapterRows(label,b,c){const it=byLabel(label);if(!it)return[];try{return q(it,"select verse,btext from Bible where book=? and chapter=? order by verse",[b,c])}catch(e){return[]}}
 function verseText(label,b,c,v){const it=byLabel(label);if(!it)return"";if(it.kind==="s"){const pl=plainLabel();if(pl){const t=verseText(pl,b,c,v);if(t)return t}}const r=q(it,"select btext from Bible where book=? and chapter=? and verse=?",[b,c,v]);return r.length?stripTags(it.kind==="s"?cleanTagged(r[0][0]):r[0][0]):""}
@@ -689,7 +698,7 @@ function renderStudy(){
        const pl=plainLabel();const pr=pl?q(byLabel(pl),"select btext from Bible where book=? and chapter=? and verse=?",[b,c,v]):[];
        const html=wordsHTML(t,pr.length?pr[0][0]:null).replace(/<span class="w[^"]*" data-s="([^"]+)">(.*?)<\/span>/g,(m,k,x)=>k===s?`<mark>${x}</mark>`:x);
        return `<div class="occ" data-k="${k}"><b>${ref(b,c,v)}</b>${html}</div>`}).join("");
-    B.querySelectorAll(".occ").forEach(o=>o.onclick=()=>{const k=+o.dataset.k;ST.book=Math.floor(k/1e6);ST.ch=Math.floor(k/1e3)%1000;go(k%1000)});
+    B.querySelectorAll(".occ").forEach(o=>o.onclick=()=>{const k=+o.dataset.k;jumpTo(Math.floor(k/1e6),Math.floor(k/1e3)%1000,k%1000)});
   }
 }
 function linkify(h){return h.replace(/\b([HG])(\d{1,5})\b/g,(m,a,b)=>`<a href="javascript:void 0" data-sn="${a}${+b}">${m}</a>`)}
@@ -784,7 +793,7 @@ function findResHTML(){
    ${show.map(([b,c,v,t])=>`<div class="occ" data-k="${b*1e6+c*1e3+v}"><b>${ref(b,c,v)}</b>${esc(stripTags(isS?cleanTagged(t):t)).replace(re,"<mark>$1</mark>")}</div>`).join("")||`<div class="empty">‘${esc(FIND.q)}’이(가) <b>${esc(label)}</b> · ${({all:"성경 전체",ot:"구약",nt:"신약",book:BOOKS[ST.book-1][0]})[FIND.scope]}에 없습니다.${FIND.scope!=="all"?`<br><button class="btn sm" id="fAll" style="margin-top:8px">성경 전체에서 다시 찾기</button>`:""}</div>`}`;
 }
 function bindFindRes(){
-  document.querySelectorAll("#fRes .occ").forEach(o=>o.onclick=()=>{const k=+o.dataset.k;ST.book=Math.floor(k/1e6);ST.ch=Math.floor(k/1e3)%1000;go(k%1000)});
+  document.querySelectorAll("#fRes .occ").forEach(o=>o.onclick=()=>{const k=+o.dataset.k;jumpTo(Math.floor(k/1e6),Math.floor(k/1e3)%1000,k%1000)});
   const fa=$("#fAll");fa&&(fa.onclick=()=>{FIND.scope="all";doFind()});
   const n=$("#fNote");n&&(n.onclick=()=>{const r=FIND.res.rows.slice(0,40).map(([b,c,v])=>ref(b,c,v));appendNote(`[검색 "${FIND.q}" · ${FIND.res.label} · ${FIND.res.rows.length}구절] ${r.join(", ")}${FIND.res.rows.length>40?" …":""}`)});
 }
@@ -878,7 +887,7 @@ function renderHead(){
   $("#sPlace").onchange=e=>{SER.place=e.target.value;const p=PLACES.find(x=>x[0]===SER.place);if(p){SER.minutes=p[1];$("#sMin").value=p[1]}touch();renderFooter()};
   $("#sMin").oninput=e=>{SER.minutes=Math.max(1,+e.target.value||1);touch();renderFooter()};
   const big=$("#sBig");autosize(big);big.oninput=()=>{SER.bigIdea=big.value;autosize(big);touch()};
-  $("#sPass").onclick=()=>{if(!p)return toast("왼쪽 성경에서 절 번호를 눌러 고른 뒤 ‘설교 본문으로’를 누르세요");ST.book=p.b;ST.ch=p.c;ST.sel={a:p.v1,b:p.v2};saveView();renderLeft();showRight(false);setTimeout(()=>{const el=document.querySelector(`[data-v="${p.v1}"]`);el&&el.scrollIntoView({block:"center"})},40)};
+  $("#sPass").onclick=()=>{if(!p)return toast("왼쪽 성경에서 절 번호를 눌러 고른 뒤 ‘설교 본문으로’를 누르세요");jumpTo(p.b,p.c,p.v1,p.v2);showRight(false);setTimeout(()=>{const el=document.querySelector(`[data-v="${p.v1}"]`);el&&el.scrollIntoView({block:"center"})},40)};
 }
 function renderSteps(){
   const names=["설교 종류","설교 구조","순서 정하기","작성하기"];
@@ -1421,7 +1430,7 @@ function renderXref(B){
   const lab=ST.prim;
   B.innerHTML=`<div class="small muted" style="margin-bottom:6px"><b style="color:var(--ink)">${ref(ST.book,ST.ch,v)}</b>과 연결된 구절 ${refs.length}개 <span class="muted">(OpenBible.info, 많이 연결된 순)</span> <button class="btn sm" id="xNote" style="margin-left:6px">메모에 넣기</button></div>`+
    refs.map(([b,c,v1,v2])=>{const t=[];for(let k=v1;k<=(v2||v1)&&k<v1+4;k++){const s=verseText(lab,b,c,k);if(s)t.push(s)}return `<div class="occ" data-k="${b*1e6+c*1e3+v1}"><b>${ref(b,c,v1,v2||v1)}</b>${esc(t.join(" ")).slice(0,260)}</div>`}).join("");
-  B.querySelectorAll(".occ").forEach(o=>o.onclick=()=>{const k=+o.dataset.k;ST.book=Math.floor(k/1e6);ST.ch=Math.floor(k/1e3)%1000;go(k%1000)});
+  B.querySelectorAll(".occ").forEach(o=>o.onclick=()=>{const k=+o.dataset.k;jumpTo(Math.floor(k/1e6),Math.floor(k/1e3)%1000,k%1000)});
   $("#xNote").onclick=()=>appendNote(`[관주 ${ref(ST.book,ST.ch,v)}] ${refs.slice(0,20).map(([b,c,v1,v2])=>ref(b,c,v1,v2||v1)).join(", ")}`);
 }
 
