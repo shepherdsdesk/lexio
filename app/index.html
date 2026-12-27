@@ -358,6 +358,42 @@ body.focusMode .footer .credit,body.focusMode .footer #fNew{display:none}
 .pulpit .pk-ref{color:#6b6255}
 .pulpit .pk-pause,.pulpit .pk-pause2{color:#c08a2b;font-weight:700;padding:0 .15em}
 .pulpit.dark .pk-em{color:#ff8a7a}.pulpit.dark .pk-key{color:#8fd0e2;background:rgba(143,208,226,.1)}.pulpit.dark .pk-read{color:#e8b48a}.pulpit.dark .pk-ill{color:#9fd09a}.pulpit.dark .pk-app{color:#b7adf2}.pulpit.dark .pk-ref{color:#b8ad9c}.pulpit.dark .pk-pause,.pulpit.dark .pk-pause2{color:#f0c060}
+/* 찬송 */
+.hymnRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.hymnRow .lab{font-size:12.5px;font-weight:600;color:var(--ink2);margin-right:4px}
+.hchip,.hadd{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--ink);cursor:pointer}
+.hchip small{margin-left:6px;color:var(--ink3);font-size:11.5px}
+.hchip:hover{border-color:var(--accent2);background:var(--accentSoft)}
+.hadd{border-style:dashed;color:var(--ink3)}
+.hadd:hover{color:var(--accent);border-color:var(--accent2)}
+.hres{max-height:240px;overflow:auto;margin:8px 0}
+.hres .hr{display:grid;grid-template-columns:46px 1fr;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer}
+.hres .hr:hover{background:var(--accentSoft)}
+.hres .hr b{color:var(--accent);text-align:right}
+.hres .hr small{display:block;color:var(--ink3);font-size:12px;margin-top:2px}
+.hpick{padding:10px 12px;border:1px solid var(--accent2);background:var(--accentSoft);border-radius:10px;font-size:15px}
+.hpick b{color:var(--accent);margin-right:6px}
+.hthumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.hth{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);aspect-ratio:3/4;display:flex;flex-direction:column}
+.hth img{width:100%;flex:1;object-fit:cover;min-height:0}
+.hth .pdf{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ink3)}
+.hth span{font-size:10.5px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+.hth button{position:absolute;top:3px;right:3px;background:var(--paper)}
+.hlyrbox{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel)}
+.hlyrbox pre{white-space:pre-wrap;font-family:var(--read);font-size:14px;line-height:1.8;margin:8px 0 0}
+.pulpit .phymns{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.6em;opacity:.75;margin:-.4em 0 1.2em}
+.pulpit .phymns em{font-style:normal;opacity:.7}
+.pulpit .pscore{margin-top:2.5em;page-break-before:always}
+.pulpit .pscore img{display:block;width:100%;max-width:860px;margin:.6em auto;border-radius:6px;background:#fff}
+.pulpit .ppdf{width:100%;height:85vh;border:none;margin:.6em 0}
+/* 원고 보기 흐림 */
+.pulpit{--pbg:#fbf8f1}.pulpit.dark{--pbg:#111}
+.pulpit .pfade{position:fixed;left:0;right:0;top:49px;height:36vh;pointer-events:none;background:linear-gradient(to bottom,var(--pbg) 0%,color-mix(in srgb,var(--pbg) 75%,transparent) 45%,transparent 100%);z-index:2;transition:opacity .25s}
+.pulpit.nofade .pfade{opacity:0}
+.pulpit .pdoc{padding-bottom:62vh!important}
+.pulpit .pbar{z-index:3}
+/* 새로워진 점 */
+.newsList{margin:0;padding-left:1.1em;line-height:1.9}
 /* 1.4 화면 맞춤 */
 .brk{display:none}
 .stabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.stabs::-webkit-scrollbar{display:none}
@@ -915,12 +951,14 @@ function renderHead(){
      <label>예배 <select id="sPlace"><option value="">선택</option>${PLACES.map(([n])=>`<option ${n===SER.place?"selected":""}>${n}</option>`).join("")}</select></label>
      <label>목표 <input type="number" id="sMin" min="3" max="90" value="${SER.minutes}" style="width:62px">분</label>
    </div>
+   ${hymnRowHTML()}
    <div class="bigidea"><div class="lab">중심 메시지 (한 문장)</div>
    <textarea id="sBig" rows="1" placeholder="이 설교가 말하려는 단 하나의 진리를 한 문장으로 적어 보세요">${esc(SER.bigIdea)}</textarea></div>`;
   $("#sTitle").oninput=e=>{SER.title=e.target.value;touch()};
   $("#sDate").onchange=e=>{SER.date=e.target.value;touch()};
   $("#sPlace").onchange=e=>{SER.place=e.target.value;const p=PLACES.find(x=>x[0]===SER.place);if(p){SER.minutes=p[1];$("#sMin").value=p[1]}touch();renderFooter()};
   $("#sMin").oninput=e=>{SER.minutes=Math.max(1,+e.target.value||1);touch();renderFooter()};
+  bindHymnRow();loadHymns();
   const big=$("#sBig");autosize(big);big.oninput=()=>{SER.bigIdea=big.value;autosize(big);touch()};
   $("#sPass").onclick=()=>{if(!p)return toast("왼쪽 성경에서 절 번호를 눌러 고른 뒤 ‘설교 본문으로’를 누르세요");jumpTo(p.b,p.c,p.v1,p.v2);showRight(false);setTimeout(()=>{const el=document.querySelector(`[data-v="${p.v1}"]`);el&&el.scrollIntoView({block:"center"})},40)};
 }
@@ -1159,6 +1197,7 @@ function bindAppAI(){
 function plainText(){
   const p=SER.passage;let t=`${SER.title||"제목 없는 설교"}\n${p?"본문: "+p.label+"\n":""}${SER.date?SER.date:""}${SER.place?" · "+SER.place:""}\n`;
   if(p&&LIB.length){const label=(LIB.find(x=>/개역개정/.test(x.label)&&x.kind!=="c")||{}).label||ST.prim;const ts=[];for(let v=p.v1;v<=p.v2;v++){const s=verseText(label,p.b,p.c,v);if(s)ts.push(v+" "+s)}if(ts.length)t+="\n"+ts.join("\n")+"\n"}
+  if(hymnsText())t+=hymnsText()+"\n";
   if(SER.bigIdea)t+=`\n중심 메시지: ${SER.bigIdea}\n`;
   t+=SER.blocks.map(b=>`\n■ ${b.title}\n${b.text}`).join("\n");return expandAbbr(t);
 }
@@ -1203,12 +1242,13 @@ function openPulpit(){
   const el=document.createElement("div");el.className="pulpit"+(dark?" dark":"");
   const draw=()=>{el.querySelector(".pdoc").style.fontSize=size+"px"};
   let ptxt="";if(p&&LIB.length){const label=(LIB.find(x=>/개역개정/.test(x.label)&&x.kind!=="c")||{}).label||ST.prim;const ts=[];for(let v=p.v1;v<=p.v2;v++){const s=verseText(label,p.b,p.c,v);if(s)ts.push(`<sup style="opacity:.5;font-size:.55em">${v}</sup>${esc(s)}`)}ptxt=ts.join(" ")}
-  el.innerHTML=`<div class="pbar"><span class="sp">${esc(SER.title||"")}</span><button class="btn sm" data-z="-">가−</button><button class="btn sm" data-z="+">가+</button><button class="btn sm" data-d>밤/낮</button><button class="btn sm primary" data-x>닫기</button></div>
+  let fade=ls.get("sw.pFade",true);if(!fade)el.classList.add("nofade");
+  el.innerHTML=`<div class="pfade"></div><div class="pbar"><span class="sp">${esc(SER.title||"")}</span><button class="btn sm" data-f title="위쪽을 은은하게 흐리게">흐림</button><button class="btn sm" data-z="-">가−</button><button class="btn sm" data-z="+">가+</button><button class="btn sm" data-d>밤/낮</button><button class="btn sm primary" data-x>닫기</button></div>
    <div class="pdoc"><h1>${esc(SER.title||"제목 없는 설교")}</h1><div class="pp">${p?esc(p.label):""}</div>
    ${ptxt?`<div class="pt" style="opacity:.8;margin-bottom:1em">${ptxt}</div>`:""}
    ${SER.blocks.map(b=>`<h4>${esc(b.title)}</h4><div class="pt">${pulpitMark(esc(expandAbbr(b.text||"")))}</div>`).join("")}</div>`;
-  document.body.appendChild(el);draw();
-  el.onclick=e=>{const t=e.target;if(t.dataset.z){size=Math.max(16,Math.min(60,size+(t.dataset.z==="+"?2:-2)));ls.set("sw.pSize",size);draw()}if(t.hasAttribute("data-d")){dark=!dark;ls.set("sw.pDark",dark);el.classList.toggle("dark",dark)}if(t.hasAttribute("data-x"))el.remove()};
+  document.body.appendChild(el);draw();pulpitHymns(el);
+  el.onclick=e=>{const t=e.target;if(t.hasAttribute("data-f")){fade=!fade;ls.set("sw.pFade",fade);el.classList.toggle("nofade",!fade)}if(t.dataset.z){size=Math.max(16,Math.min(60,size+(t.dataset.z==="+"?2:-2)));ls.set("sw.pSize",size);draw()}if(t.hasAttribute("data-d")){dark=!dark;ls.set("sw.pDark",dark);el.classList.toggle("dark",dark)}if(t.hasAttribute("data-x"))el.remove()};
 }
 
 async function importBackup(f){
@@ -1339,7 +1379,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.4";
+const LX_VERSION="1.4.5";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -1704,10 +1744,121 @@ function helpersSettingsHTML(){
 }
 function bindHelpersSettings(){document.querySelectorAll("[data-wo]").forEach(c=>c.onchange=()=>{S[c.dataset.wo]=c.checked;applySettings();applyHelpers()})}
 
+/* ================= 찬송 (1.4.5) — 장수·제목 목록, 내 가사 파일, 악보 넣기 ================= */
+let HYMNS=null,HLYR=null;
+const WHENS=["예배 전","경배 찬송","설교 전","설교 후","결단 찬송","헌금 찬송","파송 찬송","기타"];
+async function loadHymns(){
+  if(!HYMNS){try{HYMNS=await (await fetch(ASSET+"hymns.json")).json()}catch(e){HYMNS=[]}}
+  if(HLYR===null){try{const r=await IDB.get("hymn:lyrics");HLYR=r&&r.bytes?JSON.parse(new TextDecoder().decode(r.bytes)):{}}catch(e){HLYR={}}}
+}
+const hymnTitle=n=>(HYMNS&&HYMNS[n-1])||"";
+const plainLyr=t=>String(t||"").replace(/\r/g,"").replace(/\(\d+\)/g,"").replace(/\s+/g," ").trim();
+function searchHymns(q){
+  q=String(q||"").trim();if(!HYMNS)return[];
+  if(/^\d{1,3}$/.test(q)){const n=+q;const out=[];if(n>=1&&n<=645)out.push({n});for(let k=1;k<=645&&out.length<12;k++)if(k!==n&&String(k).startsWith(q))out.push({n:k});return out}
+  if(!q)return[];const qs=q.replace(/\s+/g,"");const qc=/^[ㄱ-ㅎ]+$/.test(qs)?qs:null;
+  const res=[];
+  HYMNS.forEach((t,i)=>{const tt=t.replace(/\s+/g,"");if(tt.includes(qs)||(qc&&chosung(tt).includes(qc)))res.push({n:i+1,score:0})});
+  if(HLYR&&Object.keys(HLYR).length&&!qc){for(const k in HLYR){const n=+k;if(res.some(r=>r.n===n))continue;const p=plainLyr(HLYR[k]);const pi=p.replace(/\s+/g,"").indexOf(qs);if(pi>=0){let idx=0,c=0;for(;idx<p.length&&c<pi;idx++)if(p[idx]!==" ")c++;res.push({n,score:1,snip:p.slice(Math.max(0,idx-8),idx+qs.length+18)})}}}
+  return res.sort((a,b)=>a.score-b.score||a.n-b.n).slice(0,40);
+}
+// 가사 파일 넣기: 압축(zip) 또는 txt 여러 개 (파일 이름이 장 번호: 305.txt)
+async function unzipEntries(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=buf.byteLength-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("zip 아님");
+  const cnt=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out=[];
+  for(let i=0;i<cnt;i++){
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nlen=dv.getUint16(p+28,true),xlen=dv.getUint16(p+30,true),clen=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const nameB=u8.slice(p+46,p+46+nlen);p+=46+nlen+xlen+clen;
+    const lnl=dv.getUint16(off+26,true),lxl=dv.getUint16(off+28,true);const data=u8.slice(off+30+lnl+lxl,off+30+lnl+lxl+csize);
+    let bytes;if(method===0)bytes=data;else if(method===8){const ds=new DecompressionStream("deflate-raw");bytes=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer())}else continue;
+    out.push({name:new TextDecoder().decode(nameB),bytes});
+  }
+  return out;
+}
+function decodeText(b){try{return new TextDecoder("utf-8",{fatal:true}).decode(b)}catch(e){try{return new TextDecoder("euc-kr").decode(b)}catch(e2){return new TextDecoder().decode(b)}}}
+async function importLyrics(files){
+  const map={};let n=0;
+  for(const f of files){
+    const buf=await f.arrayBuffer();
+    const ents=/\.zip$/i.test(f.name)?await unzipEntries(buf):[{name:f.name,bytes:new Uint8Array(buf)}];
+    for(const e of ents){const m=/(\d{1,3})\D*\.txt$/i.exec(e.name.split("/").pop());if(!m)continue;const k=+m[1];if(k<1||k>645)continue;map[k]=decodeText(e.bytes);n++}
+  }
+  if(!n){toast("장 번호 이름의 txt 파일(예: 305.txt)을 찾지 못했습니다",3500);return}
+  HLYR=Object.assign(HLYR||{},map);const bytes=new TextEncoder().encode(JSON.stringify(HLYR));
+  await IDB.put({name:"hymn:lyrics",label:"찬송가 가사",kind:"hl",size:bytes.byteLength,bytes:bytes.buffer});
+  toast(`찬송가 가사 ${n}장을 이 기기에 넣었습니다`);
+}
+// 설교 머리의 찬송 줄
+function hymnRowHTML(){
+  const hs=SER.hymns||[];
+  return `<div class="hymnRow"><span class="lab">찬송</span>${hs.map((h,i)=>`<button class="hchip" data-hi="${i}" title="고치기·악보">${h.no?h.no+"장 ":""}${esc(h.title||"")}<small>${esc(h.when||"")}${(h.scores||[]).length?` · 악보 ${h.scores.length}`:""}</small></button>`).join("")}<button class="hadd" id="hAdd">+ 찬송</button></div>`;
+}
+function bindHymnRow(){
+  const a=$("#hAdd");a&&(a.onclick=()=>openHymn(-1));
+  document.querySelectorAll("[data-hi]").forEach(b=>b.onclick=()=>openHymn(+b.dataset.hi));
+}
+function refreshHymnRow(){const r=document.querySelector(".hymnRow");if(r){r.outerHTML=hymnRowHTML();bindHymnRow()}}
+async function scoreURL(key){const r=await IDB.get(key);if(!r||!r.bytes)return null;return URL.createObjectURL(new Blob([r.bytes],{type:r.type||"image/png"}))}
+async function openHymn(idx){
+  await loadHymns();
+  const isNew=idx<0;const h=isNew?{id:uid(),no:0,title:"",when:"설교 후",scores:[]}:JSON.parse(JSON.stringify(SER.hymns[idx]));
+  const hasLyr=HLYR&&Object.keys(HLYR).length;
+  modal(isNew?"찬송 넣기":"찬송 고치기",`
+   <input id="hq" placeholder="장수, 제목${hasLyr?", 가사 한 구절":""}로 찾기 (예: 305, 나 같은 죄인, ㄴㄱㅇㅈ)" style="width:100%;border:1px solid var(--line2);border-radius:9px;padding:9px 12px;background:var(--panel)" value="${h.no?h.no:""}">
+   <div id="hres" class="hres"></div>
+   <div class="hsel" id="hsel"></div>
+   <div class="setrow"><span class="l">부르는 때</span><select class="sel" id="hwhen">${WHENS.map(w=>`<option ${w===h.when?"selected":""}>${w}</option>`).join("")}</select></div>
+   <div class="setrow" style="display:block;border:none"><span class="l">악보<small>악보 사진(JPG·PNG)이나 PDF를 끌어다 놓으세요. 이 기기 안에만 저장되고, 설교 원고 보기에서 함께 넘겨 봅니다.</small></span>
+    <div class="drop" id="hdrop" style="margin-top:8px"><b>악보 파일을 여기에 끌어 놓거나</b> <button class="btn sm" id="hpick">파일 고르기</button><input type="file" id="hfile" accept="image/*,application/pdf" multiple hidden></div>
+    <div class="hthumbs" id="hthumbs"></div></div>
+   <div id="hlyr"></div>
+   ${hasLyr?"":`<p class="small muted" style="margin-top:10px">가사로도 찾으려면 <button class="linkbtn" id="hLyrIn">내 찬송가 가사 파일 넣기</button> — 장 번호 이름의 txt 파일(예: 305.txt)이나 그 파일들을 묶은 zip. 가사는 이 기기 안에만 저장됩니다.</p><input type="file" id="hLyrFile" accept=".zip,.txt" multiple hidden>`}`,
+   `${isNew?"":`<button class="btn ghost" id="hDel" style="margin-right:auto;color:var(--bad)">빼기</button>`}<button class="btn primary" id="hOk">${isNew?"넣기":"저장"}</button>`);
+  const drawSel=()=>{$("#hsel").innerHTML=h.no?`<div class="hpick"><b>${h.no}장</b> ${esc(h.title)}</div>`:`<div class="small muted" style="padding:6px 2px">찾은 목록에서 찬송을 고르세요</div>`;
+    const L=h.no&&HLYR&&HLYR[h.no];$("#hlyr").innerHTML=L?`<details class="hlyrbox"><summary>가사 보기</summary><pre>${esc(String(L).replace(/\r/g,""))}</pre></details>`:""};
+  const drawRes=()=>{const r=searchHymns($("#hq").value);$("#hres").innerHTML=r.map(x=>`<div class="hr" data-n="${x.n}"><b>${x.n}</b><span>${esc(hymnTitle(x.n))}${x.snip?`<small>…${esc(x.snip)}…</small>`:""}</span></div>`).join("");
+    document.querySelectorAll("#hres .hr").forEach(d=>d.onclick=()=>{h.no=+d.dataset.n;h.title=hymnTitle(h.no);drawSel();$("#hres").innerHTML=""})};
+  const drawThumbs=async()=>{const T=$("#hthumbs");T.innerHTML="";for(const s of h.scores){const d=document.createElement("div");d.className="hth";if(/pdf/.test(s.type))d.innerHTML=`<div class="pdf">PDF</div>`;else{const u=await scoreURL(s.key);d.innerHTML=u?`<img src="${u}">`:`<div class="pdf">?</div>`}d.insertAdjacentHTML("beforeend",`<span>${esc(s.name)}</span><button class="iconbtn" title="빼기">✕</button>`);d.querySelector("button").onclick=async()=>{h.scores=h.scores.filter(x=>x!==s);h._del=(h._del||[]).concat(s.key);drawThumbs()};T.appendChild(d)}};
+  const addScores=async fl=>{for(const f of fl){if(!/^image\/|pdf/.test(f.type))continue;if(f.size>25e6){toast(f.name+": 25MB보다 큰 파일은 넣을 수 없습니다");continue}const key="score:"+uid();const bytes=await f.arrayBuffer();const ok=await IDB.put({name:key,label:f.name,kind:"score",size:bytes.byteLength,type:f.type,bytes});if(ok)h.scores.push({key,name:f.name,type:f.type})}drawThumbs()};
+  $("#hq").oninput=drawRes;drawSel();drawThumbs();if(!h.no)setTimeout(()=>$("#hq").focus(),30);
+  const dz=$("#hdrop");dz.ondragover=e=>{e.preventDefault();dz.classList.add("over")};dz.ondragleave=()=>dz.classList.remove("over");dz.ondrop=e=>{e.preventDefault();dz.classList.remove("over");addScores(e.dataTransfer.files)};
+  $("#hpick").onclick=()=>$("#hfile").click();$("#hfile").onchange=e=>addScores(e.target.files);
+  const li=$("#hLyrIn");li&&(li.onclick=()=>$("#hLyrFile").click());const lf=$("#hLyrFile");lf&&(lf.onchange=async e=>{await importLyrics(e.target.files);drawRes();drawSel()});
+  $("#hOk").onclick=async()=>{if(!h.no&&!h.title){toast("찬송을 골라 주세요");return}h.when=$("#hwhen").value;for(const k of h._del||[])await IDB.del(k);delete h._del;
+    SER.hymns=SER.hymns||[];if(isNew)SER.hymns.push(h);else SER.hymns[idx]=h;touch();closeModal();refreshHymnRow()};
+  const del=$("#hDel");del&&(del.onclick=async()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent="정말 빼기";return}for(const s of SER.hymns[idx].scores||[])await IDB.del(s.key);SER.hymns.splice(idx,1);touch();closeModal();refreshHymnRow()});
+}
+const hymnsText=()=>(SER.hymns||[]).length?"찬송: "+SER.hymns.map(h=>`${h.no?h.no+"장 ":""}${h.title}${h.when?` (${h.when})`:""}`).join(", "):"";
+// 설교 원고 보기: 찬송 목록과 악보
+async function pulpitHymns(el){
+  const hs=SER.hymns||[];if(!hs.length)return;await loadHymns();
+  const doc=el.querySelector(".pdoc");const top=doc.querySelector(".pp");
+  top&&top.insertAdjacentHTML("afterend",`<div class="phymns">${hs.map(h=>`<span>${h.when?`<em>${esc(h.when)}</em> `:""}${h.no?h.no+"장 ":""}${esc(h.title)}</span>`).join("")}</div>`);
+  for(const h of hs){
+    const L=h.no&&HLYR&&HLYR[h.no];if(!(h.scores||[]).length&&!L)continue;
+    const sec=document.createElement("div");sec.className="pscore";sec.innerHTML=`<h4>${h.when?esc(h.when)+" · ":""}${h.no?h.no+"장 ":""}${esc(h.title)}</h4>`;
+    for(const s of h.scores||[]){const u=await scoreURL(s.key);if(!u)continue;sec.insertAdjacentHTML("beforeend",/pdf/.test(s.type)?`<object data="${u}" type="application/pdf" class="ppdf"></object>`:`<img src="${u}" alt="${esc(s.name)}">`)}
+    if(!(h.scores||[]).length&&L)sec.insertAdjacentHTML("beforeend",`<div class="pt">${esc(String(L).replace(/\r/g,""))}</div>`);
+    doc.appendChild(sec);
+  }
+}
+
+// 새 버전 안내 (웹)
+const NEWS={"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
+ "1.4.4":["기호를 넣을 때 원고가 끝으로 튀던 문제를 고쳤습니다"],
+ "1.4.3":["원고에서 <b>/</b> 를 치면 약어·기호 목록, ‘요 3:16/’ 하면 본문 넣기","<b>집중</b> 모드 · 강단 표시 색 · 설정 › 글쓰기 도우미","오른쪽 <b>기호</b> 탭"]};
+function showNews(){
+  if(IS_APP||window.LX_HOST)return;let seen="";try{seen=localStorage.getItem("sw.seenVer")||""}catch(e){}
+  try{localStorage.setItem("sw.seenVer",LX_VERSION)}catch(e){}
+  if(!seen||seen===LX_VERSION)return;
+  const vs=Object.keys(NEWS).filter(v=>v.localeCompare(seen,undefined,{numeric:true})>0&&v.localeCompare(LX_VERSION,undefined,{numeric:true})<=0);if(!vs.length)return;
+  modal(`렉시오 ${LX_VERSION} — 새로워진 점`,`<ul class="newsList">${vs.map(v=>NEWS[v].map(x=>`<li>${x}</li>`).join("")).join("")}</ul>`,`<button class="btn primary" data-close>좋아요</button>`);
+}
+
 async function start(){
   applySettings();bindSplit();bindSelTools();
   if(window.lexioApp&&window.lexioApp.onMenu)window.lexioApp.onMenu(k=>{if(k==="selNote")selToNote();if(k==="selIns")selToSermon();if(k==="pulpit")openPulpit();if(k==="settings")openSettings()});
-  $("#bList").onclick=openList;$("#bLib").onclick=openLibrary;$("#symTab").onclick=()=>toggleSym(true);applyHelpers();if(ls.get("sw.symOpen",false))toggleSym(true);$("#bExport").onclick=openExport;$("#bPulpit").onclick=openPulpit;$("#bSet").onclick=openSettings;
+  $("#bList").onclick=openList;$("#bLib").onclick=openLibrary;$("#symTab").onclick=()=>toggleSym(true);applyHelpers();setTimeout(showNews,800);if(ls.get("sw.symOpen",false))toggleSym(true);$("#bExport").onclick=openExport;$("#bPulpit").onclick=openPulpit;$("#bSet").onclick=openSettings;
   $("#bLeft").onclick=()=>{S.leftMode=(S.leftMode+1)%3;applySettings()};
   $("#mL").onclick=()=>showRight(false);$("#mR").onclick=()=>showRight(true);
   $("#bakIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importBackup(f)};
@@ -1721,7 +1872,7 @@ async function start(){
   await initSQL();
   await IDB.open();
   let meta=ls.get("sw.libmeta",null);
-  if(!meta){const saved=await IDB.all();meta=saved.map(f=>({name:f.name,label:f.label||labelOf(f.name),kind:f.kind||kindOf(f.name),size:f.size}))}
+  if(!meta){const saved=(await IDB.all()).filter(f=>!/^(score|hymn):/.test(f.name));meta=saved.map(f=>({name:f.name,label:f.label||labelOf(f.name),kind:f.kind||kindOf(f.name),size:f.size}))}
   for(const f of meta){const label=nfc(f.label);if(!LIB.some(x=>x.label===label))LIB.push({name:f.name,label,kind:f.kind,size:f.size,bytes:null,db:null})}
   ST.prim=nfc(ST.prim);ST.cmp=(ST.cmp||[]).map(nfc);ST.cmt=nfc(ST.cmt);FIND.label=nfc(FIND.label);
   LIB.sort(sortLib);saveMeta();
