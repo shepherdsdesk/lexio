@@ -1000,7 +1000,7 @@ async function pullRemote(){
 function setStatus(k){const el=$("#status");if(!el)return;el.classList.toggle("local",k!=="synced");el.innerHTML=`<span class="dot"></span>`+(k==="saving"?"저장 중…":k==="synced"?(window.LX_HOST?"저장됨 · 구글 드라이브":"저장됨 · 맥·아이패드 동기화"):IS_APP?"저장됨 · 이 맥":"저장됨 · 이 기기")}
 function loadSermon(id){const s=ls.get("sw.s."+id,null);if(s){SER=s;ls.set("sw.cur",id);renderRight();$("#topTitle").textContent=SER.title||"제목 없는 설교"}}
 function setPassage(r){
-  const otr=SER.passage&&SER.passage.tr;SER.passage={b:r.b,c:r.c,v1:r.v1,v2:r.v2,label:refLong(r.b,r.c,r.v1,r.v2)};if(otr)SER.passage.tr=otr;touch();renderHead();toast("설교 본문: "+SER.passage.label);
+  const otr=SER.passage&&SER.passage.tr;SER.passage={b:r.b,c:r.c,v1:r.v1,v2:r.v2,label:refLong(r.b,r.c,r.v1,r.v2)};if(otr)SER.passage.tr=otr;if(SER.order&&!SER.noScripture&&!SER.order.some(x=>x.kind==="scripture")){const si=SER.order.findIndex(x=>x.kind==="sermon");SER.order.splice(si<0?SER.order.length:si,0,{id:"scripture",kind:"scripture"})}touch();renderHead();toast("설교 본문: "+SER.passage.label);
   if(innerWidth<=900)showRight(true);
 }
 
@@ -1521,7 +1521,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.18";
+const LX_VERSION="1.4.19";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -2010,7 +2010,7 @@ async function pulpitHymns(el){
 }
 
 // 새 버전 안내 (웹)
-const NEWS={"1.4.18":["<b>새찬송가 악보 묶음</b>을 한 번 넣어 두면, 찬송 장수만 골라도 악보가 저절로 붙고 설교 원고 보기에서 함께 넘겨 봅니다 (찬송 넣기 창 › 새찬송가 악보 묶음 넣기)"],"1.4.17":["종이 넘김을 실제 책장처럼 바꿨습니다 — 오른쪽 아래 모서리부터 말려 올라가며 넘어갑니다"],"1.4.16":["아이패드 사파리에서 종이 넘김 효과가 나오지 않던 문제를 고쳤습니다"],"1.4.15":["아이패드의 ‘동작 줄이기’가 켜져 있어도 종이 넘김 효과가 나오게 했습니다","화면 맨 아래에 지금 버전 번호가 보입니다"],"1.4.14":["페이지 보기에서 <b>종이를 넘기듯</b> 자연스럽게 넘어갑니다 — 아래 오른쪽 ‘넘김’ 단추로 종이·밀기·없음을 고를 수 있습니다"],"1.4.13":["설교 원고 보기에서 <b>페이지</b> 단추를 누르면 한 쪽씩 넘겨 봅니다 — 화면 오른쪽·왼쪽을 누르거나 밀어서 넘기고, 블루투스 페이지 넘김 페달·키보드 화살표도 됩니다"],"1.4.12":["<b>예배 순서</b>를 직접 정합니다 — 찬송·교독문·성경 봉독·사도신경·대표기도·헌금·광고·축도 등을 넣고 <b>순서 바꾸기</b>에서 끌어서 옮기세요","교독문은 번호와 문안을 한 번 적어 두면 다음에는 번호만 넣어도 채워집니다"],"1.4.11":["설교 본문을 정하면 원고 쓰는 화면 위에 <b>본문 말씀</b>이 나옵니다 — 번역본을 고르고 접었다 펼 수 있습니다","<b>설교 원고 보기</b>에도 본문 말씀이 제목 아래 나옵니다"],"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
+const NEWS={"1.4.19":["설교 본문을 정하면 예배 순서에 <b>본문</b>이 설교 바로 앞에 저절로 들어갑니다 — 찬양 다음 등 원하는 자리로 옮길 수 있고, 원고 보기에서 본문 말씀이 그 자리에 나옵니다"],"1.4.18":["<b>새찬송가 악보 묶음</b>을 한 번 넣어 두면, 찬송 장수만 골라도 악보가 저절로 붙고 설교 원고 보기에서 함께 넘겨 봅니다 (찬송 넣기 창 › 새찬송가 악보 묶음 넣기)"],"1.4.17":["종이 넘김을 실제 책장처럼 바꿨습니다 — 오른쪽 아래 모서리부터 말려 올라가며 넘어갑니다"],"1.4.16":["아이패드 사파리에서 종이 넘김 효과가 나오지 않던 문제를 고쳤습니다"],"1.4.15":["아이패드의 ‘동작 줄이기’가 켜져 있어도 종이 넘김 효과가 나오게 했습니다","화면 맨 아래에 지금 버전 번호가 보입니다"],"1.4.14":["페이지 보기에서 <b>종이를 넘기듯</b> 자연스럽게 넘어갑니다 — 아래 오른쪽 ‘넘김’ 단추로 종이·밀기·없음을 고를 수 있습니다"],"1.4.13":["설교 원고 보기에서 <b>페이지</b> 단추를 누르면 한 쪽씩 넘겨 봅니다 — 화면 오른쪽·왼쪽을 누르거나 밀어서 넘기고, 블루투스 페이지 넘김 페달·키보드 화살표도 됩니다"],"1.4.12":["<b>예배 순서</b>를 직접 정합니다 — 찬송·교독문·성경 봉독·사도신경·대표기도·헌금·광고·축도 등을 넣고 <b>순서 바꾸기</b>에서 끌어서 옮기세요","교독문은 번호와 문안을 한 번 적어 두면 다음에는 번호만 넣어도 채워집니다"],"1.4.11":["설교 본문을 정하면 원고 쓰는 화면 위에 <b>본문 말씀</b>이 나옵니다 — 번역본을 고르고 접었다 펼 수 있습니다","<b>설교 원고 보기</b>에도 본문 말씀이 제목 아래 나옵니다"],"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
  "1.4.4":["기호를 넣을 때 원고가 끝으로 튀던 문제를 고쳤습니다"],
  "1.4.3":["원고에서 <b>/</b> 를 치면 약어·기호 목록, ‘요 3:16/’ 하면 본문 넣기","<b>집중</b> 모드 · 강단 표시 색 · 설정 › 글쓰기 도우미","오른쪽 <b>기호</b> 탭"]};
 function showNews(){
@@ -2171,7 +2171,7 @@ const hymnById=id=>(SER.hymns||[]).find(h=>h.id===id);
 function itemRank(it){if(it.kind==="sermon")return 5;if(it.kind==="lit")return RANK[it.k];if(it.kind==="scripture")return 4;if(it.kind==="hymn"){const h=hymnById(it.hid);return RANK[HSLOT[h&&h.when]||"e3"]}return null}
 function insertByRank(o,it){const r=itemRank(it);let pos=o.length;if(r!=null){pos=0;for(let i=0;i<o.length;i++){const ri=itemRank(o[i]);if(ri!=null&&ri<=r)pos=i+1}}o.splice(pos,0,it);return o}
 function defaultOrder(sr){const o=[],hs=sr.hymns||[],L=sr.liturgy||{};const add=slot=>hs.filter(h=>(HSLOT[h.when]||"e3")===slot).forEach(h=>o.push({id:"h_"+h.id,kind:"hymn",hid:h.id}));
-  add("s1");if(L.creed)o.push({id:"l_creed",kind:"lit",k:"creed"});add("s2");o.push({id:"sermon",kind:"sermon"});add("e1");if(L.lord)o.push({id:"l_lord",kind:"lit",k:"lord"});add("e2");if(L.bene)o.push({id:"l_bene",kind:"lit",k:"bene"});add("e3");return o}
+  add("s1");if(L.creed)o.push({id:"l_creed",kind:"lit",k:"creed"});add("s2");if(sr.passage&&!sr.noScripture)o.push({id:"scripture",kind:"scripture"});o.push({id:"sermon",kind:"sermon"});add("e1");if(L.lord)o.push({id:"l_lord",kind:"lit",k:"lord"});add("e2");if(L.bene)o.push({id:"l_bene",kind:"lit",k:"bene"});add("e3");return o}
 function getOrder(){
   if(!SER.order)return defaultOrder(SER);
   const o=SER.order.filter(it=>it.kind!=="hymn"||hymnById(it.hid));
@@ -2187,7 +2187,7 @@ function itemLabel(it){
   if(it.kind==="hymn"){const h=hymnById(it.hid)||{};return {t:`${h.no?h.no+"장 ":""}${h.title||"찬송"}`,s:h.when||"찬송"}}
   if(it.kind==="lit")return {t:LIT_DEF[it.k].t,s:""};
   if(it.kind==="read")return {t:`교독문${it.no?" "+it.no+"번":""}`,s:it.title||""};
-  if(it.kind==="scripture")return {t:"성경 봉독",s:SER.passage?SER.passage.label:"본문 미정"};
+  if(it.kind==="scripture")return {t:"본문",s:SER.passage?SER.passage.label:"아직 정하지 않음"};
   return {t:it.title||"순서",s:it.note||""}}
 function hymnRowHTML(){
   const o=getOrder();
@@ -2198,13 +2198,13 @@ function bindHymnRow(){
   document.querySelectorAll("[data-oi]").forEach(b=>b.onclick=()=>{const it=getOrder()[+b.dataset.oi];if(!it||it.kind==="sermon")return;
     if(it.kind==="hymn")return openHymn((SER.hymns||[]).findIndex(h=>h.id===it.hid));openItem(it)});
 }
-function addItem(it,where){const o=getOrder();if(where==="before"||where==="after"){const si=o.findIndex(x=>x.kind==="sermon");o.splice(where==="before"?si:si+1,0,it)}else insertByRank(o,it);setOrder(o)}
+function addItem(it,where){const o=getOrder();if(where==="before"||where==="after"){const si0=o.findIndex(x=>x.kind==="sermon"),sc=o.findIndex(x=>x.kind==="scripture");const si=(where==="before"&&it.kind!=="scripture"&&sc>=0&&sc<si0)?sc:si0;o.splice(where==="before"?si:si+1,0,it)}else insertByRank(o,it);setOrder(o)}
 function openOrderAdd(){
   const has=k=>litOn(k);const hasS=getOrder().some(x=>x.kind==="scripture");
   modal("예배 순서에 넣기",`<div class="oadd">
     <button data-a="hymn">찬송<small>장수·제목으로 찾기</small></button>
     <button data-a="read">교독문<small>번호·문안</small></button>
-    <button data-a="scripture" ${hasS?"disabled":""}>성경 봉독<small>설교 본문 말씀</small></button>
+    <button data-a="scripture" ${hasS?"disabled":""}>본문<small>설교 본문 봉독</small></button>
     <button data-a="creed" ${has("creed")?"disabled":""}>사도신경</button>
     <button data-a="lord" ${has("lord")?"disabled":""}>주기도문</button>
     <button data-a="bene" ${has("bene")?"disabled":""}>축도</button>
@@ -2218,18 +2218,18 @@ function openOrderAdd(){
     document.querySelectorAll(".oadd [data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;closeModal();
       if(a==="hymn")return openHymn(-1);
       if(["creed","lord","bene"].includes(a))return addItem({id:"l_"+a,kind:"lit",k:a});
-      if(a==="scripture")return addItem({id:uid(),kind:"scripture"});
+      if(a==="scripture"){delete SER.noScripture;return addItem({id:"scripture",kind:"scripture"},"before")}
       if(a==="read")return openItem({id:uid(),kind:"read",no:"",title:"",text:""},true);
       const [,t,w]=a.split(":");openItem({id:uid(),kind:"custom",title:t,note:"",text:"",_where:w},true)})});
 }
 function openItem(it,isNew){
   const o=getOrder();const save=nit=>{const oo=getOrder();if(isNew){const w=nit._where||"before";delete nit._where;addItem(nit,w)}else{const i=oo.findIndex(x=>x.id===it.id);if(i>=0)oo[i]=nit;setOrder(oo)}closeModal()};
   const delBtn=isNew?"":`<button class="btn ghost" id="oDel" style="margin-right:auto;color:var(--bad)">빼기</button>`;
-  const bindDel=()=>{const d=$("#oDel");d&&(d.onclick=()=>{if(!d.dataset.sure){d.dataset.sure=1;d.textContent="정말 빼기";return}setOrder(getOrder().filter(x=>x.id!==it.id));closeModal()})};
+  const bindDel=()=>{const d=$("#oDel");d&&(d.onclick=()=>{if(!d.dataset.sure){d.dataset.sure=1;d.textContent="정말 빼기";return}if(it.kind==="scripture")SER.noScripture=true;setOrder(getOrder().filter(x=>x.id!==it.id));closeModal()})};
   const ta=(id,v,ph,rows)=>`<textarea id="${id}" rows="${rows||6}" placeholder="${ph}" style="width:100%;border:1px solid var(--line2);border-radius:9px;padding:9px 12px;background:var(--panel);font-size:14px;line-height:1.7">${esc(v||"")}</textarea>`;
   const inp=(id,v,ph,w)=>`<input id="${id}" value="${esc(v||"")}" placeholder="${ph}" style="width:${w||"100%"};border:1px solid var(--line2);border-radius:9px;padding:8px 12px;background:var(--panel)">`;
   if(it.kind==="lit"){modal(LIT_DEF[it.k].t,`<div class="pt" style="line-height:1.8;font-size:14.5px">${esc(litText(it.k))}</div><p class="small muted" style="margin-top:10px">문안은 설정 › 순서문에서 고칠 수 있습니다.</p>`,`${delBtn}<button class="btn primary" data-close>닫기</button>`,bindDel);return}
-  if(it.kind==="scripture"){const p=SER.passage;modal("성경 봉독",p?`<p><b>${esc(p.label)}</b></p><div style="line-height:1.8;font-size:14.5px">${passageVersesHTML(p)}</div>`:`<p class="muted">설교 본문을 정하면 그 말씀이 들어갑니다.</p>`,`${delBtn}<button class="btn primary" data-close>닫기</button>`,bindDel);return}
+  if(it.kind==="scripture"){const p=SER.passage;modal("본문",p?`<p><b>${esc(p.label)}</b></p><div style="line-height:1.8;font-size:14.5px">${passageVersesHTML(p)}</div>`:`<p class="muted">설교 본문을 정하면 그 말씀이 들어갑니다.</p>`,`${delBtn}<button class="btn primary" data-close>닫기</button>`,bindDel);return}
   if(it.kind==="read"){const lib=readLib();
     modal(isNew?"교독문 넣기":"교독문",`<div style="display:flex;gap:8px;margin-bottom:8px">${inp("rNo",it.no,"번호",'90px')}${inp("rTi",it.title,"제목 (예: 시편 23편)")}</div>
      ${ta("rTx",it.text,"문안 (선택) — 교독할 문안을 붙여 넣으면 원고 보기에 나옵니다. 사회자와 회중을 줄을 바꿔 적으세요.",8)}
@@ -2268,19 +2268,19 @@ function openOrderSort(){
 function itemPlain(it){const L=itemLabel(it);
   if(it.kind==="hymn"){const h=hymnById(it.hid)||{};return `\n■ 찬송${h.when?` (${h.when})`:""}\n${h.no?h.no+"장 ":""}${h.title||""}`}
   if(it.kind==="lit")return `\n■ ${LIT_DEF[it.k].t}\n${litText(it.k)}`;
-  if(it.kind==="scripture"){const p=SER.passage;return p?`\n■ 성경 봉독 · ${p.label}\n${(p.text||[]).map(([v,t])=>v+" "+t).join("\n")}`:""}
+  if(it.kind==="scripture"){const p=SER.passage;return p?`\n■ 본문 · ${p.label}\n${(p.text||[]).map(([v,t])=>v+" "+t).join("\n")}`:""}
   if(it.kind==="read")return `\n■ ${L.t}${it.title?" · "+it.title:""}${it.text?"\n"+it.text:""}`;
   return `\n■ ${it.title}${it.note?" · "+it.note:""}${it.text?"\n"+it.text:""}`}
 function itemPulpit(it){const L=itemLabel(it);
   if(it.kind==="hymn")return `<div class="hslot" data-hid="${esc(it.hid)}"></div>`;
   if(it.kind==="lit")return `<h4>${esc(LIT_DEF[it.k].t)}</h4><div class="pt plit">${esc(litText(it.k))}</div>`;
-  if(it.kind==="scripture"){const p=SER.passage;return p?`<h4>성경 봉독 · ${esc(p.label)}</h4><div class="pt plit">${passageVersesHTML(p,"opacity:.5;font-size:.55em;margin:0 .15em 0 .3em")}</div>`:""}
+  if(it.kind==="scripture"){const p=SER.passage;return p?`<h4>본문 · ${esc(p.label)}</h4><div class="pt plit">${passageVersesHTML(p,"opacity:.5;font-size:.55em;margin:0 .15em 0 .3em")}</div>`:""}
   if(it.kind==="read")return `<h4>${esc(L.t)}${it.title?" · "+esc(it.title):""}</h4>${it.text?`<div class="pt plit">${esc(it.text)}</div>`:""}`;
   return `<h4>${esc(it.title)}${it.note?" · "+esc(it.note):""}</h4>${it.text?`<div class="pt plit">${esc(it.text)}</div>`:""}`}
 function itemDoc(it){const L=itemLabel(it);const P=x=>esc(x).split(/\n/).join("<br>");
   if(it.kind==="hymn"){const h=hymnById(it.hid)||{};return `<h3>찬송${h.when?" · "+esc(h.when):""}</h3><p>${h.no?h.no+"장 ":""}${esc(h.title||"")}</p>`}
   if(it.kind==="lit")return `<h3>${esc(LIT_DEF[it.k].t)}</h3><p>${esc(litText(it.k))}</p>`;
-  if(it.kind==="scripture"){const p=SER.passage;return p?`<h3>성경 봉독 · ${esc(p.label)}</h3><p>${(p.text||[]).map(([v,t])=>`<sup>${v}</sup>${esc(t)}`).join(" ")}</p>`:""}
+  if(it.kind==="scripture"){const p=SER.passage;return p?`<h3>본문 · ${esc(p.label)}</h3><p>${(p.text||[]).map(([v,t])=>`<sup>${v}</sup>${esc(t)}`).join(" ")}</p>`:""}
   if(it.kind==="read")return `<h3>${esc(L.t)}${it.title?" · "+esc(it.title):""}</h3>${it.text?`<p>${P(it.text)}</p>`:""}`;
   return `<h3>${esc(it.title)}${it.note?" · "+esc(it.note):""}</h3>${it.text?`<p>${P(it.text)}</p>`:""}`}
 function orderPart(pos,f){const o=getOrder();const si=o.findIndex(x=>x.kind==="sermon");return (pos==="start"?o.slice(0,si):o.slice(si+1)).map(f).join("")}
