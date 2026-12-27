@@ -420,6 +420,7 @@ body.focusMode .footer .credit,body.focusMode .footer #fNew{display:none}
 .pulpit .pk-work{background:#fff1b8;color:#7a5a00;border-radius:4px;padding:0 .15em}
 .pulpit.dark .pk-work{background:#4a3d10;color:#ffe08a}
 .pulpit .plit{opacity:.85}
+.hspick{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle}
 .ochip{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--ink);cursor:pointer}
 .ochip small{margin-left:6px;color:var(--ink3);font-size:11.5px}
 .ochip:hover{border-color:var(--accent2);background:var(--accentSoft)}
@@ -587,6 +588,7 @@ const CAP={db:null,user:null,dl:null,ai:null,uid:null};
 const IDB={db:null,
  open(){return new Promise((res)=>{try{const q=indexedDB.open("sermon-workshop",1);q.onupgradeneeded=()=>{q.result.createObjectStore("files",{keyPath:"name"})};q.onsuccess=()=>{this.db=q.result;res(true)};q.onerror=()=>res(false)}catch(e){res(false)}})},
  tx(mode){return this.db.transaction("files",mode).objectStore("files")},
+ keys(){return new Promise(res=>{if(!this.db)return res([]);try{const q=this.tx("readonly").getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})},
  all(){return new Promise(res=>{if(!this.db)return res([]);try{const q=this.tx("readonly").getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})},
  get(n){return new Promise(res=>{if(!this.db)return res(null);try{const q=this.tx("readonly").get(n);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})},
  put(o){return new Promise(res=>{if(!this.db)return res(false);try{const q=this.tx("readwrite").put(o);q.onsuccess=()=>res(true);q.onerror=()=>res(false)}catch(e){res(false)}})},
@@ -1519,7 +1521,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.17";
+const LX_VERSION="1.4.18";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -1934,6 +1936,21 @@ async function importLyrics(files){
 }
 // 설교 머리의 찬송 줄
 function refreshHymnRow(){const r=document.querySelector(".hymnRow");if(r){r.outerHTML=hymnRowHTML();bindHymnRow()}}
+// 새찬송가 악보 묶음 (내 파일) — 장 번호 이름의 그림(001.jpg)을 이 기기 안에만 저장
+const hsCount=()=>ls.get("sw.hsN",0);
+async function hsURL(no){if(!no||!hsCount())return null;const r=await IDB.get("hscore:"+no);if(!r||!r.bytes)return null;return URL.createObjectURL(new Blob([r.bytes],{type:r.type||"image/jpeg"}))}
+async function importHymnScores(files){
+  const list=[...files];let n=0,seen=0;const tm=t=>toast(t,60000);tm("악보를 넣는 중…");
+  const put=async(name,bytes)=>{const m=/(\d{1,3})\D*\.(jpe?g|png|webp|gif)$/i.exec(name.split("/").pop());if(!m)return;const k=+m[1];if(k<1||k>645)return;
+    const ext=m[2].toLowerCase();const type=ext==="png"?"image/png":ext==="webp"?"image/webp":ext==="gif"?"image/gif":"image/jpeg";
+    const b=bytes instanceof ArrayBuffer?bytes:bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+    if(await IDB.put({name:"hscore:"+k,kind:"hs",type,size:b.byteLength,bytes:b}))n++;if(++seen%40===0)tm(`악보를 넣는 중… ${seen}장`)};
+  for(const f of list){
+    if(/\.zip$/i.test(f.name)){let ents;try{ents=await unzipEntries(await f.arrayBuffer())}catch(e){toast(f.name+"을 열 수 없습니다");continue}for(const e of ents)await put(e.name,e.bytes)}
+    else if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif)$/i.test(f.name))await put(f.webkitRelativePath||f.name,await f.arrayBuffer())}
+  if(!n){toast("장 번호 이름의 악보 그림(예: 305.jpg)을 찾지 못했습니다",4000);return 0}
+  let total=0;try{total=(await IDB.keys()).filter(k=>/^hscore:/.test(k)).length}catch(e){total=Math.max(hsCount(),n)}
+  ls.set("sw.hsN",total);toast(`새찬송가 악보 ${n}장을 이 기기에 넣었습니다 (모두 ${total}장)`,4000);return n}
 async function scoreURL(key){const r=await IDB.get(key);if(!r||!r.bytes)return null;return URL.createObjectURL(new Blob([r.bytes],{type:r.type||"image/png"}))}
 async function openHymn(idx){
   await loadHymns();
@@ -1946,19 +1963,25 @@ async function openHymn(idx){
    <div class="setrow"><span class="l">부르는 때</span><select class="sel" id="hwhen">${WHENS.map(w=>`<option ${w===h.when?"selected":""}>${w}</option>`).join("")}</select></div>
    <div class="setrow" style="display:block;border:none"><span class="l">악보<small>악보 사진(JPG·PNG)이나 PDF를 끌어다 놓으세요. 이 기기 안에만 저장되고, 설교 원고 보기에서 함께 넘겨 봅니다.</small></span>
     <div class="drop" id="hdrop" style="margin-top:8px"><b>악보 파일을 여기에 끌어 놓거나</b> <button class="btn sm" id="hpick">파일 고르기</button><input type="file" id="hfile" accept="image/*,application/pdf" multiple hidden></div>
-    <div class="hthumbs" id="hthumbs"></div></div>
+    <div class="hthumbs" id="hthumbs"></div>
+    <p class="small muted" style="margin-top:8px">${hsCount()?`새찬송가 악보 ${hsCount()}장이 들어 있어 장수를 고르면 악보가 저절로 붙습니다 · <button class="linkbtn" id="hsIn">악보 묶음 다시 넣기</button>`:`<button class="linkbtn" id="hsIn">새찬송가 악보 묶음 넣기</button> — 장 번호 이름의 악보 그림(001.jpg … 645.jpg)이 든 폴더나 zip. 이 기기 안에만 저장됩니다.`}</p>
+    <input type="file" id="hsFile" accept=".zip,image/*" multiple hidden><input type="file" id="hsDir" webkitdirectory multiple hidden></div>
    <div id="hlyr"></div>
    ${hasLyr?"":`<p class="small muted" style="margin-top:10px">가사로도 찾으려면 <button class="linkbtn" id="hLyrIn">내 찬송가 가사 파일 넣기</button> — 장 번호 이름의 txt 파일(예: 305.txt)이나 그 파일들을 묶은 zip. 가사는 이 기기 안에만 저장됩니다.</p><input type="file" id="hLyrFile" accept=".zip,.txt" multiple hidden>`}`,
    `${isNew?"":`<button class="btn ghost" id="hDel" style="margin-right:auto;color:var(--bad)">빼기</button>`}<button class="btn primary" id="hOk">${isNew?"넣기":"저장"}</button>`);
   const drawSel=()=>{$("#hsel").innerHTML=h.no?`<div class="hpick"><b>${h.no}장</b> ${esc(h.title)}</div>`:`<div class="small muted" style="padding:6px 2px">찾은 목록에서 찬송을 고르세요</div>`;
     const L=h.no&&HLYR&&HLYR[h.no];$("#hlyr").innerHTML=L?`<details class="hlyrbox"><summary>가사 보기</summary><pre>${esc(String(L).replace(/\r/g,""))}</pre></details>`:""};
   const drawRes=()=>{const r=searchHymns($("#hq").value);$("#hres").innerHTML=r.map(x=>`<div class="hr" data-n="${x.n}"><b>${x.n}</b><span>${esc(hymnTitle(x.n))}${x.snip?`<small>…${esc(x.snip)}…</small>`:""}</span></div>`).join("");
-    document.querySelectorAll("#hres .hr").forEach(d=>d.onclick=()=>{h.no=+d.dataset.n;h.title=hymnTitle(h.no);drawSel();$("#hres").innerHTML=""})};
-  const drawThumbs=async()=>{const T=$("#hthumbs");T.innerHTML="";for(const s of h.scores){const d=document.createElement("div");d.className="hth";if(/pdf/.test(s.type))d.innerHTML=`<div class="pdf">PDF</div>`;else{const u=await scoreURL(s.key);d.innerHTML=u?`<img src="${u}">`:`<div class="pdf">?</div>`}d.insertAdjacentHTML("beforeend",`<span>${esc(s.name)}</span><button class="iconbtn" title="빼기">✕</button>`);d.querySelector("button").onclick=async()=>{h.scores=h.scores.filter(x=>x!==s);h._del=(h._del||[]).concat(s.key);drawThumbs()};T.appendChild(d)}};
+    document.querySelectorAll("#hres .hr").forEach(d=>d.onclick=()=>{h.no=+d.dataset.n;h.title=hymnTitle(h.no);drawSel();drawThumbs();$("#hres").innerHTML=""})};
+  const drawThumbs=async()=>{const T=$("#hthumbs");T.innerHTML="";
+    if(h.no&&!h.scores.length){const u=await hsURL(h.no);if(u){const d=document.createElement("div");d.className="hth";d.innerHTML=`<img src="${u}"><span>새찬송가 ${h.no}장</span>`;T.appendChild(d)}}for(const s of h.scores){const d=document.createElement("div");d.className="hth";if(/pdf/.test(s.type))d.innerHTML=`<div class="pdf">PDF</div>`;else{const u=await scoreURL(s.key);d.innerHTML=u?`<img src="${u}">`:`<div class="pdf">?</div>`}d.insertAdjacentHTML("beforeend",`<span>${esc(s.name)}</span><button class="iconbtn" title="빼기">✕</button>`);d.querySelector("button").onclick=async()=>{h.scores=h.scores.filter(x=>x!==s);h._del=(h._del||[]).concat(s.key);drawThumbs()};T.appendChild(d)}};
   const addScores=async fl=>{for(const f of fl){if(!/^image\/|pdf/.test(f.type))continue;if(f.size>25e6){toast(f.name+": 25MB보다 큰 파일은 넣을 수 없습니다");continue}const key="score:"+uid();const bytes=await f.arrayBuffer();const ok=await IDB.put({name:key,label:f.name,kind:"score",size:bytes.byteLength,type:f.type,bytes});if(ok)h.scores.push({key,name:f.name,type:f.type})}drawThumbs()};
   $("#hq").oninput=drawRes;drawSel();drawThumbs();if(!h.no)setTimeout(()=>$("#hq").focus(),30);
   const dz=$("#hdrop");dz.ondragover=e=>{e.preventDefault();dz.classList.add("over")};dz.ondragleave=()=>dz.classList.remove("over");dz.ondrop=e=>{e.preventDefault();dz.classList.remove("over");addScores(e.dataTransfer.files)};
   $("#hpick").onclick=()=>$("#hfile").click();$("#hfile").onchange=e=>addScores(e.target.files);
+  const hsIn=$("#hsIn");hsIn&&(hsIn.onclick=()=>{const dirOK="webkitdirectory" in document.createElement("input")&&!isIOS();if(dirOK){modal2Pick()}else $("#hsFile").click()});
+  const modal2Pick=()=>{const p=document.createElement("div");p.className="hspick";p.innerHTML=`<button class="btn sm" data-k="dir">폴더 고르기</button><button class="btn sm" data-k="file">zip·그림 고르기</button>`;hsIn.after(p);p.onclick=e=>{const k=e.target.dataset.k;if(!k)return;p.remove();(k==="dir"?$("#hsDir"):$("#hsFile")).click()}};
+  const hsDone=async e=>{const n=await importHymnScores(e.target.files);e.target.value="";if(n)drawThumbs()};$("#hsFile").onchange=hsDone;$("#hsDir").onchange=hsDone;
   const li=$("#hLyrIn");li&&(li.onclick=()=>$("#hLyrFile").click());const lf=$("#hLyrFile");lf&&(lf.onchange=async e=>{await importLyrics(e.target.files);drawRes();drawSel()});
   $("#hOk").onclick=async()=>{if(!h.no&&!h.title){toast("찬송을 골라 주세요");return}const nw=$("#hwhen").value;if(!isNew&&nw!==h.when&&SER.order)SER.order=SER.order.filter(it=>!(it.kind==="hymn"&&it.hid===h.id));h.when=nw;for(const k of h._del||[])await IDB.del(k);delete h._del;
     SER.hymns=SER.hymns||[];if(isNew)SER.hymns.push(h);else SER.hymns[idx]=h;touch();closeModal();refreshHymnRow()};
@@ -1979,14 +2002,15 @@ async function pulpitHymns(el){
       const L=h.no&&HLYR&&HLYR[h.no];
       const sec=document.createElement("div");sec.className="pscore";sec.innerHTML=`<h4>찬송${h.when?" · "+esc(h.when):""}</h4><div class="phead">${h.no?h.no+"장 ":""}${esc(h.title)}</div>`;
       for(const s of h.scores||[]){const u=await scoreURL(s.key);if(!u)continue;sec.insertAdjacentHTML("beforeend",/pdf/.test(s.type)?`<object data="${u}" type="application/pdf" class="ppdf"></object>`:`<img src="${u}" alt="${esc(s.name)}">`)}
-      if(!(h.scores||[]).length&&L)sec.insertAdjacentHTML("beforeend",`<div class="pt">${esc(String(L).replace(/\r/g,""))}</div>`);
+      let auto=false;if(!(h.scores||[]).length&&h.no){const u=await hsURL(h.no);if(u){sec.insertAdjacentHTML("beforeend",`<img src="${u}" alt="새찬송가 ${h.no}장">`);auto=true}}
+      if(!(h.scores||[]).length&&!auto&&L)sec.insertAdjacentHTML("beforeend",`<div class="pt">${esc(String(L).replace(/\r/g,""))}</div>`);
       box.appendChild(sec);
     }
   }
 }
 
 // 새 버전 안내 (웹)
-const NEWS={"1.4.17":["종이 넘김을 실제 책장처럼 바꿨습니다 — 오른쪽 아래 모서리부터 말려 올라가며 넘어갑니다"],"1.4.16":["아이패드 사파리에서 종이 넘김 효과가 나오지 않던 문제를 고쳤습니다"],"1.4.15":["아이패드의 ‘동작 줄이기’가 켜져 있어도 종이 넘김 효과가 나오게 했습니다","화면 맨 아래에 지금 버전 번호가 보입니다"],"1.4.14":["페이지 보기에서 <b>종이를 넘기듯</b> 자연스럽게 넘어갑니다 — 아래 오른쪽 ‘넘김’ 단추로 종이·밀기·없음을 고를 수 있습니다"],"1.4.13":["설교 원고 보기에서 <b>페이지</b> 단추를 누르면 한 쪽씩 넘겨 봅니다 — 화면 오른쪽·왼쪽을 누르거나 밀어서 넘기고, 블루투스 페이지 넘김 페달·키보드 화살표도 됩니다"],"1.4.12":["<b>예배 순서</b>를 직접 정합니다 — 찬송·교독문·성경 봉독·사도신경·대표기도·헌금·광고·축도 등을 넣고 <b>순서 바꾸기</b>에서 끌어서 옮기세요","교독문은 번호와 문안을 한 번 적어 두면 다음에는 번호만 넣어도 채워집니다"],"1.4.11":["설교 본문을 정하면 원고 쓰는 화면 위에 <b>본문 말씀</b>이 나옵니다 — 번역본을 고르고 접었다 펼 수 있습니다","<b>설교 원고 보기</b>에도 본문 말씀이 제목 아래 나옵니다"],"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
+const NEWS={"1.4.18":["<b>새찬송가 악보 묶음</b>을 한 번 넣어 두면, 찬송 장수만 골라도 악보가 저절로 붙고 설교 원고 보기에서 함께 넘겨 봅니다 (찬송 넣기 창 › 새찬송가 악보 묶음 넣기)"],"1.4.17":["종이 넘김을 실제 책장처럼 바꿨습니다 — 오른쪽 아래 모서리부터 말려 올라가며 넘어갑니다"],"1.4.16":["아이패드 사파리에서 종이 넘김 효과가 나오지 않던 문제를 고쳤습니다"],"1.4.15":["아이패드의 ‘동작 줄이기’가 켜져 있어도 종이 넘김 효과가 나오게 했습니다","화면 맨 아래에 지금 버전 번호가 보입니다"],"1.4.14":["페이지 보기에서 <b>종이를 넘기듯</b> 자연스럽게 넘어갑니다 — 아래 오른쪽 ‘넘김’ 단추로 종이·밀기·없음을 고를 수 있습니다"],"1.4.13":["설교 원고 보기에서 <b>페이지</b> 단추를 누르면 한 쪽씩 넘겨 봅니다 — 화면 오른쪽·왼쪽을 누르거나 밀어서 넘기고, 블루투스 페이지 넘김 페달·키보드 화살표도 됩니다"],"1.4.12":["<b>예배 순서</b>를 직접 정합니다 — 찬송·교독문·성경 봉독·사도신경·대표기도·헌금·광고·축도 등을 넣고 <b>순서 바꾸기</b>에서 끌어서 옮기세요","교독문은 번호와 문안을 한 번 적어 두면 다음에는 번호만 넣어도 채워집니다"],"1.4.11":["설교 본문을 정하면 원고 쓰는 화면 위에 <b>본문 말씀</b>이 나옵니다 — 번역본을 고르고 접었다 펼 수 있습니다","<b>설교 원고 보기</b>에도 본문 말씀이 제목 아래 나옵니다"],"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
  "1.4.4":["기호를 넣을 때 원고가 끝으로 튀던 문제를 고쳤습니다"],
  "1.4.3":["원고에서 <b>/</b> 를 치면 약어·기호 목록, ‘요 3:16/’ 하면 본문 넣기","<b>집중</b> 모드 · 강단 표시 색 · 설정 › 글쓰기 도우미","오른쪽 <b>기호</b> 탭"]};
 function showNews(){
@@ -2063,7 +2087,7 @@ async function fullBackup(){
   toast("백업 파일을 만드는 중…",6000);
   const sermons=LIST.map(m=>ls.get("sw.s."+m.id,null)).filter(Boolean);
   const settings={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("sw.")&&!BAK_SKIP.test(k))settings[k]=localStorage.getItem(k)}}catch(e){}
-  const recs=(await IDB.all()).filter(r=>r&&r.bytes&&!/^builtin:/.test(r.name));
+  const recs=[];for(const k of (await IDB.keys()).filter(k=>!/^(builtin|hscore):/.test(k))){const r=await IDB.get(k);if(r&&r.bytes)recs.push(r)}
   const files=recs.map((r,i)=>{const {bytes,...rest}=r;return {...rest,path:"files/"+i,kind:r.kind||"",size:r.size||bytes.byteLength}});
   const enc=new TextEncoder();
   const manifest={app:"lexio",format:2,version:LX_VERSION,created:Date.now(),sermons:sermons.length,files,settings};
@@ -2279,7 +2303,7 @@ async function start(){
   await initSQL();
   await IDB.open();
   let meta=ls.get("sw.libmeta",null);
-  if(!meta){const saved=(await IDB.all()).filter(f=>!/^(score|hymn):/.test(f.name));meta=saved.map(f=>({name:f.name,label:f.label||labelOf(f.name),kind:f.kind||kindOf(f.name),size:f.size}))}
+  if(!meta){const saved=(await IDB.all()).filter(f=>!/^(score|hymn|hscore):/.test(f.name));meta=saved.map(f=>({name:f.name,label:f.label||labelOf(f.name),kind:f.kind||kindOf(f.name),size:f.size}))}
   for(const f of meta){const label=nfc(f.label);if(!LIB.some(x=>x.label===label))LIB.push({name:f.name,label,kind:f.kind,size:f.size,bytes:null,db:null})}
   ST.prim=nfc(ST.prim);ST.cmp=(ST.cmp||[]).map(nfc);ST.cmt=nfc(ST.cmt);FIND.label=nfc(FIND.label);
   LIB.sort(sortLib);saveMeta();
