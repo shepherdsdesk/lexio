@@ -444,6 +444,31 @@ body.focusMode .footer .credit,body.focusMode .footer #fNew{display:none}
 .tpli .tdef{margin-left:8px;font-size:11px;color:var(--accent);background:var(--accentSoft);border-radius:999px;padding:1px 8px}
 .tplsave{display:grid;grid-template-columns:1fr auto;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .tplsave input{border:1px solid var(--line2);border-radius:9px;padding:8px 12px;background:var(--panel)}
+.setTabs{display:flex;margin:-4px 0 14px;position:sticky;top:-18px;z-index:2;background:var(--paper);padding:4px 0}
+.setTabs button{flex:1;white-space:nowrap}
+.stab h3:first-child{margin-top:4px!important}
+.more{position:relative}
+#bMore .dots{font-size:18px;line-height:1;letter-spacing:1px}
+#bMore .mdot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--gold);display:none}
+#bMore.has .mdot{display:block}
+.moreMenu{position:absolute;right:0;top:calc(100% + 6px);min-width:200px;background:var(--paper);border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.14);padding:6px;z-index:80;display:flex;flex-direction:column}
+.moreMenu[hidden]{display:none}
+.moreMenu .mi{display:flex;align-items:center;gap:10px;border:none;background:none;text-align:left;padding:10px 12px;border-radius:8px;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.moreMenu .mi:hover{background:var(--accentSoft)}
+.moreMenu .mi.hidden{display:none}
+.moreMenu .mic{width:18px;text-align:center;color:var(--accent)}
+.newsAll h4{margin:14px 0 4px;font-size:13px;color:var(--gold)}.newsAll h4:first-child{margin-top:0}
+.head .hsum{display:none;width:100%;border:none;background:none;padding:10px 0 0;text-align:left;cursor:pointer;flex-wrap:wrap;gap:6px;align-items:center}
+.head.fold .hsum{display:flex}.head.fold .hbody{display:none}
+.hsum .hs{font-size:13px;color:var(--ink2);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 11px}
+.hsum .hs.none{border-style:dashed;color:var(--ink3)}
+.hsum .tog{margin-left:auto;font-size:12.5px;color:var(--accent)}
+.hsum .hbig{flex-basis:100%;font-size:13.5px;color:var(--ink2);font-family:var(--read);padding:6px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hsum:hover .hs{border-color:var(--accent2)}
+.hfold{text-align:right;margin-top:8px}.hfold .linkbtn{font-size:12.5px;color:var(--ink3)}
+.steps.gone{display:none}
+@media (max-width:560px){#wWidth{display:none}}
+.blib[hidden]{display:none}
 .hspick{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle}
 .ochip{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--ink);cursor:pointer}
 .ochip small{margin-left:6px;color:var(--ink3);font-size:11.5px}
@@ -498,7 +523,7 @@ body.focusMode .footer .credit,body.focusMode .footer #fNew{display:none}
   .top .mobileSwitch{flex:1}.top .mobileSwitch button{flex:1;padding:7px 8px;font-size:14px}
   .top .btn{flex:1 1 0;min-width:0;justify-content:center;text-align:center;padding:7px 2px}
   .top .btn{height:38px;box-sizing:border-box}
-  #bSet{flex:0 0 44px;padding:0}
+  .more{flex:0 0 48px;display:flex}.more #bMore{flex:1}
   .rwrap{padding:12px 12px 150px}.head{padding:14px 14px}.tinput{font-size:22px}
   .footer{padding:8px 10px}.fbar{padding:8px 10px;gap:8px}
   .stabs .zbtn{display:none}
@@ -516,11 +541,15 @@ body.focusMode .footer .credit,body.focusMode .footer #fNew{display:none}
   <span class="status local hideNarrow" id="status"><span class="dot"></span>준비 중</span>
   <button class="btn ghost hideNarrow" id="bLeft" title="성경 화면 넓게/좁게/접기">↔ 성경 화면</button>
   <button class="btn" id="bList">설교 목록</button>
-  <button class="btn" id="bExport">내보내기</button>
   <button class="btn" id="bPulpit" title="큰 글씨로 설교 원고 보기 (강단·아이패드)">설교 원고 보기</button>
   <button class="btn" id="bLib" title="성경·주석·관주 내려받기">자료실</button>
-  <button class="btn primary hidden" id="bInstall" title="렉시오를 이 기기에 앱처럼 설치합니다"><span class="lbl">설치</span></button>
-  <button class="btn" id="bSet" title="설정 · 성경 자료 · 화면 꾸미기"><span class="gear">⚙︎</span><span class="lbl">설정</span></button>
+  <div class="more"><button class="btn" id="bMore" title="내보내기 · 설정 · 설치" aria-haspopup="true"><span class="dots">⋯</span><span class="mdot"></span></button>
+   <div class="moreMenu" id="moreMenu" hidden>
+    <button class="mi" id="bExport"><span class="mic">⇪</span>내보내기 · 백업</button>
+    <button class="mi" id="bSet"><span class="mic">⚙︎</span>설정</button>
+    <button class="mi hidden" id="bInstall"><span class="mic">⤓</span>이 기기에 설치</button>
+    <button class="mi" id="bNews"><span class="mic">✦</span>새로워진 점</button>
+   </div></div>
 </div>
 <div class="main" id="main">
   <section class="left" id="left"></section>
@@ -1043,7 +1072,12 @@ function renderRight(){
 }
 function renderHead(){
   const H=$("#head");const p=SER.passage;
+  const fold=ls.get("sw.headFold",null)??!!p;H.classList.toggle("fold",!!fold);
+  const md=SER.date?(()=>{const d=new Date(SER.date+"T00:00");return isNaN(d)?SER.date:`${d.getMonth()+1}월 ${d.getDate()}일`})():"";
+  const oc=getOrder().filter(x=>x.kind!=="sermon").length;
   H.innerHTML=`<input class="tinput" id="sTitle" placeholder="설교 제목" value="${esc(SER.title)}">
+   <button class="hsum" id="hSum" title="설교 정보 펴기"><span class="hs ${p?"":"none"}">📖 ${p?esc(p.label):"본문 미정"}</span>${md?`<span class="hs">${md}</span>`:""}${SER.place?`<span class="hs">${esc(SER.place)}</span>`:""}<span class="hs">${SER.minutes}분</span>${oc?`<span class="hs">예배 순서 ${oc}</span>`:""}<span class="tog">펴기 ▾</span>${SER.bigIdea?`<span class="hbig">${esc(SER.bigIdea)}</span>`:""}</button>
+   <div class="hbody">
    <div class="meta">
      <span class="passage ${p?"":"none"}" id="sPass" title="${p?"누르면 왼쪽에 본문이 열립니다":"왼쪽에서 절을 고르고 ‘설교 본문으로’를 누르세요"}">📖 ${p?esc(p.label):"본문 미정"}</span>
      <label>날짜 <input type="date" id="sDate" value="${esc(SER.date)}"></label>
@@ -1054,7 +1088,9 @@ function renderHead(){
    ${hymnRowHTML()}
    ${litRowHTML()}
    <div class="bigidea"><div class="lab">중심 메시지 (한 문장)</div>
-   <textarea id="sBig" rows="1" placeholder="이 설교가 말하려는 단 하나의 진리를 한 문장으로 적어 보세요">${esc(SER.bigIdea)}</textarea></div>`;
+   <textarea id="sBig" rows="1" placeholder="이 설교가 말하려는 단 하나의 진리를 한 문장으로 적어 보세요">${esc(SER.bigIdea)}</textarea></div>
+   <div class="hfold"><button class="linkbtn" id="hFold">▴ 설교 정보 접기</button></div></div>`;
+  $("#hSum").onclick=()=>{ls.set("sw.headFold",false);renderHead()};$("#hFold").onclick=()=>{ls.set("sw.headFold",true);renderHead()};
   $("#sTitle").oninput=e=>{SER.title=e.target.value;touch()};
   $("#sDate").onchange=e=>{SER.date=e.target.value;touch()};
   $("#sPlace").onchange=e=>{SER.place=e.target.value;const p=PLACES.find(x=>x[0]===SER.place);if(p){SER.minutes=p[1];$("#sMin").value=p[1]}touch();renderFooter()};
@@ -1064,7 +1100,7 @@ function renderHead(){
   $("#sPass").onclick=()=>{if(!p)return toast("왼쪽 성경에서 절 번호를 눌러 고른 뒤 ‘설교 본문으로’를 누르세요");jumpTo(p.b,p.c,p.v1,p.v2);showRight(false);setTimeout(()=>{const el=document.querySelector(`[data-v="${p.v1}"]`);el&&el.scrollIntoView({block:"center"})},40)};
 }
 function renderSteps(){
-  const names=["설교 종류","설교 구조","순서 정하기","작성하기"];
+  const names=["설교 종류","설교 구조","순서 정하기","작성하기"];$("#steps").classList.toggle("gone",SER.stage===4);
   $("#steps").innerHTML=names.map((n,i)=>{const k=i+1;const can=k===1||(k===2&&SER.type)||(k>=3&&SER.struct);return `${i?'<span class="stepArrow">›</span>':""}<button class="step ${SER.stage===k?"on":""} ${SER.stage>k||(k<4&&can&&SER.stage===4)?"done":""}" data-k="${k}" ${can?"":"disabled"}><span class="n">${SER.stage>k?"✓":k}</span>${n}</button>`}).join("");
   document.querySelectorAll(".step").forEach(b=>b.onclick=()=>{if(b.disabled)return;SER.stage=+b.dataset.k;touch();renderSteps();renderStage()});
 }
@@ -1094,9 +1130,10 @@ function renderStage(){
     G.querySelector("[data-back]").onclick=()=>{SER.stage=2;touch();renderSteps();renderStage()};
     G.querySelector("[data-next]").onclick=()=>{SER.stage=4;touch();renderSteps();renderStage()};
   }else{
-    G.innerHTML=`<div class="summary"><b>${typeName()||"설교"}</b> · <b>${structName()||"자유 구조"}</b> · ${SER.blocks.length}개 블록 <button class="btn sm ghost" id="toOrder">순서 바꾸기</button> <button class="btn sm ghost" id="wWidth" title="원고 칸 폭: 좁게 → 보통 → 넓게 → 꽉 채우기">↔ 원고 폭</button> <button class="btn sm ghost" id="aiAll" style="display:none">✦ 전체 개요 제안</button></div>
+    G.innerHTML=`<div class="summary"><b>${typeName()||"설교"}</b> · <b>${structName()||"자유 구조"}</b> · ${SER.blocks.length}개 블록 <button class="btn sm ghost" id="toOrder" title="서론·대지·적용 블록의 순서와 이름 바꾸기">블록 순서</button> <button class="btn sm ghost" id="toStruct" title="설교 종류와 구조 다시 고르기">구조 바꾸기</button> <button class="btn sm ghost" id="wWidth" title="원고 칸 폭: 좁게 → 보통 → 넓게 → 꽉 채우기">↔ 원고 폭</button> <button class="btn sm ghost" id="aiAll" style="display:none">✦ 전체 개요 제안</button></div>
      <div class="blocks" id="blocks"></div>
-     <div class="addbar" style="margin-top:14px">${BLOCK_LIB.slice(0,8).map(n=>`<button class="chip" data-add="${n}">+ ${n}</button>`).join("")}</div>`;
+     <div style="margin-top:14px"><button class="chip" id="bAddT">+ 블록 더하기</button><div class="addbar blib" id="bLibR" hidden style="margin-top:8px">${BLOCK_LIB.map(n=>`<button class="chip" data-add="${n}">+ ${n}</button>`).join("")}</div></div>`;
+    $("#bAddT").onclick=()=>{const r=$("#bLibR");r.hidden=!r.hidden};$("#toStruct").onclick=()=>{SER.stage=2;touch();renderSteps();renderStage()};
     $("#wWidth").onclick=()=>{const st=[720,860,1100,1600],nm={720:"좁게",860:"보통",1100:"넓게",1600:"꽉 채우기"};const i=st.indexOf(S.writeW);S.writeW=st[(i+1)%st.length];applySettings();toast("원고 폭: "+nm[S.writeW],1000)};
     $("#toOrder").onclick=()=>{SER.stage=3;touch();renderSteps();renderStage()};
     G.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{SER.blocks.push({id:uid(),title:b.dataset.add,hint:"",text:""});touch();renderBlocks()});
@@ -1443,25 +1480,33 @@ function openList(){
 }
 function openSettings(){hideSelPop();
   const fmt=n=>n>1048576?(n/1048576).toFixed(1)+"MB":Math.round(n/1024)+"KB";
-  modal("설정 · 성경 자료",`
-   <div class="drop" id="drop"><b>성경 파일을 여기에 끌어 놓거나</b><br><button class="btn primary" id="sPick" style="margin-top:8px">파일 고르기</button><div class="small muted" style="margin-top:6px"><b>자료실</b>에서 무료 성경·주석·관주를 받을 수도 있습니다 · .bdb(성경) · .sdb(스트롱 코드 성경) · .cdb(주석) — ${window.LX_HOST?"이 기기와 내 구글 드라이브에만 보관됩니다":"이 기기 안에만 저장됩니다"}</div></div>
-   <div class="flist">${LIB.length?LIB.map(x=>`<div class="fitem"><span class="kind ${x.kind}">${x.kind==="s"?"원어연결":x.kind==="c"?"주석":x.kind==="x"?"관주":isOrig(x)?"원어":"성경"}</span><span class="nm">${esc(x.label)}</span><span class="small muted">${fmt(x.size||0)}</span><button class="iconbtn" data-rmf="${esc(x.name)}" title="빼기">✕</button></div>`).join(""):`<div class="empty">아직 불러온 자료가 없습니다.</div>`}</div>
-   <h3 style="margin:22px 0 4px;font-size:15px">읽기·쓰기 설정</h3>
+  const TAB=ls.get("sw.setTab","view");
+  modal("설정",`<div class="setTabs seg"><button data-st="view" class="${TAB==="view"?"on":""}">화면</button><button data-st="write" class="${TAB==="write"?"on":""}">글쓰기</button><button data-st="order" class="${TAB==="order"?"on":""}">예배 순서</button><button data-st="bible" class="${TAB==="bible"?"on":""}">성경 자료</button><button data-st="info" class="${TAB==="info"?"on":""}">백업·정보</button></div>
+   <div class="stab" data-tab="view" ${TAB==="view"?"":"hidden"}>
    <div class="setrow"><span class="l">본문 글꼴</span><select class="sel" id="oFont">${["Noto Serif KR","Gowun Batang","Nanum Myeongjo","Noto Sans KR"].map(f=>`<option ${S.readFont===f?"selected":""} value="${f}">${{"Noto Serif KR":"본명조 (기본)","Gowun Batang":"고운바탕","Nanum Myeongjo":"나눔명조","Noto Sans KR":"본고딕"}[f]}</option>`).join("")}</select></div>
    <div class="setrow"><span class="l">성경 글자 크기<small>성경 화면 위쪽 ‘가− 가+’로도 바꿀 수 있습니다</small></span><span><input type="range" id="oRS" min="14" max="30" value="${S.readSize}"> <b id="oRSv">${S.readSize}</b></span></div>
    <div class="setrow"><span class="l">원어·주석·검색 글자 크기<small>연구 창 위쪽 ‘가− 가+’로도 바꿀 수 있습니다</small></span><span><input type="range" id="oSS" min="12" max="24" value="${S.studySize}"> <b id="oSSv">${S.studySize}</b></span></div>
    <div class="setrow"><span class="l">원고 글자 크기</span><span><input type="range" id="oES" min="14" max="26" value="${S.editSize}"> <b id="oESv">${S.editSize}</b></span></div>
    <div class="setrow"><span class="l">원고 칸 폭<small>설교 원고를 쓰는 칸의 너비입니다. 원고 위쪽 ‘↔ 원고 폭’ 단추로도 바꿀 수 있습니다</small></span><span><input type="range" id="oWW" min="640" max="1600" step="20" value="${S.writeW}"> <b id="oWWv">${S.writeW>=1600?"꽉":S.writeW}</b></span></div>
    <div class="setrow"><span class="l">성경 줄 간격</span><span><input type="range" id="oLH" min="1.4" max="2.4" step="0.05" value="${S.readLH}"> <b id="oLHv">${S.readLH}</b></span></div>
-   <h3 style="margin:22px 0 4px;font-size:15px">화면 꾸미기</h3>
    <div class="setrow"><span class="l">색 테마<small>밤 모드를 켜면 밤 색이 먼저입니다</small></span><span class="themes" id="oTheme">${[["","기본 종이","#f4f1ea","#1f4e5f"],["white","하양","#ffffff","#1f4e5f"],["sepia","세피아","#efe6d4","#7a4b26"],["green","숲","#eef1ec","#2f5d46"],["navy","남색","#eef1f6","#24407a"]].map(([k,n,a,b])=>`<button data-th="${k}" class="${S.theme===k?"on":""}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%);border:1px solid #ccc"></i>${n}</button>`).join("")}</span></div>
    <div class="setrow"><span class="l">화면 배치<small>성경과 원고 사이 경계선, 연구 창 위쪽 경계선을 마우스로 끌면 크기가 바뀝니다</small></span><button class="btn sm" id="oLayout">처음 배치로</button></div>
-   <div class="setrow"><span class="l">설교 속도<small>분당 글자 수(공백 제외). 보통 250~320자</small></span><span><input type="number" id="oCpm" min="150" max="450" value="${S.cpm}" style="width:76px;border:1px solid var(--line2);border-radius:8px;padding:5px 8px;background:var(--panel)"> 자/분</span></div>
-   <div class="setrow"><span class="l">세례 / 침례 표기<small>일부 한글 성경 파일은 ‘세례’가 ‘침례’로 바뀌어 있습니다. ‘세례’를 고르면 원문(대한성서공회) 표기로 보여 줍니다. 킹흠정역·한글킹은 원래 표기 그대로입니다.</small></span><select class="sel" id="oBap"><option value="세례" ${S.baptism==="세례"?"selected":""}>세례 (원문대로)</option><option value="침례" ${S.baptism==="침례"?"selected":""}>침례 (파일 그대로)</option></select></div>
-   ${helpersSettingsHTML()}
-   ${litSettingsHTML()}
-   <h3 style="margin:22px 0 4px;font-size:15px">그 밖에</h3>
    <div class="setrow"><span class="l">밤 모드</span><input type="checkbox" id="oNight" ${S.night?"checked":""}></div>
+   </div>
+   <div class="stab" data-tab="write" ${TAB==="write"?"":"hidden"}>
+   <div class="setrow"><span class="l">설교 속도<small>분당 글자 수(공백 제외). 보통 250~320자</small></span><span><input type="number" id="oCpm" min="150" max="450" value="${S.cpm}" style="width:76px;border:1px solid var(--line2);border-radius:8px;padding:5px 8px;background:var(--panel)"> 자/분</span></div>
+   ${helpersSettingsHTML()}
+   </div>
+   <div class="stab" data-tab="order" ${TAB==="order"?"":"hidden"}>
+   ${litSettingsHTML()}
+   </div>
+   <div class="stab" data-tab="bible" ${TAB==="bible"?"":"hidden"}>
+   <div class="drop" id="drop"><b>성경 파일을 여기에 끌어 놓거나</b><br><button class="btn primary" id="sPick" style="margin-top:8px">파일 고르기</button><div class="small muted" style="margin-top:6px"><b>자료실</b>에서 무료 성경·주석·관주를 받을 수도 있습니다 · .bdb(성경) · .sdb(스트롱 코드 성경) · .cdb(주석) — ${window.LX_HOST?"이 기기와 내 구글 드라이브에만 보관됩니다":"이 기기 안에만 저장됩니다"}</div></div>
+   <div class="flist">${LIB.length?LIB.map(x=>`<div class="fitem"><span class="kind ${x.kind}">${x.kind==="s"?"원어연결":x.kind==="c"?"주석":x.kind==="x"?"관주":isOrig(x)?"원어":"성경"}</span><span class="nm">${esc(x.label)}</span><span class="small muted">${fmt(x.size||0)}</span><button class="iconbtn" data-rmf="${esc(x.name)}" title="빼기">✕</button></div>`).join(""):`<div class="empty">아직 불러온 자료가 없습니다.</div>`}</div>
+   <div class="setrow"><span class="l">세례 / 침례 표기<small>일부 한글 성경 파일은 ‘세례’가 ‘침례’로 바뀌어 있습니다. ‘세례’를 고르면 원문(대한성서공회) 표기로 보여 줍니다. 킹흠정역·한글킹은 원래 표기 그대로입니다.</small></span><select class="sel" id="oBap"><option value="세례" ${S.baptism==="세례"?"selected":""}>세례 (원문대로)</option><option value="침례" ${S.baptism==="침례"?"selected":""}>침례 (파일 그대로)</option></select></div>
+   </div>
+   <div class="stab" data-tab="info" ${TAB==="info"?"":"hidden"}>
+   <div class="setrow"><span class="l">백업<small>설교 · 넣어 둔 성경 번역본·주석 · 찬송가 가사 · 설정을 파일 하나로</small></span><span style="display:flex;gap:6px"><button class="btn sm" id="oBak">전체 백업</button><button class="btn sm" id="oBakIn">불러오기</button></span></div>
    <div class="setrow" style="border:none"><span class="l">기능 상태<small>${IS_APP?"맥 앱 버전 — 인터넷 없이 동작합니다. 설교는 이 맥에 저장되며, 웹 버전과는 ‘내보내기 → 백업’으로 옮깁니다":CAP.db?(window.LX_HOST?"설교가 내 구글 드라이브 ‘렉시오’ 폴더에 저장되어 컴퓨터·아이패드·휴대폰에서 함께 보입니다":"설교가 Claude 계정에 저장되어 맥·아이패드에서 함께 보입니다"):"설교가 이 기기 브라우저에만 저장됩니다 — 내보내기에서 백업해 두세요"}<br>${CAP.ai?(CAP.aiName!=="Claude"?`AI 도우미: ${esc(CAP.aiName)} 연결됨 (각 블록의 ✦ 도움)`:"AI 도우미 사용 가능 (Claude 구독 안에서 동작)"):keyAI()?"AI 도우미 꺼짐 — 아래 ‘AI 연결’에서 키를 넣으세요":"AI 도우미 없음 — 내보내기의 ‘Claude 요청문 복사’를 쓰세요"}</small></span></div>
    ${window.LX_settingsHTML?window.LX_settingsHTML():""}
    ${appAIHTML()}
@@ -1469,7 +1514,10 @@ function openSettings(){hideSelPop();
    <textarea id="oGuide" rows="5" style="width:100%;margin-top:6px;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:var(--panel);font-size:13px;line-height:1.6">${esc(sysText())}</textarea></div>
    <p class="small" style="margin-top:10px"><a href="${SITE}" target="_blank" rel="noopener">렉시오 홈페이지</a> · <a href="${SITE}guide.html" target="_blank" rel="noopener">사용 설명서</a> · <a href="${PACK_URL}" target="_blank" rel="noopener">공개 성경 묶음 받기</a></p>
    <p class="small muted" style="margin-top:14px">원어 사전: Strong's Hebrew & Greek Dictionary (퍼블릭 도메인, JSON: Open Scriptures CC-BY-SA). 성경·주석 자료의 저작권은 각 저작권자에게 있으며, 이 프로그램은 개인 연구용입니다.</p>
-   <p class="small" style="margin-top:6px;color:var(--ink2)">렉시오 · 만든 사람 <b>이세진 목사</b> · 피드백 <b>contact@mokyangdesk.com</b></p>`);
+   <p class="small" style="margin-top:6px;color:var(--ink2)">렉시오 · 만든 사람 <b>이세진 목사</b> · 피드백 <b>contact@mokyangdesk.com</b></p>
+   </div>`);
+  document.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ls.set("sw.setTab",b.dataset.st);document.querySelectorAll("[data-st]").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".stab").forEach(x=>x.hidden=x.dataset.tab!==b.dataset.st)});
+  $("#oBak").onclick=()=>{closeModal();fullBackup()};$("#oBakIn").onclick=()=>$("#bakIn").click();
   $("#sPick").onclick=()=>$("#fileIn").click();
   const d=$("#drop");d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");d.ondrop=e=>{e.preventDefault();d.classList.remove("over");addFiles(e.dataTransfer.files)};
   document.querySelectorAll("[data-rmf]").forEach(b=>b.onclick=async()=>{const n=b.dataset.rmf;const i=LIB.findIndex(x=>x.name===n);if(i>=0){try{LIB[i].db&&LIB[i].db.close()}catch(e){}LIB.splice(i,1)}await IDB.del(n);saveMeta();openSettings();renderLeft()});
@@ -1543,7 +1591,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.21";
+const LX_VERSION="1.4.22";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -2032,10 +2080,12 @@ async function pulpitHymns(el){
 }
 
 // 새 버전 안내 (웹)
-const NEWS={"1.4.21":["<b>연구 메모</b>가 원고 위에서 빠져 오른쪽 <b>메모</b> 탭으로 옮겨졌습니다 — 원고를 쓰면서 옆에 펼쳐 두고 보거나 적을 수 있습니다"],"1.4.20":["<b>예배 순서 틀</b> — 금요예배·새벽기도처럼 자주 쓰는 순서를 이름 붙여 저장하고, 예배 순서의 <b>틀</b> 단추로 한 번에 불러옵니다. ☆를 누르면 새 설교가 그 틀로 시작합니다"],"1.4.19":["설교 본문을 정하면 예배 순서에 <b>본문</b>이 설교 바로 앞에 저절로 들어갑니다 — 찬양 다음 등 원하는 자리로 옮길 수 있고, 원고 보기에서 본문 말씀이 그 자리에 나옵니다"],"1.4.18":["<b>새찬송가 악보 묶음</b>을 한 번 넣어 두면, 찬송 장수만 골라도 악보가 저절로 붙고 설교 원고 보기에서 함께 넘겨 봅니다 (찬송 넣기 창 › 새찬송가 악보 묶음 넣기)"],"1.4.17":["종이 넘김을 실제 책장처럼 바꿨습니다 — 오른쪽 아래 모서리부터 말려 올라가며 넘어갑니다"],"1.4.16":["아이패드 사파리에서 종이 넘김 효과가 나오지 않던 문제를 고쳤습니다"],"1.4.15":["아이패드의 ‘동작 줄이기’가 켜져 있어도 종이 넘김 효과가 나오게 했습니다","화면 맨 아래에 지금 버전 번호가 보입니다"],"1.4.14":["페이지 보기에서 <b>종이를 넘기듯</b> 자연스럽게 넘어갑니다 — 아래 오른쪽 ‘넘김’ 단추로 종이·밀기·없음을 고를 수 있습니다"],"1.4.13":["설교 원고 보기에서 <b>페이지</b> 단추를 누르면 한 쪽씩 넘겨 봅니다 — 화면 오른쪽·왼쪽을 누르거나 밀어서 넘기고, 블루투스 페이지 넘김 페달·키보드 화살표도 됩니다"],"1.4.12":["<b>예배 순서</b>를 직접 정합니다 — 찬송·교독문·성경 봉독·사도신경·대표기도·헌금·광고·축도 등을 넣고 <b>순서 바꾸기</b>에서 끌어서 옮기세요","교독문은 번호와 문안을 한 번 적어 두면 다음에는 번호만 넣어도 채워집니다"],"1.4.11":["설교 본문을 정하면 원고 쓰는 화면 위에 <b>본문 말씀</b>이 나옵니다 — 번역본을 고르고 접었다 펼 수 있습니다","<b>설교 원고 보기</b>에도 본문 말씀이 제목 아래 나옵니다"],"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
+const NEWS={"1.4.22":["화면을 정리했습니다 — 위쪽 단추는 <b>설교 목록 · 설교 원고 보기 · 자료실 · ⋯</b>만 남기고, 내보내기·설정·설치는 <b>⋯</b> 안으로 옮겼습니다","설교 정보(본문·날짜·예배·순서·중심 메시지)를 한 줄로 <b>접을 수</b> 있습니다","작성 단계에서는 단계 막대를 숨기고 ‘블록 순서 · 구조 바꾸기’ 단추로 대신합니다","설정 창을 <b>화면 · 글쓰기 · 예배 순서 · 성경 자료 · 백업·정보</b> 칸으로 나눴습니다"],"1.4.21":["<b>연구 메모</b>가 원고 위에서 빠져 오른쪽 <b>메모</b> 탭으로 옮겨졌습니다 — 원고를 쓰면서 옆에 펼쳐 두고 보거나 적을 수 있습니다"],"1.4.20":["<b>예배 순서 틀</b> — 금요예배·새벽기도처럼 자주 쓰는 순서를 이름 붙여 저장하고, 예배 순서의 <b>틀</b> 단추로 한 번에 불러옵니다. ☆를 누르면 새 설교가 그 틀로 시작합니다"],"1.4.19":["설교 본문을 정하면 예배 순서에 <b>본문</b>이 설교 바로 앞에 저절로 들어갑니다 — 찬양 다음 등 원하는 자리로 옮길 수 있고, 원고 보기에서 본문 말씀이 그 자리에 나옵니다"],"1.4.18":["<b>새찬송가 악보 묶음</b>을 한 번 넣어 두면, 찬송 장수만 골라도 악보가 저절로 붙고 설교 원고 보기에서 함께 넘겨 봅니다 (찬송 넣기 창 › 새찬송가 악보 묶음 넣기)"],"1.4.17":["종이 넘김을 실제 책장처럼 바꿨습니다 — 오른쪽 아래 모서리부터 말려 올라가며 넘어갑니다"],"1.4.16":["아이패드 사파리에서 종이 넘김 효과가 나오지 않던 문제를 고쳤습니다"],"1.4.15":["아이패드의 ‘동작 줄이기’가 켜져 있어도 종이 넘김 효과가 나오게 했습니다","화면 맨 아래에 지금 버전 번호가 보입니다"],"1.4.14":["페이지 보기에서 <b>종이를 넘기듯</b> 자연스럽게 넘어갑니다 — 아래 오른쪽 ‘넘김’ 단추로 종이·밀기·없음을 고를 수 있습니다"],"1.4.13":["설교 원고 보기에서 <b>페이지</b> 단추를 누르면 한 쪽씩 넘겨 봅니다 — 화면 오른쪽·왼쪽을 누르거나 밀어서 넘기고, 블루투스 페이지 넘김 페달·키보드 화살표도 됩니다"],"1.4.12":["<b>예배 순서</b>를 직접 정합니다 — 찬송·교독문·성경 봉독·사도신경·대표기도·헌금·광고·축도 등을 넣고 <b>순서 바꾸기</b>에서 끌어서 옮기세요","교독문은 번호와 문안을 한 번 적어 두면 다음에는 번호만 넣어도 채워집니다"],"1.4.11":["설교 본문을 정하면 원고 쓰는 화면 위에 <b>본문 말씀</b>이 나옵니다 — 번역본을 고르고 접었다 펼 수 있습니다","<b>설교 원고 보기</b>에도 본문 말씀이 제목 아래 나옵니다"],"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
  "1.4.4":["기호를 넣을 때 원고가 끝으로 튀던 문제를 고쳤습니다"],
  "1.4.3":["원고에서 <b>/</b> 를 치면 약어·기호 목록, ‘요 3:16/’ 하면 본문 넣기","<b>집중</b> 모드 · 강단 표시 색 · 설정 › 글쓰기 도우미","오른쪽 <b>기호</b> 탭"]};
-function showNews(){
+function showNews(force){
+  if(force===true){const vs=Object.keys(NEWS).sort((a,b)=>b.localeCompare(a,undefined,{numeric:true})).slice(0,8);
+    modal(`렉시오 ${LX_VERSION} — 새로워진 점`,`<div class="newsAll">${vs.map(v=>`<h4>${v}</h4><ul class="newsList">${NEWS[v].map(x=>`<li>${x}</li>`).join("")}</ul>`).join("")}</div>`,`<button class="btn primary" data-close>닫기</button>`);return}
   if(IS_APP||window.LX_HOST)return;let seen="";try{seen=localStorage.getItem("sw.seenVer")||""}catch(e){}
   try{localStorage.setItem("sw.seenVer",LX_VERSION)}catch(e){}
   if(!seen||seen===LX_VERSION)return;
@@ -2074,7 +2124,7 @@ function updateInstallBtn(){
   const b=$("#bInstall");if(!b)return;
   let show=false;
   if(!IS_APP&&!window.LX_HOST&&!isStandalone()&&!ls.get("sw.installed",false)){show=!!INSTALL_EVT||isIOS()||isMacSafari()}
-  b.classList.toggle("hidden",!show);
+  b.classList.toggle("hidden",!show);const m=$("#bMore");m&&m.classList.toggle("has",show);
 }
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL_EVT=e;updateInstallBtn()});
 addEventListener("appinstalled",()=>{INSTALL_EVT=null;ls.set("sw.installed",true);updateInstallBtn();toast("렉시오를 설치했습니다")});
@@ -2356,7 +2406,9 @@ function toggleNotes(on){const R=$("#right");on=on==null?!R.classList.contains("
 async function start(){
   applySettings();bindSplit();bindSelTools();
   if(window.lexioApp&&window.lexioApp.onMenu)window.lexioApp.onMenu(k=>{if(k==="selNote")selToNote();if(k==="selIns")selToSermon();if(k==="pulpit")openPulpit();if(k==="settings")openSettings()});
-  $("#bList").onclick=openList;$("#bLib").onclick=openLibrary;$("#bInstall").onclick=doInstall;updateInstallBtn();$("#symTab").onclick=()=>toggleSym(true);$("#noteTab").onclick=()=>toggleNotes(true);noteBadge();if(ls.get("sw.noteOpen",false))toggleNotes(true);applyHelpers();setTimeout(showNews,800);if(ls.get("sw.symOpen",false))toggleSym(true);$("#bExport").onclick=openExport;$("#bPulpit").onclick=openPulpit;$("#bSet").onclick=openSettings;
+  $("#bList").onclick=openList;$("#bLib").onclick=openLibrary;$("#bInstall").onclick=doInstall;
+  {const mb=$("#bMore"),mm=$("#moreMenu");mb.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden};mm.addEventListener("click",()=>{mm.hidden=true});document.addEventListener("click",e=>{if(!e.target.closest(".more"))mm.hidden=true});
+   $("#bNews").onclick=()=>showNews(true)}updateInstallBtn();$("#symTab").onclick=()=>toggleSym(true);$("#noteTab").onclick=()=>toggleNotes(true);noteBadge();if(ls.get("sw.noteOpen",false))toggleNotes(true);applyHelpers();setTimeout(showNews,800);if(ls.get("sw.symOpen",false))toggleSym(true);$("#bExport").onclick=openExport;$("#bPulpit").onclick=openPulpit;$("#bSet").onclick=openSettings;
   $("#bLeft").onclick=()=>{S.leftMode=(S.leftMode+1)%3;applySettings()};
   $("#mL").onclick=()=>showRight(false);$("#mR").onclick=()=>showRight(true);
   $("#bakIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importBackup(f)};
