@@ -990,7 +990,7 @@ function renderOrder(){
     el.ondrop=e=>{e.preventDefault();const to=+el.dataset.i;if(from!=null&&from!==to)mv(from,to);from=null};
   });
 }
-function autosize(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"}
+function autosize(t){const sc=document.getElementById("rscroll");const top=sc?sc.scrollTop:0;t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";if(sc&&sc.scrollTop!==top)sc.scrollTop=top}
 function renderBlocks(){
   const B=$("#blocks");
   B.innerHTML=`<div class="block notes" data-notes>
@@ -1339,7 +1339,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.3";
+const LX_VERSION="1.4.4";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -1503,15 +1503,26 @@ const SYM={
  rel:[["→","그래서"],["⇒","결론"],["↔","대조"],["∴","그러므로"],["∵","왜냐하면"],["=","같다"],["≠","다르다"],["vs","비교"]]
 };
 let lastField=null;
-document.addEventListener("focusin",e=>{const t=e.target;if(t.closest&&t.closest("#rwrap")&&(t.tagName==="TEXTAREA"||(t.tagName==="INPUT"&&(t.type==="text"||!t.getAttribute("type")))))lastField=t});
-document.addEventListener("focusout",e=>{const t=e.target;if(t===lastField){t._s=t.selectionStart;t._e=t.selectionEnd}});
+let lastKey=null,lastSel=null;
+const fieldKey=t=>{const b=t.closest(".block");return b&&b.dataset.id?`.block[data-id="${b.dataset.id}"] textarea`:(t.id?"#"+t.id:null)};
+document.addEventListener("focusin",e=>{const t=e.target;if(t.closest&&t.closest("#rwrap")&&(t.tagName==="TEXTAREA"||(t.tagName==="INPUT"&&(t.type==="text"||!t.getAttribute("type"))))){lastField=t;lastKey=fieldKey(t)}});
+document.addEventListener("focusout",e=>{const t=e.target;if(t===lastField){t._s=t.selectionStart;t._e=t.selectionEnd;lastSel=[t._s,t._e]}});
 function symField(){
   if(lastField&&lastField.isConnected)return lastField;
+  // 화면이 다시 그려졌으면 같은 칸을 다시 찾고, 커서 자리도 이어 갑니다
+  if(lastKey){const n=document.querySelector(lastKey);if(n){lastField=n;if(lastSel){n._s=lastSel[0];n._e=lastSel[1]}return n}}
   if(lastTA&&lastTA.isConnected)return lastTA;
-  const all=[...document.querySelectorAll("#rwrap .block textarea")];return all.find(x=>!x.value.trim())||all[all.length-1]||null;
+  return null;
+}
+// 커서가 화면 밖이면 그 줄이 보이도록만 살짝 움직입니다 (끝으로 튀지 않게)
+function keepCaretInView(ta,top){
+  const sc=$("#rscroll");if(!sc)return;if(top!=null)sc.scrollTop=top;
+  const c=caretXY(ta,ta.selectionStart);const tr=ta.getBoundingClientRect(),sr=sc.getBoundingClientRect();
+  const y=tr.top+c.y-ta.scrollTop;if(y<sr.top+40)sc.scrollTop-=sr.top+40-y;else if(y+c.h>sr.bottom-90)sc.scrollTop+=y+c.h-(sr.bottom-90);
 }
 function symInsert(open,close){
-  const f=symField();if(!f){toast("원고를 쓰는 칸을 먼저 눌러 주세요");return}
+  const f=symField();if(!f){toast("기호를 넣을 원고 칸을 먼저 눌러 주세요");return}
+  const sc=$("#rscroll"),top0=sc?sc.scrollTop:null;
   const focused=document.activeElement===f;
   const a=focused?f.selectionStart:(f._s??f.value.length),b=focused?f.selectionEnd:(f._e??a);
   const sel=f.value.slice(a,b);const ins=close!=null?open+sel+close:open;
@@ -1519,7 +1530,7 @@ function symInsert(open,close){
   const caret=close!=null&&!sel?a+open.length:a+ins.length;
   f.dispatchEvent(new Event("input"));
   try{f.focus({preventScroll:true});f.setSelectionRange(caret,caret)}catch(e){}
-  f._s=f._e=caret;
+  f._s=f._e=caret;lastSel=[caret,caret];keepCaretInView(f,top0);requestAnimationFrame(()=>keepCaretInView(f,top0));
 }
 function expandAbbr(t){if(!t||!ls.get("sw.abbrExpand",true))return t;for(const [k,v] of ABBR.slice().sort((x,y)=>y[0].length-x[0].length))if(k&&v)t=t.split(k).join(v);return t}
 function symBtn(g,n,attrs){return `<button class="symBtn" ${attrs} title="${esc(n)}"><span class="g">${esc(g)}</span><span class="n">${esc(n)}</span></button>`}
@@ -1626,10 +1637,11 @@ async function slashPick(i){
     if(!ta.isConnected&&bid){const n=document.querySelector(`.block[data-id="${bid}"] textarea`);if(n)ta=n}
     v=ta.value;const head=v.slice(0,x.verse.start),tail=v.slice(caret);const ins=`${ref(x.verse.b,x.verse.c,x.verse.v1,x.verse.v2)} “${t}”`;
     ta.value=head+ins+tail;const p=head.length+ins.length;ta.dispatchEvent(new Event("input"));
-    const back=()=>{let n=ta;if(!n.isConnected&&bid)n=document.querySelector(`.block[data-id="${bid}"] textarea`)||n;n.focus({preventScroll:true});n.setSelectionRange(p,p)};back();setTimeout(back,150);setTimeout(back,400);return;
+    const back=()=>{let n=ta;if(!n.isConnected&&bid)n=document.querySelector(`.block[data-id="${bid}"] textarea`)||n;const sc=$("#rscroll"),t0=sc?sc.scrollTop:null;n.focus({preventScroll:true});n.setSelectionRange(p,p);keepCaretInView(n,t0)};back();setTimeout(back,150);setTimeout(back,400);return;
   }
+  const sc=$("#rscroll"),top0=sc?sc.scrollTop:null;
   const head=v.slice(0,slashPos),tail=v.slice(caret);const ins=x.close!=null?x.ins+x.close:x.ins;
-  ta.value=head+ins+tail;const p=head.length+(x.close!=null?x.ins.length:ins.length);ta.dispatchEvent(new Event("input"));ta.focus();ta.setSelectionRange(p,p);
+  ta.value=head+ins+tail;const p=head.length+(x.close!=null?x.ins.length:ins.length);ta.dispatchEvent(new Event("input"));ta.focus({preventScroll:true});ta.setSelectionRange(p,p);keepCaretInView(ta,top0);
 }
 document.addEventListener("input",e=>{
   const ta=e.target;if(ta.tagName!=="TEXTAREA"||!ta.closest("#rwrap"))return;
