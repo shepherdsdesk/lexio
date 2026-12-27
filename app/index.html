@@ -453,7 +453,7 @@ body.focusMode .footer .credit,body.focusMode .footer #fNew{display:none}
   </section>
 </div>
 <input type="file" id="fileIn" multiple accept=".bdb,.sdb,.cdb" class="hidden">
-<input type="file" id="bakIn" accept=".json,application/json" class="hidden">
+<input type="file" id="bakIn" accept=".zip,.json,application/zip,application/json" class="hidden">
 
 <script>
 "use strict";
@@ -1240,8 +1240,8 @@ function openExport(){
     <div class="fitem"><span class="nm">원고 전체 복사<br><span class="small muted" style="font-weight:400">카카오톡·한글·워드·메모에 붙여 넣기</span></span><button class="btn" id="xCopy">복사</button></div>
     ${canDL()?`<div class="fitem"><span class="nm">워드 파일 (.doc)<br><span class="small muted" style="font-weight:400">워드·한글에서 열립니다</span></span><button class="btn" id="xDoc">내려받기</button></div>
     <div class="fitem"><span class="nm">텍스트 파일 (.txt)</span><button class="btn" id="xTxt">내려받기</button></div>
-    <div class="fitem"><span class="nm">백업 파일 (모든 설교)<br><span class="small muted" style="font-weight:400">다른 기기로 옮기거나 보관할 때</span></span><button class="btn" id="xBak">내려받기</button></div>`:""}
-    <div class="fitem"><span class="nm">백업 불러오기<br><span class="small muted" style="font-weight:400">${IS_APP?"웹 버전":"맥 앱"}에서 내려받은 백업 파일(.json)의 설교를 가져옵니다</span></span><button class="btn" id="xImp">불러오기</button></div>
+    <div class="fitem"><span class="nm">전체 백업<br><span class="small muted" style="font-weight:400">모든 설교 · 넣은 성경 번역본·주석 · 찬송가 가사·악보 · 설정을 파일 하나로</span></span><button class="btn" id="xBak">내려받기</button></div>`:""}
+    <div class="fitem"><span class="nm">백업 불러오기<br><span class="small muted" style="font-weight:400">다른 기기에서 만든 백업 파일을 합칩니다 — 같은 설교는 더 나중에 고친 쪽이 남습니다</span></span><button class="btn" id="xImp">불러오기</button></div>
     <div class="fitem"><span class="nm">Claude에게 부탁할 요청문 복사<br><span class="small muted" style="font-weight:400">본문·구조·순서·메모를 담은 요청문 → Claude 앱에 붙여 넣기 (추가 비용 없음)</span></span><button class="btn gold" id="xAI">복사</button></div>
     <div class="fitem"><span class="nm">설교 원고 보기<br><span class="small muted" style="font-weight:400">아이패드로 큰 글씨 원고 보기</span></span><button class="btn" id="xP">열기</button></div>
    </div>`);
@@ -1251,7 +1251,7 @@ function openExport(){
   $("#xImp").onclick=()=>$("#bakIn").click();
   if(canDL()){$("#xDoc").onclick=()=>download(nm+".doc","﻿"+docHTML(),"application/msword");
     $("#xTxt").onclick=()=>download(nm+".txt","﻿"+plainText(),"text/plain;charset=utf-8");
-    $("#xBak").onclick=()=>{try{localStorage.setItem("sw.lastBackup",String(Date.now()))}catch(e){}return download("렉시오_백업_"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(LIST.map(m=>ls.get("sw.s."+m.id,null)).filter(Boolean)),"application/json")}}
+    $("#xBak").onclick=()=>{closeModal();fullBackup()}}
 }
 function openPulpit(){
   const p=SER.passage;let size=ls.get("sw.pSize",30);let dark=ls.get("sw.pDark",false);
@@ -1268,14 +1268,10 @@ function openPulpit(){
 }
 
 async function importBackup(f){
-  let arr;try{arr=JSON.parse(await f.text())}catch(e){return toast("백업 파일을 읽을 수 없습니다")}
-  if(!Array.isArray(arr))arr=[arr];let add=0,upd=0,same=0;
-  for(const s of arr){if(!s||!s.id||!Array.isArray(s.blocks))continue;const loc=ls.get("sw.s."+s.id,null);
-    if(loc&&(loc.updated||0)>=(s.updated||0)){same++;continue}
-    loc?upd++:add++;ls.set("sw.s."+s.id,s);const i=LIST.findIndex(x=>x.id===s.id);const m=metaOf(s);if(i>=0)LIST[i]=m;else LIST.push(m);
-    if(CAP.db&&CAP.uid){try{await CAP.db.collection("data/users/"+CAP.uid).doc("s_"+s.id).set(s)}catch(e){}}
-    if(SER&&SER.id===s.id){SER=s;renderRight()}}
-  LIST.sort((a,b)=>(b.updated||0)-(a.updated||0));ls.set("sw.list",LIST);
+  const buf=await f.arrayBuffer();const h=new Uint8Array(buf.slice(0,2));
+  if(h[0]===0x50&&h[1]===0x4b)return importZipBackup(buf);
+  let arr;try{arr=JSON.parse(new TextDecoder().decode(buf))}catch(e){return toast("백업 파일을 읽을 수 없습니다")}
+  if(!Array.isArray(arr))arr=[arr];const {add,upd,same}=await mergeSermons(arr);
   closeModal();toast(`새 설교 ${add}편, 최신으로 바꾼 설교 ${upd}편${same?` (이미 최신 ${same}편)`:""}`,3500);
 }
 
@@ -1396,7 +1392,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.8";
+const LX_VERSION="1.4.9";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -1873,7 +1869,7 @@ async function pulpitHymns(el){
 }
 
 // 새 버전 안내 (웹)
-const NEWS={"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
+const NEWS={"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
  "1.4.4":["기호를 넣을 때 원고가 끝으로 튀던 문제를 고쳤습니다"],
  "1.4.3":["원고에서 <b>/</b> 를 치면 약어·기호 목록, ‘요 3:16/’ 하면 본문 넣기","<b>집중</b> 모드 · 강단 표시 색 · 설정 › 글쓰기 도우미","오른쪽 <b>기호</b> 탭"]};
 function showNews(){
@@ -1938,6 +1934,81 @@ async function doInstall(){
   modal("렉시오 설치하기",ios?`<ol class="newsList"><li><b>사파리</b>에서 이 화면을 연 채로</li><li>주소창 옆 <b>공유</b> 단추(네모에 위 화살표)를 누르고</li><li><b>홈 화면에 추가</b> → <b>추가</b>를 누릅니다</li></ol><p class="small muted">홈 화면의 렉시오 아이콘으로 열면 앱처럼 화면 가득 열리고, 새 버전도 저절로 들어옵니다.</p>`
    :`<ol class="newsList"><li>사파리 메뉴 막대에서 <b>파일</b>을 누르고</li><li><b>Dock에 추가…</b> → <b>추가</b>를 누릅니다</li></ol><p class="small muted">크롬이나 엣지에서는 주소창 오른쪽의 설치 아이콘으로도 설치할 수 있습니다.</p>`,
    `<button class="btn ghost" id="iDone">설치했어요</button><button class="btn primary" data-close>닫기</button>`,()=>{$("#iDone").onclick=()=>{ls.set("sw.installed",true);updateInstallBtn();closeModal()}});
+}
+
+/* ================= 전체 백업 · 다른 기기와 맞추기 (1.4.9) ================= */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+async function deflateRaw(u8){if(typeof CompressionStream==="undefined")return null;try{return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer())}catch(e){return null}}
+async function makeZip(entries){
+  const parts=[],cen=[];let off=0;const enc=new TextEncoder();
+  for(const e of entries){
+    const name=enc.encode(e.name),raw=e.bytes instanceof Uint8Array?e.bytes:new Uint8Array(e.bytes),crc=crc32(raw);
+    let data=await deflateRaw(raw),method=8;if(!data||data.length>=raw.length){data=raw;method=0}
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,method,true);h.setUint16(12,0x5A21,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,raw.length,true);h.setUint16(26,name.length,true);
+    parts.push(h.buffer,name,data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,method,true);c.setUint16(14,0x5A21,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,raw.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    cen.push(c.buffer,name);off+=30+name.length+data.length;
+  }
+  const csize=cen.reduce((a,b)=>a+b.byteLength,0);const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);end.setUint32(12,csize,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...cen,end.buffer],{type:"application/zip"});
+}
+const BAK_SKIP=/^sw\.(s\.|list$|libmeta$|cur$|lastBackup$|seenVer$|installed$|builtinDone$)/;
+async function fullBackup(){
+  toast("백업 파일을 만드는 중…",6000);
+  const sermons=LIST.map(m=>ls.get("sw.s."+m.id,null)).filter(Boolean);
+  const settings={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("sw.")&&!BAK_SKIP.test(k))settings[k]=localStorage.getItem(k)}}catch(e){}
+  const recs=(await IDB.all()).filter(r=>r&&r.bytes&&!/^builtin:/.test(r.name));
+  const files=recs.map((r,i)=>{const {bytes,...rest}=r;return {...rest,path:"files/"+i,kind:r.kind||"",size:r.size||bytes.byteLength}});
+  const enc=new TextEncoder();
+  const manifest={app:"lexio",format:2,version:LX_VERSION,created:Date.now(),sermons:sermons.length,files,settings};
+  const entries=[{name:"manifest.json",bytes:enc.encode(JSON.stringify(manifest))},{name:"sermons.json",bytes:enc.encode(JSON.stringify(sermons))},...recs.map((r,i)=>({name:"files/"+i,bytes:new Uint8Array(r.bytes)}))];
+  const blob=await makeZip(entries);
+  const ok=await download("렉시오_백업_"+new Date().toISOString().slice(0,10)+".zip",blob,"application/zip");
+  if(ok!==false){try{localStorage.setItem("sw.lastBackup",String(Date.now()))}catch(e){}
+    const bibles=files.filter(f=>/^[bsc]$|^x$/.test(f.kind)).length;toast(`백업했습니다 — 설교 ${sermons.length}편 · 성경·자료 ${bibles}개 · ${(blob.size/1048576).toFixed(1)}MB`,4000)}
+}
+async function mergeSermons(arr){
+  let add=0,upd=0,same=0;
+  for(const s of arr){if(!s||!s.id||!Array.isArray(s.blocks))continue;const loc=ls.get("sw.s."+s.id,null);
+    if(loc&&(loc.updated||0)>=(s.updated||0)){same++;continue}
+    loc?upd++:add++;ls.set("sw.s."+s.id,s);const i=LIST.findIndex(x=>x.id===s.id);const m=metaOf(s);if(i>=0)LIST[i]=m;else LIST.push(m);
+    if(CAP.db&&CAP.uid){try{await CAP.db.collection("data/users/"+CAP.uid).doc("s_"+s.id).set(s)}catch(e){}}
+    if(SER&&SER.id===s.id){SER=s;renderRight()}}
+  LIST.sort((a,b)=>(b.updated||0)-(a.updated||0));ls.set("sw.list",LIST);
+  return {add,upd,same};
+}
+async function importZipBackup(buf){
+  let ents;try{ents=await unzipEntries(buf)}catch(e){return toast("백업 파일을 읽을 수 없습니다")}
+  const get=n=>{const e=ents.find(x=>x.name===n);return e?e.bytes:null};
+  let man;try{man=JSON.parse(new TextDecoder().decode(get("manifest.json")))}catch(e){return toast("렉시오 백업 파일이 아닙니다")}
+  let sermons=[];try{sermons=JSON.parse(new TextDecoder().decode(get("sermons.json")))||[]}catch(e){}
+  const files=man.files||[];const bib=files.filter(f=>/^[bscx]$/.test(f.kind));const newB=bib.filter(f=>!LIB.some(x=>x.label===f.label&&x.size===f.size));
+  const others=files.filter(f=>!/^[bscx]$/.test(f.kind));const nset=Object.keys(man.settings||{}).length;
+  modal("백업 불러오기",`<p>${new Date(man.created||0).toLocaleString("ko-KR")}에 만든 백업입니다.</p>
+   <div class="flist">
+    <div class="fitem"><span class="nm">설교 ${sermons.length}편<br><span class="small muted" style="font-weight:400">같은 설교는 더 나중에 고친 쪽이 남습니다 — 지금 기기의 새 원고는 지워지지 않습니다</span></span></div>
+    <div class="fitem"><span class="nm">성경·주석·관주 ${bib.length}개<br><span class="small muted" style="font-weight:400">${newB.length?`이 기기에 없는 ${newB.length}개를 넣습니다: ${esc(newB.map(f=>f.label).slice(0,6).join(", "))}${newB.length>6?" 등":""}`:"모두 이미 들어 있습니다"}</span></span></div>
+    ${others.length?`<div class="fitem"><span class="nm">찬송가 가사·악보 ${others.length}개</span></div>`:""}
+    ${nset?`<label class="fitem" style="cursor:pointer"><span class="nm">설정도 가져오기<br><span class="small muted" style="font-weight:400">약어·순서문·글꼴·글쓰기 도우미 등 — 가져온 뒤 화면을 다시 엽니다</span></span><input type="checkbox" id="bkSet"></label>`:""}
+   </div>`,`<button class="btn ghost" data-close>취소</button><button class="btn primary" id="bkGo">가져오기</button>`,()=>{
+  $("#bkGo").onclick=async()=>{const withSet=$("#bkSet")&&$("#bkSet").checked;$("#bkGo").disabled=true;$("#bkGo").textContent="가져오는 중…";
+    const r=await mergeSermons(sermons);let nb=0,no=0,fail=0;
+    for(const f of files){const bytes=get(f.path);if(!bytes)continue;
+      if(/^[bscx]$/.test(f.kind)){if(LIB.some(x=>x.label===f.label&&x.size===f.size))continue;
+        const ok=await IDB.put({name:f.name,label:f.label,kind:f.kind,size:f.size,bytes:bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)});if(!ok){fail++;continue}
+        const i=LIB.findIndex(x=>x.label===f.label);const it={name:f.name,label:f.label,kind:f.kind,size:f.size,bytes:null,db:null};
+        if(i>=0){const o=LIB[i];try{o.db&&o.db.close()}catch(e){}if(o.name!==f.name)await IDB.del(o.name);LIB.splice(i,1,it)}else LIB.push(it);nb++}
+      else{const ex=await IDB.get(f.name);if(ex&&f.name!=="hymn:lyrics")continue;let b=bytes;
+        if(f.name==="hymn:lyrics"&&ex&&ex.bytes){try{const a=JSON.parse(new TextDecoder().decode(ex.bytes)),c=JSON.parse(new TextDecoder().decode(bytes));b=new TextEncoder().encode(JSON.stringify(Object.assign({},c,a)))}catch(e){}}
+        const {path,...meta}=f;const rec={...meta,size:b.byteLength,bytes:b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};
+        if(await IDB.put(rec))no++;else fail++}}
+    HLYR=null;LIB.sort(sortLib);saveMeta();
+    if(withSet){try{for(const [k,v] of Object.entries(man.settings))localStorage.setItem(k,v)}catch(e){}}
+    closeModal();
+    toast(`설교 새로 ${r.add}편 · 최신으로 ${r.upd}편 · 성경·자료 ${nb}개${no?` · 찬송가 ${no}개`:""}${fail?` · 저장 공간 부족 ${fail}개`:""}`,4500);
+    if(withSet)setTimeout(()=>location.reload(),1600);else{if(nb&&LIB.some(x=>x.kind==="s"))buildIndex();renderLeft()}};
+  });
 }
 
 async function start(){
