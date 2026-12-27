@@ -343,7 +343,25 @@ textarea.code{width:100%;height:200px;font-family:ui-monospace,monospace;font-si
 .symTab .ic{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent);color:var(--paper);font-family:var(--read);font-size:13px;font-weight:700;line-height:1}
 .symTab .lb{writing-mode:vertical-rl;font-size:12.5px;font-weight:600;letter-spacing:.25em}
 .symTab:hover{width:44px;color:var(--accent);box-shadow:-4px 6px 18px color-mix(in srgb,var(--accent) 22%,transparent)}
-body.noSymTab .symTab,body.noSymTab .symPanel{display:none!important}
+body.noSymTab .symTab:not(.noteTab),body.noSymTab .symPanel:not(.notePanel){display:none!important}
+/* 연구 메모 패널 (1.4.21) */
+.symTab{top:calc(50% - 64px)}
+.noteTab{top:calc(50% + 64px)}
+.symOpen .noteTab,.noteOpen .symTab,.noteOpen .noteTab{display:none}
+.noteOpen .notePanel{display:flex}
+.notePanel{width:380px}
+@media (min-width:1101px){.noteOpen .rscroll,.noteOpen .footer{margin-right:380px}}
+@media (min-width:901px) and (max-width:1100px){.notePanel{width:320px}.noteOpen .rscroll,.noteOpen .footer{margin-right:320px}}
+.notePanel textarea{flex:1;border:none;resize:none;padding:14px 16px 24px;background:transparent;font-family:var(--read);font-size:15px;line-height:1.85;color:var(--ink);outline:none}
+.notePanel .nfoot{display:flex;align-items:center;gap:6px;padding:8px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3)}
+.notePanel .nfoot .sp{flex:1}
+.noteTab .nbadge{min-width:16px;height:16px;border-radius:8px;background:var(--gold);color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 4px;display:none}
+.noteTab .nbadge.on{display:block}
+body.focusMode .noteTab{visibility:hidden}
+@media (max-width:900px){.symTab{top:auto;bottom:200px}.noteTab{top:auto;bottom:110px}
+  .notePanel{top:auto;left:0;width:auto;max-width:none;height:55%;border-left:none;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.08)}
+  .noteOpen .footer{display:none}.noteOpen .rscroll{padding-bottom:55vh}}
+
 /* '/' 빠른 입력 */
 .slashPop{position:fixed;z-index:90;width:300px;max-height:320px;overflow:auto;background:var(--paper);border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:4px 0}
 .slHead{display:flex;justify-content:space-between;gap:8px;padding:6px 12px 6px;font-size:11.5px;color:var(--ink3);border-bottom:1px solid var(--line)}
@@ -511,6 +529,8 @@ body.focusMode .footer .credit,body.focusMode .footer #fNew{display:none}
     <div class="footer" id="footer"></div>
     <button class="symTab" id="symTab" title="기호 — 신앙 약어 · 문장 부호 · 원고 표시"><span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="lb">기호</span></button>
     <aside class="symPanel" id="symPanel" aria-label="기호 패널"></aside>
+    <button class="symTab noteTab" id="noteTab" title="연구 메모 — 원어·주석·관찰을 따로 모으는 곳"><span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><span class="lb">메모</span><span class="nbadge" id="noteBadge"></span></button>
+    <aside class="symPanel notePanel" id="notePanel" aria-label="연구 메모"></aside>
   </section>
 </div>
 <input type="file" id="fileIn" multiple accept=".bdb,.sdb,.cdb" class="hidden">
@@ -1112,18 +1132,12 @@ function renderOrder(){
 function autosize(t){const sc=document.getElementById("rscroll");const top=sc?sc.scrollTop:0;t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";if(sc&&sc.scrollTop!==top)sc.scrollTop=top}
 function renderBlocks(){
   const B=$("#blocks");
-  B.innerHTML=`<div class="block notes" data-notes>
-     <div class="bhead"><span class="bno">메모</span><span class="btitle" style="font-weight:700">연구 메모 <span class="small muted" style="font-weight:400">— 원어·주석·관찰을 모으는 곳 (원고 분량에 포함되지 않음)</span></span><button class="iconbtn" id="nTog">${SER._nMin?"▸":"▾"}</button></div>
-     <textarea id="notesTA" class="${SER._nMin?"hidden":""}" placeholder="왼쪽에서 원어·주석의 ‘연구 메모에 넣기’를 누르면 여기에 쌓입니다. 본문 관찰도 자유롭게 적어 두세요.">${esc(SER.notes)}</textarea>
-   </div>`+SER.blocks.map((b,i)=>`<div class="block" data-id="${b.id}">
+  B.innerHTML=SER.blocks.map((b,i)=>`<div class="block" data-id="${b.id}">
      <div class="bhead"><span class="bno">${i+1}</span><input class="btitle" value="${esc(b.title)}"><span class="bcount">${cnt(b.text)}자</span>${CAP.ai?`<button class="btn sm gold" data-ai="${b.id}">✦ 도움</button>`:""}</div>
      ${b.hint?`<div class="bhint">${esc(b.hint)}</div>`:""}
      <textarea placeholder="${esc(b.title)} 내용을 적어 주세요">${esc(b.text)}</textarea>
      <div class="aiSlot"></div>
    </div>`).join("");
-  const nt=$("#notesTA");autosize(nt);nt.oninput=()=>{SER.notes=nt.value;autosize(nt);touch()};
-  nt.onfocus=()=>{lastTA=nt};nt.onblur=()=>{lastPos=nt.selectionStart};
-  $("#nTog").onclick=()=>{SER._nMin=!SER._nMin;touch();renderBlocks()};
   B.querySelectorAll(".block[data-id]").forEach(el=>{
     const b=SER.blocks.find(x=>x.id===el.dataset.id);const ta=el.querySelector("textarea");const ti=el.querySelector(".btitle");
     autosize(ta);
@@ -1148,7 +1162,7 @@ function insertText(txt){
   const blk=ta.closest(".block");blk&&blk.scrollIntoView({block:"nearest",behavior:"smooth"});
   toast("설교에 넣었습니다");if(innerWidth<=900)showRight(true);
 }
-function appendNote(t){SER.notes=(SER.notes?SER.notes.replace(/\s*$/,"")+"\n":"")+"• "+t;touch();if(SER.stage===4&&$("#notesTA")){$("#notesTA").value=SER.notes;autosize($("#notesTA"))}toast("연구 메모에 넣었습니다")}
+function appendNote(t){SER.notes=(SER.notes?SER.notes.replace(/\s*$/,"")+"\n":"")+"• "+t;touch();const n=$("#notesTA");if(n){n.value=SER.notes;n.scrollTop=n.scrollHeight;noteCount()}noteBadge();toast("연구 메모에 넣었습니다")}
 function renderFooter(){
   const F=$("#footer");if(!SER)return;
   const chars=SER.blocks.reduce((a,b)=>a+cnt(b.text),0);const min=chars/S.cpm;const goal=SER.minutes||30;const pct=Math.min(100,min/goal*100);
@@ -1529,7 +1543,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.20";
+const LX_VERSION="1.4.21";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -1757,7 +1771,7 @@ function renderSym(){
     $("#abDone").onclick=()=>{ABBR=ABBR.filter(x=>x[0]&&x[1]);ls.set("sw.abbr",ABBR);ABBR_EDIT=false;renderSym();toast("약어를 저장했습니다")};
   }
 }
-function toggleSym(on){const R=$("#right");on=on==null?!R.classList.contains("symOpen"):on;R.classList.toggle("symOpen",on);ls.set("sw.symOpen",on);if(on)renderSym()}
+function toggleSym(on){const R=$("#right");on=on==null?!R.classList.contains("symOpen"):on;if(on)R.classList.remove("noteOpen");R.classList.toggle("symOpen",on);ls.set("sw.symOpen",on);if(on)renderSym()}
 
 /* ================= 글쓰기 도우미 (1.4.3) — '/' 빠른 입력 · 성경 구절 넣기 · 집중 모드 · 강단 표시 ================= */
 const WOPT_DEF={wSlash:true,wVerse:true,wFocus:true,wType:true,wMark:true,wSymTab:true};
@@ -2018,7 +2032,7 @@ async function pulpitHymns(el){
 }
 
 // 새 버전 안내 (웹)
-const NEWS={"1.4.20":["<b>예배 순서 틀</b> — 금요예배·새벽기도처럼 자주 쓰는 순서를 이름 붙여 저장하고, 예배 순서의 <b>틀</b> 단추로 한 번에 불러옵니다. ☆를 누르면 새 설교가 그 틀로 시작합니다"],"1.4.19":["설교 본문을 정하면 예배 순서에 <b>본문</b>이 설교 바로 앞에 저절로 들어갑니다 — 찬양 다음 등 원하는 자리로 옮길 수 있고, 원고 보기에서 본문 말씀이 그 자리에 나옵니다"],"1.4.18":["<b>새찬송가 악보 묶음</b>을 한 번 넣어 두면, 찬송 장수만 골라도 악보가 저절로 붙고 설교 원고 보기에서 함께 넘겨 봅니다 (찬송 넣기 창 › 새찬송가 악보 묶음 넣기)"],"1.4.17":["종이 넘김을 실제 책장처럼 바꿨습니다 — 오른쪽 아래 모서리부터 말려 올라가며 넘어갑니다"],"1.4.16":["아이패드 사파리에서 종이 넘김 효과가 나오지 않던 문제를 고쳤습니다"],"1.4.15":["아이패드의 ‘동작 줄이기’가 켜져 있어도 종이 넘김 효과가 나오게 했습니다","화면 맨 아래에 지금 버전 번호가 보입니다"],"1.4.14":["페이지 보기에서 <b>종이를 넘기듯</b> 자연스럽게 넘어갑니다 — 아래 오른쪽 ‘넘김’ 단추로 종이·밀기·없음을 고를 수 있습니다"],"1.4.13":["설교 원고 보기에서 <b>페이지</b> 단추를 누르면 한 쪽씩 넘겨 봅니다 — 화면 오른쪽·왼쪽을 누르거나 밀어서 넘기고, 블루투스 페이지 넘김 페달·키보드 화살표도 됩니다"],"1.4.12":["<b>예배 순서</b>를 직접 정합니다 — 찬송·교독문·성경 봉독·사도신경·대표기도·헌금·광고·축도 등을 넣고 <b>순서 바꾸기</b>에서 끌어서 옮기세요","교독문은 번호와 문안을 한 번 적어 두면 다음에는 번호만 넣어도 채워집니다"],"1.4.11":["설교 본문을 정하면 원고 쓰는 화면 위에 <b>본문 말씀</b>이 나옵니다 — 번역본을 고르고 접었다 펼 수 있습니다","<b>설교 원고 보기</b>에도 본문 말씀이 제목 아래 나옵니다"],"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
+const NEWS={"1.4.21":["<b>연구 메모</b>가 원고 위에서 빠져 오른쪽 <b>메모</b> 탭으로 옮겨졌습니다 — 원고를 쓰면서 옆에 펼쳐 두고 보거나 적을 수 있습니다"],"1.4.20":["<b>예배 순서 틀</b> — 금요예배·새벽기도처럼 자주 쓰는 순서를 이름 붙여 저장하고, 예배 순서의 <b>틀</b> 단추로 한 번에 불러옵니다. ☆를 누르면 새 설교가 그 틀로 시작합니다"],"1.4.19":["설교 본문을 정하면 예배 순서에 <b>본문</b>이 설교 바로 앞에 저절로 들어갑니다 — 찬양 다음 등 원하는 자리로 옮길 수 있고, 원고 보기에서 본문 말씀이 그 자리에 나옵니다"],"1.4.18":["<b>새찬송가 악보 묶음</b>을 한 번 넣어 두면, 찬송 장수만 골라도 악보가 저절로 붙고 설교 원고 보기에서 함께 넘겨 봅니다 (찬송 넣기 창 › 새찬송가 악보 묶음 넣기)"],"1.4.17":["종이 넘김을 실제 책장처럼 바꿨습니다 — 오른쪽 아래 모서리부터 말려 올라가며 넘어갑니다"],"1.4.16":["아이패드 사파리에서 종이 넘김 효과가 나오지 않던 문제를 고쳤습니다"],"1.4.15":["아이패드의 ‘동작 줄이기’가 켜져 있어도 종이 넘김 효과가 나오게 했습니다","화면 맨 아래에 지금 버전 번호가 보입니다"],"1.4.14":["페이지 보기에서 <b>종이를 넘기듯</b> 자연스럽게 넘어갑니다 — 아래 오른쪽 ‘넘김’ 단추로 종이·밀기·없음을 고를 수 있습니다"],"1.4.13":["설교 원고 보기에서 <b>페이지</b> 단추를 누르면 한 쪽씩 넘겨 봅니다 — 화면 오른쪽·왼쪽을 누르거나 밀어서 넘기고, 블루투스 페이지 넘김 페달·키보드 화살표도 됩니다"],"1.4.12":["<b>예배 순서</b>를 직접 정합니다 — 찬송·교독문·성경 봉독·사도신경·대표기도·헌금·광고·축도 등을 넣고 <b>순서 바꾸기</b>에서 끌어서 옮기세요","교독문은 번호와 문안을 한 번 적어 두면 다음에는 번호만 넣어도 채워집니다"],"1.4.11":["설교 본문을 정하면 원고 쓰는 화면 위에 <b>본문 말씀</b>이 나옵니다 — 번역본을 고르고 접었다 펼 수 있습니다","<b>설교 원고 보기</b>에도 본문 말씀이 제목 아래 나옵니다"],"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
  "1.4.4":["기호를 넣을 때 원고가 끝으로 튀던 문제를 고쳤습니다"],
  "1.4.3":["원고에서 <b>/</b> 를 치면 약어·기호 목록, ‘요 3:16/’ 하면 본문 넣기","<b>집중</b> 모드 · 강단 표시 색 · 설정 › 글쓰기 도우미","오른쪽 <b>기호</b> 탭"]};
 function showNews(){
@@ -2323,10 +2337,26 @@ function openTpl(){
     $("#tplS").onclick=()=>{const name=$("#tplN").value.trim();if(!name){toast("틀 이름을 넣어 주세요");return}const L=tplList();const i=L.findIndex(x=>x.name===name);const t={name,items:tplFromOrder(),def:i>=0?L[i].def:undefined};if(i>=0)L[i]=t;else L.push(t);tplSave(L);draw();toast(`‘${name}’ 틀을 저장했습니다`)}});
 }
 
+/* ================= 연구 메모 옆 패널 (1.4.21) ================= */
+{const _rr=renderRight;renderRight=function(){_rr.apply(this,arguments);noteBadge();if($("#right")&&$("#right").classList.contains("noteOpen")){const n=$("#notesTA");if(!n||n.value!==(SER.notes||""))renderNotes()}}}
+function noteCount(){const c=$("#nCnt");if(c&&SER)c.textContent=cnt(SER.notes||"")+"자"}
+function noteBadge(){const b=$("#noteBadge");if(!b||!SER)return;const n=(SER.notes||"").split(/\n/).filter(x=>x.trim()).length;b.textContent=n>99?"99+":n||"";b.classList.toggle("on",!!n)}
+function renderNotes(){const P=$("#notePanel");if(!P||!SER)return;
+  P.innerHTML=`<div class="symHead"><b>연구 메모</b><span class="small muted">원고 분량에 들어가지 않습니다</span><button class="iconbtn" id="nClose" title="닫기">✕</button></div>
+   <textarea id="notesTA" placeholder="왼쪽에서 원어·주석의 ‘연구 메모에 넣기’를 누르면 여기에 쌓입니다.&#10;본문 관찰, 예화 거리, 떠오른 생각도 자유롭게 적어 두세요.">${esc(SER.notes||"")}</textarea>
+   <div class="nfoot"><span id="nCnt"></span><span class="sp"></span><button class="btn sm ghost" id="nIns" title="메모에서 고른 글을 원고의 마지막 커서 자리에 넣기">고른 글 원고에 넣기</button></div>`;
+  const nt=$("#notesTA");nt.oninput=()=>{SER.notes=nt.value;noteCount();noteBadge();touch()};
+  $("#nClose").onclick=()=>toggleNotes(false);noteCount();
+  $("#nIns").onclick=()=>{const t=nt.value.slice(nt.selectionStart,nt.selectionEnd).trim();if(!t){toast("메모에서 넣을 글을 먼저 골라 주세요");return}
+    const ta=(lastTA&&document.body.contains(lastTA)&&lastTA!==nt)?lastTA:document.querySelector("#blocks .block[data-id] textarea");if(!ta){toast("원고 칸이 아직 없습니다");return}
+    const pos=lastTA===ta&&lastPos!=null?lastPos:ta.value.length;ta.value=ta.value.slice(0,pos)+t+ta.value.slice(pos);ta.dispatchEvent(new Event("input"));lastPos=pos+t.length;toast("원고에 넣었습니다")};
+}
+function toggleNotes(on){const R=$("#right");on=on==null?!R.classList.contains("noteOpen"):on;if(on)R.classList.remove("symOpen");R.classList.toggle("noteOpen",on);ls.set("sw.noteOpen",on);if(on){renderNotes();setTimeout(()=>{const n=$("#notesTA");n&&n.focus()},30)}}
+
 async function start(){
   applySettings();bindSplit();bindSelTools();
   if(window.lexioApp&&window.lexioApp.onMenu)window.lexioApp.onMenu(k=>{if(k==="selNote")selToNote();if(k==="selIns")selToSermon();if(k==="pulpit")openPulpit();if(k==="settings")openSettings()});
-  $("#bList").onclick=openList;$("#bLib").onclick=openLibrary;$("#bInstall").onclick=doInstall;updateInstallBtn();$("#symTab").onclick=()=>toggleSym(true);applyHelpers();setTimeout(showNews,800);if(ls.get("sw.symOpen",false))toggleSym(true);$("#bExport").onclick=openExport;$("#bPulpit").onclick=openPulpit;$("#bSet").onclick=openSettings;
+  $("#bList").onclick=openList;$("#bLib").onclick=openLibrary;$("#bInstall").onclick=doInstall;updateInstallBtn();$("#symTab").onclick=()=>toggleSym(true);$("#noteTab").onclick=()=>toggleNotes(true);noteBadge();if(ls.get("sw.noteOpen",false))toggleNotes(true);applyHelpers();setTimeout(showNews,800);if(ls.get("sw.symOpen",false))toggleSym(true);$("#bExport").onclick=openExport;$("#bPulpit").onclick=openPulpit;$("#bSet").onclick=openSettings;
   $("#bLeft").onclick=()=>{S.leftMode=(S.leftMode+1)%3;applySettings()};
   $("#mL").onclick=()=>showRight(false);$("#mR").onclick=()=>showRight(true);
   $("#bakIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importBackup(f)};
