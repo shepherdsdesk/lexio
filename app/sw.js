@@ -1,5 +1,5 @@
 // 렉시오 오프라인 지원 — 한 번 연 뒤에는 인터넷 없이도 열립니다
-const CACHE = 'lexio-1.4.9';
+const CACHE = 'lexio-1.4.10';
 const CORE = ['./', 'index.html', 'sql-wasm.js', 'sql-wasm.wasm', 'sql-asm-memory-growth.js', 'lex-heb.json', 'lex-grk.json', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

@@ -396,8 +396,13 @@ body.focusMode .footer .credit,body.focusMode .footer #fNew{display:none}
 .pulpit .ppdf{width:100%;height:85vh;border:none;margin:.6em 0}
 /* 원고 보기 흐림 */
 .pulpit{--pbg:#fbf8f1}.pulpit.dark{--pbg:#111}
-.pulpit .pfade{position:fixed;left:0;right:0;top:49px;height:36vh;pointer-events:none;background:linear-gradient(to bottom,var(--pbg) 0%,color-mix(in srgb,var(--pbg) 75%,transparent) 45%,transparent 100%);z-index:2;transition:opacity .25s}
-.pulpit.nofade .pfade,.pulpit:not(.scrolled) .pfade{opacity:0}
+.pulpit .pfade{position:fixed;left:0;right:0;top:49px;height:var(--fh,36vh);pointer-events:none;background:linear-gradient(to bottom,color-mix(in srgb,var(--pbg) var(--fs,100%),transparent) 0%,color-mix(in srgb,var(--pbg) calc(var(--fs,100%) * .75),transparent) 45%,transparent 100%);z-index:2;transition:opacity .25s,height .15s}
+.pulpit.nofade .pfade,.pulpit:not(.scrolled):not(.fadj) .pfade{opacity:0}
+.pulpit .fpop{position:fixed;top:56px;right:16px;z-index:4;background:var(--panel,#fff);color:var(--ink,#222);border:1px solid var(--line2,#ddd);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.16);padding:12px 14px;width:260px;font-size:14px;line-height:1.4}
+.pulpit .fpop .fr{display:grid;grid-template-columns:52px 1fr 44px;align-items:center;gap:8px;margin:8px 0}
+.pulpit .fpop .fr b{font-weight:600}.pulpit .fpop .fr span{text-align:right;color:var(--muted,#888);font-size:12.5px}
+.pulpit .fpop input[type=range]{width:100%;accent-color:var(--accent,#1f4e5f)}
+.pulpit .fpop .ft{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line,#eee)}
 .pulpit .pdoc{padding-bottom:62vh!important}
 .pulpit .pbar{z-index:3}
 /* 새로워진 점 */
@@ -1259,12 +1264,23 @@ function openPulpit(){
   const draw=()=>{el.querySelector(".pdoc").style.fontSize=size+"px"};
   let ptxt="";if(p&&LIB.length){const label=(LIB.find(x=>/개역개정/.test(x.label)&&x.kind!=="c")||{}).label||ST.prim;const ts=[];for(let v=p.v1;v<=p.v2;v++){const s=verseText(label,p.b,p.c,v);if(s)ts.push(`<sup style="opacity:.5;font-size:.55em">${v}</sup>${esc(s)}`)}ptxt=ts.join(" ")}
   let fade=ls.get("sw.pFade",true);if(!fade)el.classList.add("nofade");
-  el.innerHTML=`<div class="pfade"></div><div class="pbar"><span class="sp">${esc(SER.title||"")}</span><button class="btn sm" data-f title="위쪽을 은은하게 흐리게">흐림</button><button class="btn sm" data-z="-">가−</button><button class="btn sm" data-z="+">가+</button><button class="btn sm" data-d>밤/낮</button><button class="btn sm primary" data-x>닫기</button></div>
+  let fh=ls.get("sw.pFadeH",36),fs=ls.get("sw.pFadeS",100);const fset=()=>{el.style.setProperty("--fh",fh+"vh");el.style.setProperty("--fs",fs+"%")};fset();
+  el.innerHTML=`<div class="pfade"></div><div class="pbar"><span class="sp">${esc(SER.title||"")}</span><button class="btn sm" data-f title="위쪽 흐림 — 켜고 끄기, 범위·진하기 정하기">흐림</button><button class="btn sm" data-z="-">가−</button><button class="btn sm" data-z="+">가+</button><button class="btn sm" data-d>밤/낮</button><button class="btn sm primary" data-x>닫기</button></div>
    <div class="pdoc"><h1>${esc(SER.title||"제목 없는 설교")}</h1><div class="pp">${p?esc(p.label):""}</div>
    ${ptxt?`<div class="pt" style="opacity:.8;margin-bottom:1em">${ptxt}</div>`:""}
    ${orderPulpit("start")}${SER.blocks.map(b=>`<h4>${esc(b.title)}</h4><div class="pt">${pulpitMark(esc(expandAbbr(b.text||"")))}</div>`).join("")}${orderPulpit("end")}</div>`;
   document.body.appendChild(el);draw();pulpitHymns(el);el.addEventListener("scroll",()=>el.classList.toggle("scrolled",el.scrollTop>60),{passive:true});
-  el.onclick=e=>{const t=e.target;if(t.hasAttribute("data-f")){fade=!fade;ls.set("sw.pFade",fade);el.classList.toggle("nofade",!fade)}if(t.dataset.z){size=Math.max(16,Math.min(60,size+(t.dataset.z==="+"?2:-2)));ls.set("sw.pSize",size);draw()}if(t.hasAttribute("data-d")){dark=!dark;ls.set("sw.pDark",dark);el.classList.toggle("dark",dark)}if(t.hasAttribute("data-x"))el.remove()};
+  const fpop=()=>{let p=el.querySelector(".fpop");if(p){p.remove();el.classList.remove("fadj");return}
+    p=document.createElement("div");p.className="fpop";
+    p.innerHTML=`<div class="ft"><b>위쪽 흐림</b><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="fOn" ${fade?"checked":""}>켜기</label></div>
+     <div class="fr"><b>범위</b><input type="range" id="fH" min="10" max="70" step="2" value="${fh}"><span id="fHv">${fh}%</span></div>
+     <div class="fr"><b>진하기</b><input type="range" id="fS" min="30" max="100" step="5" value="${fs}"><span id="fSv">${fs}%</span></div>
+     <div class="small muted">범위: 화면 위에서부터 흐려지는 높이</div>`;
+    el.appendChild(p);el.classList.add("fadj");
+    p.querySelector("#fOn").onchange=e=>{fade=e.target.checked;ls.set("sw.pFade",fade);el.classList.toggle("nofade",!fade)};
+    p.querySelector("#fH").oninput=e=>{fh=+e.target.value;ls.set("sw.pFadeH",fh);p.querySelector("#fHv").textContent=fh+"%";fset()};
+    p.querySelector("#fS").oninput=e=>{fs=+e.target.value;ls.set("sw.pFadeS",fs);p.querySelector("#fSv").textContent=fs+"%";fset()}};
+  el.onclick=e=>{const t=e.target;if(t.closest(".fpop"))return;if(t.hasAttribute("data-f"))return fpop();if(el.querySelector(".fpop")&&!t.closest(".pbar")){el.querySelector(".fpop").remove();el.classList.remove("fadj")}if(t.dataset.z){size=Math.max(16,Math.min(60,size+(t.dataset.z==="+"?2:-2)));ls.set("sw.pSize",size);draw()}if(t.hasAttribute("data-d")){dark=!dark;ls.set("sw.pDark",dark);el.classList.toggle("dark",dark)}if(t.hasAttribute("data-x"))el.remove()};
 }
 
 async function importBackup(f){
@@ -1392,7 +1408,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.9";
+const LX_VERSION="1.4.10";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -1869,7 +1885,7 @@ async function pulpitHymns(el){
 }
 
 // 새 버전 안내 (웹)
-const NEWS={"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
+const NEWS={"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
  "1.4.4":["기호를 넣을 때 원고가 끝으로 튀던 문제를 고쳤습니다"],
  "1.4.3":["원고에서 <b>/</b> 를 치면 약어·기호 목록, ‘요 3:16/’ 하면 본문 넣기","<b>집중</b> 모드 · 강단 표시 색 · 설정 › 글쓰기 도우미","오른쪽 <b>기호</b> 탭"]};
 function showNews(){
