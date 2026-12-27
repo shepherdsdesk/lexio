@@ -389,11 +389,17 @@ body.focusMode .footer .credit,body.focusMode .footer #fNew{display:none}
 /* 원고 보기 흐림 */
 .pulpit{--pbg:#fbf8f1}.pulpit.dark{--pbg:#111}
 .pulpit .pfade{position:fixed;left:0;right:0;top:49px;height:36vh;pointer-events:none;background:linear-gradient(to bottom,var(--pbg) 0%,color-mix(in srgb,var(--pbg) 75%,transparent) 45%,transparent 100%);z-index:2;transition:opacity .25s}
-.pulpit.nofade .pfade{opacity:0}
+.pulpit.nofade .pfade,.pulpit:not(.scrolled) .pfade{opacity:0}
 .pulpit .pdoc{padding-bottom:62vh!important}
 .pulpit .pbar{z-index:3}
 /* 새로워진 점 */
 .newsList{margin:0;padding-left:1.1em;line-height:1.9}
+.lchip{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--ink2);cursor:pointer}
+.lchip.on{border-color:var(--accent2);background:var(--accentSoft);color:var(--accent);font-weight:600}
+.pulpit .pk-work{background:#fff1b8;color:#7a5a00;border-radius:4px;padding:0 .15em}
+.pulpit.dark .pk-work{background:#4a3d10;color:#ffe08a}
+.pulpit .plit{opacity:.85}
+#fWork b{margin-left:4px;color:var(--accent)}
 /* 1.4 화면 맞춤 */
 .brk{display:none}
 .stabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.stabs::-webkit-scrollbar{display:none}
@@ -952,13 +958,14 @@ function renderHead(){
      <label>목표 <input type="number" id="sMin" min="3" max="90" value="${SER.minutes}" style="width:62px">분</label>
    </div>
    ${hymnRowHTML()}
+   ${litRowHTML()}
    <div class="bigidea"><div class="lab">중심 메시지 (한 문장)</div>
    <textarea id="sBig" rows="1" placeholder="이 설교가 말하려는 단 하나의 진리를 한 문장으로 적어 보세요">${esc(SER.bigIdea)}</textarea></div>`;
   $("#sTitle").oninput=e=>{SER.title=e.target.value;touch()};
   $("#sDate").onchange=e=>{SER.date=e.target.value;touch()};
   $("#sPlace").onchange=e=>{SER.place=e.target.value;const p=PLACES.find(x=>x[0]===SER.place);if(p){SER.minutes=p[1];$("#sMin").value=p[1]}touch();renderFooter()};
   $("#sMin").oninput=e=>{SER.minutes=Math.max(1,+e.target.value||1);touch();renderFooter()};
-  bindHymnRow();loadHymns();
+  bindHymnRow();bindLitRow();loadHymns();
   const big=$("#sBig");autosize(big);big.oninput=()=>{SER.bigIdea=big.value;autosize(big);touch()};
   $("#sPass").onclick=()=>{if(!p)return toast("왼쪽 성경에서 절 번호를 눌러 고른 뒤 ‘설교 본문으로’를 누르세요");jumpTo(p.b,p.c,p.v1,p.v2);showRight(false);setTimeout(()=>{const el=document.querySelector(`[data-v="${p.v1}"]`);el&&el.scrollIntoView({block:"center"})},40)};
 }
@@ -1074,10 +1081,11 @@ function renderFooter(){
   const cls=min>goal*1.15?"bad":min>goal*1.02?"warn":"";
   F.innerHTML=`<div class="fbar"><div class="meter"><div class="bar"><i class="${cls}" style="width:${pct}%"></i></div>
    <div class="lbl">원고 <b>${chars.toLocaleString()}자</b> · 약 <b>${min.toFixed(1)}분</b> / 목표 ${goal}분 <span class="muted">(분당 ${S.cpm}자 기준)</span>${min>goal*1.02?` · <span style="color:var(--warn)">${Math.round((min-goal)*S.cpm).toLocaleString()}자 넘침</span>`:min<goal*.8&&chars?` · <span class="muted">${Math.round((goal-min)*S.cpm).toLocaleString()}자 더 쓸 수 있음</span>`:""}</div></div>
-   ${wopt("wFocus")?`<button class="btn" id="fFocus" title="성경 창과 메뉴를 숨기고 원고만 넓게 (Esc로 끝내기)">집중</button>`:""}<button class="btn" id="fNew">+ 새 설교</button></div>
+   ${workCount()?`<button class="btn" id="fWork" title="【나중에】【추가】【확인】 표시로 차례로 갑니다">다음 표시 <b>${workCount()}</b></button>`:""}${wopt("wFocus")?`<button class="btn" id="fFocus" title="성경 창과 메뉴를 숨기고 원고만 넓게 (Esc로 끝내기)">집중</button>`:""}<button class="btn" id="fNew">+ 새 설교</button></div>
    ${backupNudge()}
    <div class="credit"><a href="${SITE}" target="_blank" rel="noopener">렉시오</a> · 만든 사람 이세진 목사 · 의견과 고칠 점은 <a href="mailto:contact@mokyangdesk.com?subject=%EB%A0%89%EC%8B%9C%EC%98%A4%20%ED%94%BC%EB%93%9C%EB%B0%B1">contact@mokyangdesk.com</a> <button class="linkbtn" id="cpMail">주소 복사</button></div>`;
   $("#cpMail").onclick=()=>copyText("contact@mokyangdesk.com","이메일 주소를 복사했습니다");
+  const fw=$("#fWork");fw&&(fw.onclick=nextWork);
   const ff=$("#fFocus");ff&&(ff.onclick=()=>setFocusMode(!document.body.classList.contains("focusMode")));
   const nb=$("#nudgeBak");nb&&(nb.onclick=()=>{openExport();setTimeout(()=>{const b=$("#xBak");b&&b.scrollIntoView({block:"center"})},50)});
   $("#fNew").onclick=()=>{SER=newSermon();saveLocal();renderRight();$("#topTitle").textContent="새 설교";toast("새 설교를 시작합니다")};
@@ -1199,14 +1207,14 @@ function plainText(){
   if(p&&LIB.length){const label=(LIB.find(x=>/개역개정/.test(x.label)&&x.kind!=="c")||{}).label||ST.prim;const ts=[];for(let v=p.v1;v<=p.v2;v++){const s=verseText(label,p.b,p.c,v);if(s)ts.push(v+" "+s)}if(ts.length)t+="\n"+ts.join("\n")+"\n"}
   if(hymnsText())t+=hymnsText()+"\n";
   if(SER.bigIdea)t+=`\n중심 메시지: ${SER.bigIdea}\n`;
-  t+=SER.blocks.map(b=>`\n■ ${b.title}\n${b.text}`).join("\n");return expandAbbr(t);
+  t+=litPlain("start");t+=SER.blocks.map(b=>`\n■ ${b.title}\n${b.text}`).join("\n");t+=litPlain("end");return expandAbbr(t);
 }
 function docHTML(){
   const p=SER.passage;
   return `<html><head><meta charset="utf-8"><style>body{font-family:'바탕',Batang,serif;font-size:13pt;line-height:1.9}h1{font-size:18pt;margin:0}.m{color:#666;font-size:10.5pt}h3{font-size:12pt;color:#1f4e5f;margin:18pt 0 4pt}p{margin:0 0 8pt;white-space:pre-wrap}</style></head><body>
   <h1>${esc(SER.title||"제목 없는 설교")}</h1><div class="m">${p?esc(p.label)+" · ":""}${esc(SER.date||"")} ${esc(SER.place||"")}</div>
   ${SER.bigIdea?`<p><b>중심 메시지:</b> ${esc(SER.bigIdea)}</p>`:""}
-  ${SER.blocks.map(b=>`<h3>${esc(b.title)}</h3>${expandAbbr(b.text||"").split(/\n{2,}/).map(x=>`<p>${esc(x)}</p>`).join("")}`).join("")}</body></html>`;
+  ${litDoc("start")}${SER.blocks.map(b=>`<h3>${esc(b.title)}</h3>${expandAbbr(b.text||"").split(/\n{2,}/).map(x=>`<p>${esc(x)}</p>`).join("")}`).join("")}${litDoc("end")}</body></html>`;
 }
 function claudePrompt(){return `${sysText()}\n\n${ctxText()}\n\n[요청] 위 설교의 비어 있는 블록을 채우고, 이미 쓴 부분은 문장을 다듬어 전체 설교 원고를 목표 분량에 맞게 완성해 주세요. 블록 제목을 ■로 표시해 주세요.`}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||"복사했습니다")}catch(e){showCopyBox(t)}}
@@ -1246,8 +1254,8 @@ function openPulpit(){
   el.innerHTML=`<div class="pfade"></div><div class="pbar"><span class="sp">${esc(SER.title||"")}</span><button class="btn sm" data-f title="위쪽을 은은하게 흐리게">흐림</button><button class="btn sm" data-z="-">가−</button><button class="btn sm" data-z="+">가+</button><button class="btn sm" data-d>밤/낮</button><button class="btn sm primary" data-x>닫기</button></div>
    <div class="pdoc"><h1>${esc(SER.title||"제목 없는 설교")}</h1><div class="pp">${p?esc(p.label):""}</div>
    ${ptxt?`<div class="pt" style="opacity:.8;margin-bottom:1em">${ptxt}</div>`:""}
-   ${SER.blocks.map(b=>`<h4>${esc(b.title)}</h4><div class="pt">${pulpitMark(esc(expandAbbr(b.text||"")))}</div>`).join("")}</div>`;
-  document.body.appendChild(el);draw();pulpitHymns(el);
+   ${litPulpit("start")}${SER.blocks.map(b=>`<h4>${esc(b.title)}</h4><div class="pt">${pulpitMark(esc(expandAbbr(b.text||"")))}</div>`).join("")}${litPulpit("end")}</div>`;
+  document.body.appendChild(el);draw();pulpitHymns(el);el.addEventListener("scroll",()=>el.classList.toggle("scrolled",el.scrollTop>60),{passive:true});
   el.onclick=e=>{const t=e.target;if(t.hasAttribute("data-f")){fade=!fade;ls.set("sw.pFade",fade);el.classList.toggle("nofade",!fade)}if(t.dataset.z){size=Math.max(16,Math.min(60,size+(t.dataset.z==="+"?2:-2)));ls.set("sw.pSize",size);draw()}if(t.hasAttribute("data-d")){dark=!dark;ls.set("sw.pDark",dark);el.classList.toggle("dark",dark)}if(t.hasAttribute("data-x"))el.remove()};
 }
 
@@ -1296,6 +1304,7 @@ function openSettings(){hideSelPop();
    <div class="setrow"><span class="l">설교 속도<small>분당 글자 수(공백 제외). 보통 250~320자</small></span><span><input type="number" id="oCpm" min="150" max="450" value="${S.cpm}" style="width:76px;border:1px solid var(--line2);border-radius:8px;padding:5px 8px;background:var(--panel)"> 자/분</span></div>
    <div class="setrow"><span class="l">세례 / 침례 표기<small>일부 한글 성경 파일은 ‘세례’가 ‘침례’로 바뀌어 있습니다. ‘세례’를 고르면 원문(대한성서공회) 표기로 보여 줍니다. 킹흠정역·한글킹은 원래 표기 그대로입니다.</small></span><select class="sel" id="oBap"><option value="세례" ${S.baptism==="세례"?"selected":""}>세례 (원문대로)</option><option value="침례" ${S.baptism==="침례"?"selected":""}>침례 (파일 그대로)</option></select></div>
    ${helpersSettingsHTML()}
+   ${litSettingsHTML()}
    <h3 style="margin:22px 0 4px;font-size:15px">그 밖에</h3>
    <div class="setrow"><span class="l">밤 모드</span><input type="checkbox" id="oNight" ${S.night?"checked":""}></div>
    <div class="setrow" style="border:none"><span class="l">기능 상태<small>${IS_APP?"맥 앱 버전 — 인터넷 없이 동작합니다. 설교는 이 맥에 저장되며, 웹 버전과는 ‘내보내기 → 백업’으로 옮깁니다":CAP.db?(window.LX_HOST?"설교가 내 구글 드라이브 ‘렉시오’ 폴더에 저장되어 컴퓨터·아이패드·휴대폰에서 함께 보입니다":"설교가 Claude 계정에 저장되어 맥·아이패드에서 함께 보입니다"):"설교가 이 기기 브라우저에만 저장됩니다 — 내보내기에서 백업해 두세요"}<br>${CAP.ai?(CAP.aiName!=="Claude"?`AI 도우미: ${esc(CAP.aiName)} 연결됨 (각 블록의 ✦ 도움)`:"AI 도우미 사용 가능 (Claude 구독 안에서 동작)"):keyAI()?"AI 도우미 꺼짐 — 아래 ‘AI 연결’에서 키를 넣으세요":"AI 도우미 없음 — 내보내기의 ‘Claude 요청문 복사’를 쓰세요"}</small></span></div>
@@ -1319,7 +1328,7 @@ function openSettings(){hideSelPop();
   window.LX_bindSettings&&window.LX_bindSettings();
   $("#oES").oninput=e=>{S.editSize=+e.target.value;$("#oESv").textContent=S.editSize;applySettings();document.querySelectorAll(".block textarea").forEach(autosize)};
   $("#oCpm").oninput=e=>{S.cpm=Math.max(100,+e.target.value||280);applySettings();renderFooter()};
-  $("#oNight").onchange=e=>{S.night=e.target.checked;applySettings()};bindHelpersSettings();
+  $("#oNight").onchange=e=>{S.night=e.target.checked;applySettings()};bindHelpersSettings();bindLitSettings();
   bindAppAI();
   const og=$("#oGuide");og&&(og.onchange=()=>{const v=og.value.trim();S.aiGuide=(v===SYS_DEFAULT.trim())?"":v;applySettings();if(!v)og.value=SYS_DEFAULT;toast("AI 지침을 저장했습니다")});
   $("#oBap").onchange=e=>{S.baptism=e.target.value;applySettings();IDX.ready=false;IDX.label=null;IDX.key=null;renderLeft();buildIndex().then(()=>{if(ST.word)renderStudy()})};
@@ -1379,7 +1388,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.5";
+const LX_VERSION="1.4.6";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -1540,6 +1549,7 @@ const SYM={
  pair:[["“","”","큰따옴표"],["‘","’","작은따옴표"],["(",")","소괄호"],["[","]","대괄호"],["『","』","겹낫표"],["「","」","홑낫표"],["《","》","겹화살괄호"],["〈","〉","홑화살괄호"]],
  mark:[["★","강조"],["◎","핵심 문장"],["▶","본문 읽기"],["◆","예화"],["▷","적용"],["☞","참조 구절"],["∨","잠깐 쉼"],["∥","길게 쉼"]],
  num:[["Ⅰ","대지 1"],["Ⅱ","대지 2"],["Ⅲ","대지 3"],["Ⅳ","대지 4"],["①","소지 1"],["②","소지 2"],["③","소지 3"],["④","소지 4"],["㉠","ㄱ"],["㉡","ㄴ"],["㉢","ㄷ"],["•","항목"]],
+ work:[["【나중에 · ","】","나중에 쓸 곳"],["【추가 · ","】","추가할 부분"],["【확인 · ","】","확인할 것"]],
  rel:[["→","그래서"],["⇒","결론"],["↔","대조"],["∴","그러므로"],["∵","왜냐하면"],["=","같다"],["≠","다르다"],["vs","비교"]]
 };
 let lastField=null;
@@ -1587,6 +1597,7 @@ function renderSym(){
    ${sec("신앙 약어",abbr,ABBR_EDIT?"":`<button class="linkbtn" id="abEdit">고치기</button>`)}
    ${sec("문장 부호",`<div class="symGrid">${SYM.punct.map(([g,n])=>symBtn(g,n,`data-ins="${esc(g)}"`)).join("")}</div>`)}
    ${sec("묶음 부호",`<div class="symGrid">${SYM.pair.map(([o,c,n])=>symBtn(o+" "+c,n,`data-ins="${esc(o)}" data-close="${esc(c)}"`)).join("")}</div><p class="symNote">글자를 골라 놓고 누르면 그 글자를 감쌉니다.</p>`)}
+   ${sec("작업 표시",`<div class="symGrid">${SYM.work.map(([o,c,n])=>symBtn(o.slice(1,o.indexOf(" ")),n,`data-ins="${esc(o)}" data-close="${esc(c)}"`)).join("")}</div><p class="symNote">【 】 안에 메모를 적어 두면 아래쪽에 남은 개수가 보이고, ‘다음 표시’로 찾아갑니다. 원고 보기에서는 노랗게 보입니다.</p>`)}
    ${sec("설교 원고 표시",`<div class="symGrid">${SYM.mark.map(([g,n])=>symBtn(g,n,`data-ins="${esc(g)} "`)).join("")}</div><p class="symNote">강단에서 읽을 때 보는 표시입니다. 원고 보기 화면에도 그대로 나옵니다.</p>`)}
    ${sec("번호 · 대지",`<div class="symGrid">${SYM.num.map(([g,n])=>symBtn(g,n,`data-ins="${esc(g)} "`)).join("")}</div>`)}
    ${sec("흐름 · 관계",`<div class="symGrid">${SYM.rel.map(([g,n])=>symBtn(g,n,`data-ins="${esc(g)}"`)).join("")}</div>`)}
@@ -1638,6 +1649,7 @@ async function verseInsertText(R){
 function slashItems(){
   const it=[];
   ABBR.filter(x=>x[0]&&x[1]).forEach(([k,v])=>it.push({g:k,n:v,grp:"신앙 약어",ins:k}));
+  SYM.work.forEach(([o,c,n])=>it.push({g:"【】",n,grp:"작업 표시",ins:o,close:c}));
   SYM.mark.forEach(([g,n])=>it.push({g,n,grp:"원고 표시",ins:g+" "}));
   SYM.num.forEach(([g,n])=>it.push({g,n,grp:"번호",ins:g+" "}));
   SYM.rel.forEach(([g,n])=>it.push({g,n,grp:"흐름",ins:g}));
@@ -1723,6 +1735,7 @@ function pulpitMark(html){
   return html.split("\n").map(l=>{
     const m=/^(\s*)(★|◎|▶|◆|▷|☞)/.exec(l);
     if(m){const cls={"★":"pk-em","◎":"pk-key","▶":"pk-read","◆":"pk-ill","▷":"pk-app","☞":"pk-ref"}[m[2]];l=`<span class="${cls}">${l}</span>`}
+    l=l.replace(/【(나중에|추가|확인)[^】]*】/g,m=>`<span class="pk-work">${m}</span>`);
     return l.replace(/∥/g,'<span class="pk-pause2">∥</span>').replace(/∨/g,'<span class="pk-pause">∨</span>');
   }).join("\n");
 }
@@ -1844,7 +1857,7 @@ async function pulpitHymns(el){
 }
 
 // 새 버전 안내 (웹)
-const NEWS={"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
+const NEWS={"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
  "1.4.4":["기호를 넣을 때 원고가 끝으로 튀던 문제를 고쳤습니다"],
  "1.4.3":["원고에서 <b>/</b> 를 치면 약어·기호 목록, ‘요 3:16/’ 하면 본문 넣기","<b>집중</b> 모드 · 강단 표시 색 · 설정 › 글쓰기 도우미","오른쪽 <b>기호</b> 탭"]};
 function showNews(){
@@ -1853,6 +1866,34 @@ function showNews(){
   if(!seen||seen===LX_VERSION)return;
   const vs=Object.keys(NEWS).filter(v=>v.localeCompare(seen,undefined,{numeric:true})>0&&v.localeCompare(LX_VERSION,undefined,{numeric:true})<=0);if(!vs.length)return;
   modal(`렉시오 ${LX_VERSION} — 새로워진 점`,`<ul class="newsList">${vs.map(v=>NEWS[v].map(x=>`<li>${x}</li>`).join("")).join("")}</ul>`,`<button class="btn primary" data-close>좋아요</button>`);
+}
+
+/* ================= 순서문 · 작업 표시 (1.4.6) ================= */
+const LIT_DEF={
+ creed:{t:"사도신경",pos:"start",x:"전능하사 천지를 만드신 하나님 아버지를 내가 믿사오며, 그 외아들 우리 주 예수 그리스도를 믿사오니, 이는 성령으로 잉태하사 동정녀 마리아에게 나시고, 본디오 빌라도에게 고난을 받으사, 십자가에 못 박혀 죽으시고, 장사한 지 사흘 만에 죽은 자 가운데서 다시 살아나시며, 하늘에 오르사, 전능하신 하나님 우편에 앉아 계시다가, 저리로서 산 자와 죽은 자를 심판하러 오시리라. 성령을 믿사오며, 거룩한 공회와, 성도가 서로 교통하는 것과, 죄를 사하여 주시는 것과, 몸이 다시 사는 것과, 영원히 사는 것을 믿사옵나이다. 아멘."},
+ lord:{t:"주기도문",pos:"end",x:"하늘에 계신 우리 아버지여, 이름이 거룩히 여김을 받으시오며, 나라이 임하옵시며, 뜻이 하늘에서 이룬 것같이 땅에서도 이루어지이다. 오늘날 우리에게 일용할 양식을 주옵시고, 우리가 우리에게 죄 지은 자를 사하여 준 것같이 우리 죄를 사하여 주옵시고, 우리를 시험에 들게 하지 마옵시고, 다만 악에서 구하옵소서. 대개 나라와 권세와 영광이 아버지께 영원히 있사옵나이다. 아멘."},
+ bene:{t:"축도",pos:"end",x:"이제는 우리 주 예수 그리스도의 은혜와 하나님의 사랑하심과 성령의 교통하심이 여기 모인 모든 성도들 위에 지금부터 영원토록 함께 있을지어다. 아멘."}
+};
+const LIT_KEYS=["creed","lord","bene"];
+const litText=k=>(S.lit&&S.lit[k])||LIT_DEF[k].x;
+const litOn=k=>!!(SER.liturgy&&SER.liturgy[k]);
+const litList=pos=>LIT_KEYS.filter(k=>litOn(k)&&LIT_DEF[k].pos===pos).map(k=>({k,t:LIT_DEF[k].t,x:litText(k)}));
+function litRowHTML(){return `<div class="hymnRow litRow"><span class="lab">순서문</span>${LIT_KEYS.map(k=>`<button class="lchip ${litOn(k)?"on":""}" data-lit="${k}" title="${LIT_DEF[k].pos==="start"?"원고 앞":"원고 뒤"}에 넣기/빼기">${litOn(k)?"✓ ":""}${LIT_DEF[k].t}</button>`).join("")}</div>`}
+function bindLitRow(){document.querySelectorAll("[data-lit]").forEach(b=>b.onclick=()=>{SER.liturgy=SER.liturgy||{};SER.liturgy[b.dataset.lit]=!litOn(b.dataset.lit);touch();const r=document.querySelector(".litRow");r.outerHTML=litRowHTML();bindLitRow()})}
+const litPlain=pos=>litList(pos).map(l=>`\n■ ${l.t}\n${l.x}`).join("\n");
+const litPulpit=pos=>litList(pos).map(l=>`<h4>${esc(l.t)}</h4><div class="pt plit">${esc(l.x)}</div>`).join("");
+const litDoc=pos=>litList(pos).map(l=>`<h3>${esc(l.t)}</h3><p>${esc(l.x)}</p>`).join("");
+function litSettingsHTML(){return `<h3 style="margin:22px 0 4px;font-size:15px">순서문</h3><p class="small muted" style="margin:0 0 6px">설교 머리의 ‘순서문’에서 켜면 원고 보기·내보내기에 들어갑니다. 교회에서 쓰는 문안으로 고쳐 두세요. 비우면 기본 문안으로 돌아갑니다.</p>`+LIT_KEYS.map(k=>`<div class="setrow" style="display:block"><span class="l">${LIT_DEF[k].t}<small>${LIT_DEF[k].pos==="start"?"원고 앞":"원고 뒤"}에 들어갑니다</small></span><textarea data-litx="${k}" rows="3" style="width:100%;margin-top:6px;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:var(--panel);font-size:13px;line-height:1.6">${esc(litText(k))}</textarea></div>`).join("")}
+function bindLitSettings(){document.querySelectorAll("[data-litx]").forEach(t=>t.onchange=()=>{S.lit=S.lit||{};const v=t.value.trim();if(v&&v!==LIT_DEF[t.dataset.litx].x)S.lit[t.dataset.litx]=v;else delete S.lit[t.dataset.litx];applySettings()})}
+// 작업 표시: 【나중에 · 】 【추가 · 】 【확인 · 】
+const WORK_RE=/【(나중에|추가|확인)[^】]*】/g;
+function workCount(){return SER.blocks.reduce((a,b)=>a+((b.text||"").match(WORK_RE)||[]).length,0)}
+function nextWork(){
+  const tas=[...document.querySelectorAll("#rwrap .block[data-id] textarea")];if(!tas.length)return;
+  const cur=document.activeElement;let si=Math.max(0,tas.indexOf(cur)),sp=cur&&tas.includes(cur)?cur.selectionEnd:0;
+  for(let n=0;n<=tas.length;n++){const i=(si+n)%tas.length;const ta=tas[i];const re=new RegExp(WORK_RE.source,"g");re.lastIndex=n===0?sp:0;const m=re.exec(ta.value);
+    if(m){ta.focus({preventScroll:true});ta.setSelectionRange(m.index,m.index+m[0].length);const sc=$("#rscroll");const c=caretXY(ta,m.index);const tr=ta.getBoundingClientRect(),sr=sc.getBoundingClientRect();sc.scrollTop+=tr.top+c.y-sr.top-sc.clientHeight*0.4;return}}
+  toast("남은 작업 표시가 없습니다");
 }
 
 async function start(){
