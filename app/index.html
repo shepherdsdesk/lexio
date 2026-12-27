@@ -420,6 +420,28 @@ body.focusMode .footer .credit,body.focusMode .footer #fNew{display:none}
 .pulpit .pk-work{background:#fff1b8;color:#7a5a00;border-radius:4px;padding:0 .15em}
 .pulpit.dark .pk-work{background:#4a3d10;color:#ffe08a}
 .pulpit .plit{opacity:.85}
+.ochip{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--ink);cursor:pointer}
+.ochip small{margin-left:6px;color:var(--ink3);font-size:11.5px}
+.ochip:hover{border-color:var(--accent2);background:var(--accentSoft)}
+.ochip.sermon{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;cursor:default}
+.ochip.lit{color:var(--accent);border-color:var(--accent2);background:var(--accentSoft)}
+.oarrow{color:var(--ink3);font-size:11px;margin:0 -2px}
+.orow2{display:flex;gap:6px;margin-left:auto}
+.oadd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.oadd button{border:1px solid var(--line2);background:var(--panel);border-radius:10px;padding:12px 6px;font-size:14px;cursor:pointer;color:var(--ink)}
+.oadd button small{display:block;color:var(--ink3);font-size:11.5px;margin-top:3px}
+.oadd button:hover{border-color:var(--accent2);background:var(--accentSoft)}
+.oadd button:disabled{opacity:.4;cursor:default}
+.olist{display:flex;flex-direction:column;gap:6px;user-select:none;-webkit-user-select:none}
+.olist .oi{display:grid;grid-template-columns:34px 1fr 36px 36px 36px;align-items:center;gap:4px;border:1px solid var(--line2);background:var(--panel);border-radius:10px;padding:6px 6px 6px 4px}
+.olist .oi.sermon{background:var(--accentSoft);border-color:var(--accent2);font-weight:600}
+.olist .oi.drag{box-shadow:0 8px 24px rgba(0,0,0,.18);position:relative;z-index:2}
+.olist .hdl{cursor:grab;touch-action:none;text-align:center;color:var(--ink3);font-size:18px;line-height:1;padding:6px 0}
+.olist .oi .t small{color:var(--ink3);margin-left:6px;font-weight:400;font-size:12px}
+.olist .oi button{border:none;background:none;font-size:15px;color:var(--ink2);cursor:pointer;border-radius:7px;height:32px}
+.olist .oi button:hover{background:var(--accentSoft)}
+.pulpit .plit{white-space:pre-wrap}
+
 #fWork b{margin-left:4px;color:var(--accent)}
 /* 1.4 화면 맞춤 */
 .brk{display:none}
@@ -1227,7 +1249,7 @@ function bindAppAI(){
 /* ============ 내보내기 ============ */
 function plainText(){
   const p=SER.passage;let t=`${SER.title||"제목 없는 설교"}\n${p?"본문: "+p.label+"\n":""}${SER.date?SER.date:""}${SER.place?" · "+SER.place:""}\n`;
-  if(p&&LIB.length){const label=(LIB.find(x=>/개역개정/.test(x.label)&&x.kind!=="c")||{}).label||ST.prim;const ts=[];for(let v=p.v1;v<=p.v2;v++){const s=verseText(label,p.b,p.c,v);if(s)ts.push(v+" "+s)}if(ts.length)t+="\n"+ts.join("\n")+"\n"}
+  if(p&&!getOrder().some(x=>x.kind==="scripture")){const ts=(p.text&&p.text.length)?p.text.map(([v,x])=>v+" "+x):[];if(!ts.length&&LIB.length){const label=(LIB.find(x=>/개역개정/.test(x.label)&&x.kind!=="c")||{}).label||ST.prim;for(let v=p.v1;v<=p.v2;v++){const s=verseText(label,p.b,p.c,v);if(s)ts.push(v+" "+s)}}if(ts.length)t+="\n"+ts.join("\n")+"\n"}
   if(SER.bigIdea)t+=`\n중심 메시지: ${SER.bigIdea}\n`;
   t+=orderPlain("start");t+=SER.blocks.map(b=>`\n■ ${b.title}\n${b.text}`).join("\n");t+=orderPlain("end");return expandAbbr(t);
 }
@@ -1277,7 +1299,7 @@ function openPulpit(){
   let fh=ls.get("sw.pFadeH",36),fs=ls.get("sw.pFadeS",100);const fset=()=>{el.style.setProperty("--fh",fh+"vh");el.style.setProperty("--fs",fs+"%")};fset();
   el.innerHTML=`<div class="pfade"></div><div class="pbar"><span class="sp">${esc(SER.title||"")}</span><button class="btn sm" data-f title="위쪽 흐림 — 켜고 끄기, 범위·진하기 정하기">흐림</button><button class="btn sm" data-z="-">가−</button><button class="btn sm" data-z="+">가+</button><button class="btn sm" data-d>밤/낮</button><button class="btn sm primary" data-x>닫기</button></div>
    <div class="pdoc"><h1>${esc(SER.title||"제목 없는 설교")}</h1><div class="pp">${p?esc(p.label):""}</div>
-   ${p?`<div class="pt ptv" style="opacity:.85;margin-bottom:1em;${ptxt?"":"display:none"}">${ptxt}</div>`:""}
+   ${p&&!getOrder().some(x=>x.kind==="scripture")?`<div class="pt ptv" style="opacity:.85;margin-bottom:1em;${ptxt?"":"display:none"}">${ptxt}</div>`:""}
    ${orderPulpit("start")}${SER.blocks.map(b=>`<h4>${esc(b.title)}</h4><div class="pt">${pulpitMark(esc(expandAbbr(b.text||"")))}</div>`).join("")}${orderPulpit("end")}</div>`;
   document.body.appendChild(el);draw();pulpitHymns(el);el.addEventListener("scroll",()=>el.classList.toggle("scrolled",el.scrollTop>60),{passive:true});
   const fpop=()=>{let p=el.querySelector(".fpop");if(p){p.remove();el.classList.remove("fadj");return}
@@ -1418,7 +1440,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.11";
+const LX_VERSION="1.4.12";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -1832,14 +1854,6 @@ async function importLyrics(files){
   toast(`찬송가 가사 ${n}장을 이 기기에 넣었습니다`);
 }
 // 설교 머리의 찬송 줄
-function hymnRowHTML(){
-  const hs=SER.hymns||[];
-  return `<div class="hymnRow"><span class="lab">찬송</span>${hs.map((h,i)=>`<button class="hchip" data-hi="${i}" title="고치기·악보">${h.no?h.no+"장 ":""}${esc(h.title||"")}<small>${esc(h.when||"")}${(h.scores||[]).length?` · 악보 ${h.scores.length}`:""}</small></button>`).join("")}<button class="hadd" id="hAdd">+ 찬송</button></div>`;
-}
-function bindHymnRow(){
-  const a=$("#hAdd");a&&(a.onclick=()=>openHymn(-1));
-  document.querySelectorAll("[data-hi]").forEach(b=>b.onclick=()=>openHymn(+b.dataset.hi));
-}
 function refreshHymnRow(){const r=document.querySelector(".hymnRow");if(r){r.outerHTML=hymnRowHTML();bindHymnRow()}}
 async function scoreURL(key){const r=await IDB.get(key);if(!r||!r.bytes)return null;return URL.createObjectURL(new Blob([r.bytes],{type:r.type||"image/png"}))}
 async function openHymn(idx){
@@ -1867,7 +1881,7 @@ async function openHymn(idx){
   const dz=$("#hdrop");dz.ondragover=e=>{e.preventDefault();dz.classList.add("over")};dz.ondragleave=()=>dz.classList.remove("over");dz.ondrop=e=>{e.preventDefault();dz.classList.remove("over");addScores(e.dataTransfer.files)};
   $("#hpick").onclick=()=>$("#hfile").click();$("#hfile").onchange=e=>addScores(e.target.files);
   const li=$("#hLyrIn");li&&(li.onclick=()=>$("#hLyrFile").click());const lf=$("#hLyrFile");lf&&(lf.onchange=async e=>{await importLyrics(e.target.files);drawRes();drawSel()});
-  $("#hOk").onclick=async()=>{if(!h.no&&!h.title){toast("찬송을 골라 주세요");return}h.when=$("#hwhen").value;for(const k of h._del||[])await IDB.del(k);delete h._del;
+  $("#hOk").onclick=async()=>{if(!h.no&&!h.title){toast("찬송을 골라 주세요");return}const nw=$("#hwhen").value;if(!isNew&&nw!==h.when&&SER.order)SER.order=SER.order.filter(it=>!(it.kind==="hymn"&&it.hid===h.id));h.when=nw;for(const k of h._del||[])await IDB.del(k);delete h._del;
     SER.hymns=SER.hymns||[];if(isNew)SER.hymns.push(h);else SER.hymns[idx]=h;touch();closeModal();refreshHymnRow()};
   const del=$("#hDel");del&&(del.onclick=async()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent="정말 빼기";return}for(const s of SER.hymns[idx].scores||[])await IDB.del(s.key);SER.hymns.splice(idx,1);touch();closeModal();refreshHymnRow()});
 }
@@ -1875,16 +1889,14 @@ async function openHymn(idx){
 const HSLOT={"예배 전":"s1","경배 찬송":"s1","설교 전":"s2","설교 후":"e1","결단 찬송":"e1","헌금 찬송":"e1","파송 찬송":"e2","기타":"e3"};
 const hymnsAt=slot=>(SER.hymns||[]).filter(h=>(HSLOT[h.when]||"e3")===slot);
 const hymnPlain=slot=>hymnsAt(slot).map(h=>`\n■ 찬송${h.when?` (${h.when})`:""}\n${h.no?h.no+"장 ":""}${h.title}`).join("\n");
-const hymnSlotHTML=slot=>`<div class="hslot" data-slot="${slot}"></div>`;
 const hymnsText=()=>(SER.hymns||[]).length?"찬송: "+SER.hymns.map(h=>`${h.no?h.no+"장 ":""}${h.title}${h.when?` (${h.when})`:""}`).join(", "):"";
 // 설교 원고 보기: 찬송 목록과 악보
 async function pulpitHymns(el){
   const hs=SER.hymns||[];if(!hs.length)return;await loadHymns();
   const doc=el.querySelector(".pdoc");const top=doc.querySelector(".pp");
   top&&top.insertAdjacentHTML("afterend",`<div class="phymns">${hs.map(h=>`<span>${h.when?`<em>${esc(h.when)}</em> `:""}${h.no?h.no+"장 ":""}${esc(h.title)}</span>`).join("")}</div>`);
-  for(const slot of ["s1","s2","e1","e2","e3"]){
-    const box=doc.querySelector(`.hslot[data-slot="${slot}"]`);if(!box)continue;
-    for(const h of hymnsAt(slot)){
+  for(const box of doc.querySelectorAll(".hslot[data-hid]")){
+    for(const h of hs.filter(x=>x.id===box.dataset.hid)){
       const L=h.no&&HLYR&&HLYR[h.no];
       const sec=document.createElement("div");sec.className="pscore";sec.innerHTML=`<h4>찬송${h.when?" · "+esc(h.when):""}</h4><div class="phead">${h.no?h.no+"장 ":""}${esc(h.title)}</div>`;
       for(const s of h.scores||[]){const u=await scoreURL(s.key);if(!u)continue;sec.insertAdjacentHTML("beforeend",/pdf/.test(s.type)?`<object data="${u}" type="application/pdf" class="ppdf"></object>`:`<img src="${u}" alt="${esc(s.name)}">`)}
@@ -1895,7 +1907,7 @@ async function pulpitHymns(el){
 }
 
 // 새 버전 안내 (웹)
-const NEWS={"1.4.11":["설교 본문을 정하면 원고 쓰는 화면 위에 <b>본문 말씀</b>이 나옵니다 — 번역본을 고르고 접었다 펼 수 있습니다","<b>설교 원고 보기</b>에도 본문 말씀이 제목 아래 나옵니다"],"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
+const NEWS={"1.4.12":["<b>예배 순서</b>를 직접 정합니다 — 찬송·교독문·성경 봉독·사도신경·대표기도·헌금·광고·축도 등을 넣고 <b>순서 바꾸기</b>에서 끌어서 옮기세요","교독문은 번호와 문안을 한 번 적어 두면 다음에는 번호만 넣어도 채워집니다"],"1.4.11":["설교 본문을 정하면 원고 쓰는 화면 위에 <b>본문 말씀</b>이 나옵니다 — 번역본을 고르고 접었다 펼 수 있습니다","<b>설교 원고 보기</b>에도 본문 말씀이 제목 아래 나옵니다"],"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
  "1.4.4":["기호를 넣을 때 원고가 끝으로 튀던 문제를 고쳤습니다"],
  "1.4.3":["원고에서 <b>/</b> 를 치면 약어·기호 목록, ‘요 3:16/’ 하면 본문 넣기","<b>집중</b> 모드 · 강단 표시 색 · 설정 › 글쓰기 도우미","오른쪽 <b>기호</b> 탭"]};
 function showNews(){
@@ -1914,20 +1926,8 @@ const LIT_DEF={
 };
 const LIT_KEYS=["creed","lord","bene"];
 const litText=k=>(S.lit&&S.lit[k])||LIT_DEF[k].x;
-const litOn=k=>!!(SER.liturgy&&SER.liturgy[k]);
-const litList=pos=>LIT_KEYS.filter(k=>litOn(k)&&LIT_DEF[k].pos===pos).map(k=>({k,t:LIT_DEF[k].t,x:litText(k)}));
-function litRowHTML(){return `<div class="hymnRow litRow"><span class="lab">순서문</span>${LIT_KEYS.map(k=>`<button class="lchip ${litOn(k)?"on":""}" data-lit="${k}" title="${LIT_DEF[k].pos==="start"?"원고 앞":"원고 뒤"}에 넣기/빼기">${litOn(k)?"✓ ":""}${LIT_DEF[k].t}</button>`).join("")}</div>`}
-function bindLitRow(){document.querySelectorAll("[data-lit]").forEach(b=>b.onclick=()=>{SER.liturgy=SER.liturgy||{};SER.liturgy[b.dataset.lit]=!litOn(b.dataset.lit);touch();const r=document.querySelector(".litRow");r.outerHTML=litRowHTML();bindLitRow()})}
-const litOne=k=>litOn(k)?[{k,t:LIT_DEF[k].t,x:litText(k)}]:[];
-const litPlainK=k=>litOne(k).map(l=>`\n■ ${l.t}\n${l.x}`).join("");
-const litPulpitK=k=>litOne(k).map(l=>`<h4>${esc(l.t)}</h4><div class="pt plit">${esc(l.x)}</div>`).join("");
-const litDocK=k=>litOne(k).map(l=>`<h3>${esc(l.t)}</h3><p>${esc(l.x)}</p>`).join("");
-const hymnDoc=slot=>hymnsAt(slot).map(h=>`<h3>찬송${h.when?" · "+esc(h.when):""}</h3><p>${h.no?h.no+"장 ":""}${esc(h.title)}</p>`).join("");
 // 원고 앞·뒤 순서 (찬송 자리 포함)
-const orderPlain=pos=>pos==="start"?hymnPlain("s1")+litPlainK("creed")+hymnPlain("s2"):hymnPlain("e1")+litPlainK("lord")+hymnPlain("e2")+litPlainK("bene")+hymnPlain("e3");
-const orderPulpit=pos=>pos==="start"?hymnSlotHTML("s1")+litPulpitK("creed")+hymnSlotHTML("s2"):hymnSlotHTML("e1")+litPulpitK("lord")+hymnSlotHTML("e2")+litPulpitK("bene")+hymnSlotHTML("e3");
-const orderDoc=pos=>pos==="start"?hymnDoc("s1")+litDocK("creed")+hymnDoc("s2"):hymnDoc("e1")+litDocK("lord")+hymnDoc("e2")+litDocK("bene")+hymnDoc("e3");
-function litSettingsHTML(){return `<h3 style="margin:22px 0 4px;font-size:15px">순서문</h3><p class="small muted" style="margin:0 0 6px">설교 머리의 ‘순서문’에서 켜면 원고 보기·내보내기에 들어갑니다. 교회에서 쓰는 문안으로 고쳐 두세요. 비우면 기본 문안으로 돌아갑니다.</p>`+LIT_KEYS.map(k=>`<div class="setrow" style="display:block"><span class="l">${LIT_DEF[k].t}<small>${LIT_DEF[k].pos==="start"?"원고 앞":"원고 뒤"}에 들어갑니다</small></span><textarea data-litx="${k}" rows="3" style="width:100%;margin-top:6px;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:var(--panel);font-size:13px;line-height:1.6">${esc(litText(k))}</textarea></div>`).join("")}
+function litSettingsHTML(){return `<h3 style="margin:22px 0 4px;font-size:15px">순서문</h3><p class="small muted" style="margin:0 0 6px">예배 순서에 넣으면 원고 보기·내보내기에 들어갑니다. 교회에서 쓰는 문안으로 고쳐 두세요. 비우면 기본 문안으로 돌아갑니다.</p>`+LIT_KEYS.map(k=>`<div class="setrow" style="display:block"><span class="l">${LIT_DEF[k].t}<small>${LIT_DEF[k].pos==="start"?"원고 앞":"원고 뒤"}에 들어갑니다</small></span><textarea data-litx="${k}" rows="3" style="width:100%;margin-top:6px;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:var(--panel);font-size:13px;line-height:1.6">${esc(litText(k))}</textarea></div>`).join("")}
 function bindLitSettings(){document.querySelectorAll("[data-litx]").forEach(t=>t.onchange=()=>{S.lit=S.lit||{};const v=t.value.trim();if(v&&v!==LIT_DEF[t.dataset.litx].x)S.lit[t.dataset.litx]=v;else delete S.lit[t.dataset.litx];applySettings()})}
 // 작업 표시: 【나중에 · 】 【추가 · 】 【확인 · 】
 const WORK_RE=/【(나중에|추가|확인)[^】]*】/g;
@@ -2061,6 +2061,127 @@ function bindPtext(){const p=SER.passage;if(!p)return;
   const sel=$("#sTr");sel&&(sel.onchange=async()=>{p.tr=sel.value;$("#sPV").innerHTML=`<span class="muted">불러오는 중…</span>`;await passageFill(true);if($("#sPV"))$("#sPV").innerHTML=p.text&&p.text.length?passageVersesHTML(p):`<span class="muted">이 번역본에는 이 본문이 없습니다</span>`});
   if(!(p.text&&p.text.length)||(p.tr&&!byLabel(p.tr)))passageFill().then(()=>{const el=$("#sPV");if(el&&SER.passage===p)el.innerHTML=p.text&&p.text.length?passageVersesHTML(p):`<span class="muted">성경 자료가 열리면 본문이 여기 나옵니다</span>`});
 }
+
+/* ================= 예배 순서 (1.4.12) ================= */
+const RANK={s1:1,creed:2,s2:3,scripture:4,sermon:5,e1:6,lord:7,e2:8,bene:9,e3:10};
+const hymnById=id=>(SER.hymns||[]).find(h=>h.id===id);
+function itemRank(it){if(it.kind==="sermon")return 5;if(it.kind==="lit")return RANK[it.k];if(it.kind==="scripture")return 4;if(it.kind==="hymn"){const h=hymnById(it.hid);return RANK[HSLOT[h&&h.when]||"e3"]}return null}
+function insertByRank(o,it){const r=itemRank(it);let pos=o.length;if(r!=null){pos=0;for(let i=0;i<o.length;i++){const ri=itemRank(o[i]);if(ri!=null&&ri<=r)pos=i+1}}o.splice(pos,0,it);return o}
+function defaultOrder(sr){const o=[],hs=sr.hymns||[],L=sr.liturgy||{};const add=slot=>hs.filter(h=>(HSLOT[h.when]||"e3")===slot).forEach(h=>o.push({id:"h_"+h.id,kind:"hymn",hid:h.id}));
+  add("s1");if(L.creed)o.push({id:"l_creed",kind:"lit",k:"creed"});add("s2");o.push({id:"sermon",kind:"sermon"});add("e1");if(L.lord)o.push({id:"l_lord",kind:"lit",k:"lord"});add("e2");if(L.bene)o.push({id:"l_bene",kind:"lit",k:"bene"});add("e3");return o}
+function getOrder(){
+  if(!SER.order)return defaultOrder(SER);
+  const o=SER.order.filter(it=>it.kind!=="hymn"||hymnById(it.hid));
+  for(const h of SER.hymns||[])if(!o.some(it=>it.kind==="hymn"&&it.hid===h.id))insertByRank(o,{id:"h_"+h.id,kind:"hymn",hid:h.id});
+  if(!o.some(it=>it.kind==="sermon"))insertByRank(o,{id:"sermon",kind:"sermon"});
+  return o}
+function setOrder(o){SER.order=o;SER.liturgy={};for(const it of o)if(it.kind==="lit")SER.liturgy[it.k]=true;touch();refreshHymnRow()}
+const litOn=k=>getOrder().some(it=>it.kind==="lit"&&it.k===k);
+const litRowHTML=()=>"";function bindLitRow(){}
+const READ_KEY="sw.readings";const readLib=()=>ls.get(READ_KEY,{});
+function itemLabel(it){
+  if(it.kind==="sermon")return {t:"설교",s:""};
+  if(it.kind==="hymn"){const h=hymnById(it.hid)||{};return {t:`${h.no?h.no+"장 ":""}${h.title||"찬송"}`,s:h.when||"찬송"}}
+  if(it.kind==="lit")return {t:LIT_DEF[it.k].t,s:""};
+  if(it.kind==="read")return {t:`교독문${it.no?" "+it.no+"번":""}`,s:it.title||""};
+  if(it.kind==="scripture")return {t:"성경 봉독",s:SER.passage?SER.passage.label:"본문 미정"};
+  return {t:it.title||"순서",s:it.note||""}}
+function hymnRowHTML(){
+  const o=getOrder();
+  return `<div class="hymnRow orderRow"><span class="lab">예배 순서</span>${o.map((it,i)=>{const L=itemLabel(it);return `${i?`<span class="oarrow">›</span>`:""}<button class="ochip ${it.kind==="sermon"?"sermon":it.kind==="lit"?"lit":""}" data-oi="${i}">${esc(L.t)}${L.s&&it.kind!=="sermon"?`<small>${esc(L.s)}</small>`:""}</button>`}).join("")}
+   <span class="orow2"><button class="hadd" id="oAdd">+ 넣기</button>${o.length>1?`<button class="hadd" id="oSort">순서 바꾸기</button>`:""}</span></div>`}
+function bindHymnRow(){
+  const a=$("#oAdd");a&&(a.onclick=openOrderAdd);const so=$("#oSort");so&&(so.onclick=openOrderSort);
+  document.querySelectorAll("[data-oi]").forEach(b=>b.onclick=()=>{const it=getOrder()[+b.dataset.oi];if(!it||it.kind==="sermon")return;
+    if(it.kind==="hymn")return openHymn((SER.hymns||[]).findIndex(h=>h.id===it.hid));openItem(it)});
+}
+function addItem(it,where){const o=getOrder();if(where==="before"||where==="after"){const si=o.findIndex(x=>x.kind==="sermon");o.splice(where==="before"?si:si+1,0,it)}else insertByRank(o,it);setOrder(o)}
+function openOrderAdd(){
+  const has=k=>litOn(k);const hasS=getOrder().some(x=>x.kind==="scripture");
+  modal("예배 순서에 넣기",`<div class="oadd">
+    <button data-a="hymn">찬송<small>장수·제목으로 찾기</small></button>
+    <button data-a="read">교독문<small>번호·문안</small></button>
+    <button data-a="scripture" ${hasS?"disabled":""}>성경 봉독<small>설교 본문 말씀</small></button>
+    <button data-a="creed" ${has("creed")?"disabled":""}>사도신경</button>
+    <button data-a="lord" ${has("lord")?"disabled":""}>주기도문</button>
+    <button data-a="bene" ${has("bene")?"disabled":""}>축도</button>
+    <button data-a="c:대표기도:before">대표기도<small>기도자 이름</small></button>
+    <button data-a="c:찬양:before">찬양<small>찬양대·찬양팀</small></button>
+    <button data-a="c:헌금:after">헌금</button>
+    <button data-a="c:광고:after">광고</button>
+    <button data-a="c:신앙고백:before">신앙고백</button>
+    <button data-a="c::before">직접 넣기<small>이름을 정해서</small></button></div>
+    <p class="small muted" style="margin-top:12px">넣은 뒤 <b>순서 바꾸기</b>로 자리를 옮길 수 있습니다.</p>`,"",()=>{
+    document.querySelectorAll(".oadd [data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;closeModal();
+      if(a==="hymn")return openHymn(-1);
+      if(["creed","lord","bene"].includes(a))return addItem({id:"l_"+a,kind:"lit",k:a});
+      if(a==="scripture")return addItem({id:uid(),kind:"scripture"});
+      if(a==="read")return openItem({id:uid(),kind:"read",no:"",title:"",text:""},true);
+      const [,t,w]=a.split(":");openItem({id:uid(),kind:"custom",title:t,note:"",text:"",_where:w},true)})});
+}
+function openItem(it,isNew){
+  const o=getOrder();const save=nit=>{const oo=getOrder();if(isNew){const w=nit._where||"before";delete nit._where;addItem(nit,w)}else{const i=oo.findIndex(x=>x.id===it.id);if(i>=0)oo[i]=nit;setOrder(oo)}closeModal()};
+  const delBtn=isNew?"":`<button class="btn ghost" id="oDel" style="margin-right:auto;color:var(--bad)">빼기</button>`;
+  const bindDel=()=>{const d=$("#oDel");d&&(d.onclick=()=>{if(!d.dataset.sure){d.dataset.sure=1;d.textContent="정말 빼기";return}setOrder(getOrder().filter(x=>x.id!==it.id));closeModal()})};
+  const ta=(id,v,ph,rows)=>`<textarea id="${id}" rows="${rows||6}" placeholder="${ph}" style="width:100%;border:1px solid var(--line2);border-radius:9px;padding:9px 12px;background:var(--panel);font-size:14px;line-height:1.7">${esc(v||"")}</textarea>`;
+  const inp=(id,v,ph,w)=>`<input id="${id}" value="${esc(v||"")}" placeholder="${ph}" style="width:${w||"100%"};border:1px solid var(--line2);border-radius:9px;padding:8px 12px;background:var(--panel)">`;
+  if(it.kind==="lit"){modal(LIT_DEF[it.k].t,`<div class="pt" style="line-height:1.8;font-size:14.5px">${esc(litText(it.k))}</div><p class="small muted" style="margin-top:10px">문안은 설정 › 순서문에서 고칠 수 있습니다.</p>`,`${delBtn}<button class="btn primary" data-close>닫기</button>`,bindDel);return}
+  if(it.kind==="scripture"){const p=SER.passage;modal("성경 봉독",p?`<p><b>${esc(p.label)}</b></p><div style="line-height:1.8;font-size:14.5px">${passageVersesHTML(p)}</div>`:`<p class="muted">설교 본문을 정하면 그 말씀이 들어갑니다.</p>`,`${delBtn}<button class="btn primary" data-close>닫기</button>`,bindDel);return}
+  if(it.kind==="read"){const lib=readLib();
+    modal(isNew?"교독문 넣기":"교독문",`<div style="display:flex;gap:8px;margin-bottom:8px">${inp("rNo",it.no,"번호",'90px')}${inp("rTi",it.title,"제목 (예: 시편 23편)")}</div>
+     ${ta("rTx",it.text,"문안 (선택) — 교독할 문안을 붙여 넣으면 원고 보기에 나옵니다. 사회자와 회중을 줄을 바꿔 적으세요.",8)}
+     <p class="small muted" style="margin-top:8px" id="rHint">한 번 적은 교독문은 이 기기에 저장되어, 다음에 번호만 넣으면 문안이 채워집니다.${Object.keys(lib).length?` (저장된 교독문 ${Object.keys(lib).length}개)`:""}</p>`,
+     `${delBtn}<button class="btn primary" id="oOk">${isNew?"넣기":"저장"}</button>`,()=>{bindDel();
+      $("#rNo").oninput=()=>{const r=readLib()[$("#rNo").value.trim()];if(r){if(!$("#rTi").value.trim())$("#rTi").value=r.title||"";if(!$("#rTx").value.trim())$("#rTx").value=r.text||""}};
+      $("#oOk").onclick=()=>{const no=$("#rNo").value.trim(),title=$("#rTi").value.trim(),text=$("#rTx").value.replace(/\s+$/,"");if(!no&&!title){toast("번호나 제목을 넣어 주세요");return}
+        if(no&&(title||text)){const l=readLib();l[no]={title,text:text||(l[no]&&l[no].text)||""};ls.set(READ_KEY,l)}
+        save({...it,no,title,text})}});return}
+  modal(isNew?"순서 넣기":(it.title||"순서"),`<div style="display:grid;gap:8px">${inp("cTi",it.title,"순서 이름 (예: 대표기도, 찬양, 광고)")}${inp("cNo",it.note,"짧은 메모 (예: 기도자 김OO 장로) — 선택")}${ta("cTx",it.text,"원고 보기에 보일 내용 — 선택",5)}</div>`,
+   `${delBtn}<button class="btn primary" id="oOk">${isNew?"넣기":"저장"}</button>`,()=>{bindDel();if(!it.title)setTimeout(()=>$("#cTi").focus(),30);
+    $("#oOk").onclick=()=>{const title=$("#cTi").value.trim();if(!title){toast("순서 이름을 넣어 주세요");return}save({...it,title,note:$("#cNo").value.trim(),text:$("#cTx").value.replace(/\s+$/,"")})}});
+}
+function openOrderSort(){
+  let o=getOrder();
+  const row=(it,i)=>{const L=itemLabel(it);const last=o.length-1;return `<div class="oi ${it.kind==="sermon"?"sermon":""}" data-i="${i}"><span class="hdl" title="끌어서 옮기기">≡</span><span class="t">${esc(L.t)}${L.s&&it.kind!=="sermon"?`<small>${esc(L.s)}</small>`:""}</span>
+    <button data-up ${i===0?"disabled style='opacity:.25'":""} title="위로">↑</button><button data-dn ${i===last?"disabled style='opacity:.25'":""} title="아래로">↓</button>${it.kind==="sermon"?"<span></span>":`<button data-rm title="빼기">✕</button>`}</div>`};
+  const draw=()=>{const L=$("#olist");L.innerHTML=o.map(row).join("");
+    L.querySelectorAll(".oi").forEach(r=>{const i=+r.dataset.i;
+      r.querySelector("[data-up]").onclick=()=>{if(i>0){[o[i-1],o[i]]=[o[i],o[i-1]];draw()}};
+      r.querySelector("[data-dn]").onclick=()=>{if(i<o.length-1){[o[i+1],o[i]]=[o[i],o[i+1]];draw()}};
+      const rm=r.querySelector("[data-rm]");rm&&(rm.onclick=()=>{o.splice(i,1);draw()});
+      r.querySelector(".hdl").onpointerdown=e=>{e.preventDefault();const rows=[...L.children];const y0=e.clientY;r.classList.add("drag");let to=i;
+        const mids=rows.map(x=>{const b=x.getBoundingClientRect();return b.top+b.height/2});const h=r.getBoundingClientRect().height+6;
+        const mv=ev=>{const dy=ev.clientY-y0;r.style.transform=`translateY(${dy}px)`;const cy=mids[i]+dy;to=i;for(let k=0;k<mids.length;k++){if(k<i&&cy<mids[k]){to=k;break}if(k>i&&cy>mids[k])to=k}
+          rows.forEach((x,k)=>{if(x===r)return;x.style.transition="transform .12s";x.style.transform=(i<to&&k>i&&k<=to)?`translateY(${-h}px)`:(i>to&&k<i&&k>=to)?`translateY(${h}px)`:""})};
+        const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);if(to!==i){const [m]=o.splice(i,1);o.splice(to,0,m)}draw()};
+        addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)}})};
+  modal("예배 순서 바꾸기",`<p class="small muted" style="margin:0 0 10px">≡ 를 끌거나 ↑ ↓ 로 옮기세요. 설교 원고 보기와 내보내기가 이 순서를 따릅니다.</p><div class="olist" id="olist"></div>`,
+   `<button class="btn ghost" id="oReset" style="margin-right:auto">기본 순서로</button><button class="btn ghost" data-close>취소</button><button class="btn primary" id="oSave">저장</button>`,()=>{draw();
+    $("#oSave").onclick=()=>{setOrder(o);closeModal();toast("예배 순서를 바꿨습니다")};
+    $("#oReset").onclick=()=>{const keep=o.filter(x=>itemRank(x)==null);let n=[];o.filter(x=>itemRank(x)!=null).forEach(x=>insertByRank(n,x));
+      const si=n.findIndex(x=>x.kind==="sermon");keep.forEach(x=>n.splice(n.findIndex(y=>y.kind==="sermon"),0,x));o=n;draw()}});
+}
+// 내보내기·원고 보기
+function itemPlain(it){const L=itemLabel(it);
+  if(it.kind==="hymn"){const h=hymnById(it.hid)||{};return `\n■ 찬송${h.when?` (${h.when})`:""}\n${h.no?h.no+"장 ":""}${h.title||""}`}
+  if(it.kind==="lit")return `\n■ ${LIT_DEF[it.k].t}\n${litText(it.k)}`;
+  if(it.kind==="scripture"){const p=SER.passage;return p?`\n■ 성경 봉독 · ${p.label}\n${(p.text||[]).map(([v,t])=>v+" "+t).join("\n")}`:""}
+  if(it.kind==="read")return `\n■ ${L.t}${it.title?" · "+it.title:""}${it.text?"\n"+it.text:""}`;
+  return `\n■ ${it.title}${it.note?" · "+it.note:""}${it.text?"\n"+it.text:""}`}
+function itemPulpit(it){const L=itemLabel(it);
+  if(it.kind==="hymn")return `<div class="hslot" data-hid="${esc(it.hid)}"></div>`;
+  if(it.kind==="lit")return `<h4>${esc(LIT_DEF[it.k].t)}</h4><div class="pt plit">${esc(litText(it.k))}</div>`;
+  if(it.kind==="scripture"){const p=SER.passage;return p?`<h4>성경 봉독 · ${esc(p.label)}</h4><div class="pt plit">${passageVersesHTML(p,"opacity:.5;font-size:.55em;margin:0 .15em 0 .3em")}</div>`:""}
+  if(it.kind==="read")return `<h4>${esc(L.t)}${it.title?" · "+esc(it.title):""}</h4>${it.text?`<div class="pt plit">${esc(it.text)}</div>`:""}`;
+  return `<h4>${esc(it.title)}${it.note?" · "+esc(it.note):""}</h4>${it.text?`<div class="pt plit">${esc(it.text)}</div>`:""}`}
+function itemDoc(it){const L=itemLabel(it);const P=x=>esc(x).split(/\n/).join("<br>");
+  if(it.kind==="hymn"){const h=hymnById(it.hid)||{};return `<h3>찬송${h.when?" · "+esc(h.when):""}</h3><p>${h.no?h.no+"장 ":""}${esc(h.title||"")}</p>`}
+  if(it.kind==="lit")return `<h3>${esc(LIT_DEF[it.k].t)}</h3><p>${esc(litText(it.k))}</p>`;
+  if(it.kind==="scripture"){const p=SER.passage;return p?`<h3>성경 봉독 · ${esc(p.label)}</h3><p>${(p.text||[]).map(([v,t])=>`<sup>${v}</sup>${esc(t)}`).join(" ")}</p>`:""}
+  if(it.kind==="read")return `<h3>${esc(L.t)}${it.title?" · "+esc(it.title):""}</h3>${it.text?`<p>${P(it.text)}</p>`:""}`;
+  return `<h3>${esc(it.title)}${it.note?" · "+esc(it.note):""}</h3>${it.text?`<p>${P(it.text)}</p>`:""}`}
+function orderPart(pos,f){const o=getOrder();const si=o.findIndex(x=>x.kind==="sermon");return (pos==="start"?o.slice(0,si):o.slice(si+1)).map(f).join("")}
+const orderPlain=pos=>orderPart(pos,itemPlain),orderPulpit=pos=>orderPart(pos,itemPulpit),orderDoc=pos=>orderPart(pos,itemDoc);
 
 async function start(){
   applySettings();bindSplit();bindSelTools();
