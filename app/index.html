@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#1f4e5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="렉시오">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>렉시오 · 설교 작업실</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -433,6 +440,7 @@ body.focusMode .footer .credit,body.focusMode .footer #fNew{display:none}
   <button class="btn" id="bExport">내보내기</button>
   <button class="btn" id="bPulpit" title="큰 글씨로 설교 원고 보기 (강단·아이패드)">설교 원고 보기</button>
   <button class="btn" id="bLib" title="성경·주석·관주 내려받기">자료실</button>
+  <button class="btn primary hidden" id="bInstall" title="렉시오를 이 기기에 앱처럼 설치합니다"><span class="lbl">설치</span></button>
   <button class="btn" id="bSet" title="설정 · 성경 자료 · 화면 꾸미기"><span class="gear">⚙︎</span><span class="lbl">설정</span></button>
 </div>
 <div class="main" id="main">
@@ -1388,7 +1396,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.7";
+const LX_VERSION="1.4.8";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -1865,7 +1873,7 @@ async function pulpitHymns(el){
 }
 
 // 새 버전 안내 (웹)
-const NEWS={"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
+const NEWS={"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
  "1.4.4":["기호를 넣을 때 원고가 끝으로 튀던 문제를 고쳤습니다"],
  "1.4.3":["원고에서 <b>/</b> 를 치면 약어·기호 목록, ‘요 3:16/’ 하면 본문 넣기","<b>집중</b> 모드 · 강단 표시 색 · 설정 › 글쓰기 도우미","오른쪽 <b>기호</b> 탭"]};
 function showNews(){
@@ -1910,10 +1918,32 @@ function nextWork(){
   toast("남은 작업 표시가 없습니다");
 }
 
+/* ================= 설치하기 (1.4.8) ================= */
+let INSTALL_EVT=null;
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: window-controls-overlay)").matches||navigator.standalone===true;
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isMacSafari=()=>/Macintosh/.test(navigator.userAgent)&&/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg|Firefox/.test(navigator.userAgent)&&navigator.maxTouchPoints<2;
+function updateInstallBtn(){
+  const b=$("#bInstall");if(!b)return;
+  let show=false;
+  if(!IS_APP&&!window.LX_HOST&&!isStandalone()&&!ls.get("sw.installed",false)){show=!!INSTALL_EVT||isIOS()||isMacSafari()}
+  b.classList.toggle("hidden",!show);
+}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL_EVT=e;updateInstallBtn()});
+addEventListener("appinstalled",()=>{INSTALL_EVT=null;ls.set("sw.installed",true);updateInstallBtn();toast("렉시오를 설치했습니다")});
+try{matchMedia("(display-mode: standalone)").addEventListener("change",updateInstallBtn)}catch(e){}
+async function doInstall(){
+  if(INSTALL_EVT){const e=INSTALL_EVT;e.prompt();const r=await e.userChoice.catch(()=>null);if(r&&r.outcome==="accepted"){INSTALL_EVT=null;ls.set("sw.installed",true)}updateInstallBtn();return}
+  const ios=isIOS();
+  modal("렉시오 설치하기",ios?`<ol class="newsList"><li><b>사파리</b>에서 이 화면을 연 채로</li><li>주소창 옆 <b>공유</b> 단추(네모에 위 화살표)를 누르고</li><li><b>홈 화면에 추가</b> → <b>추가</b>를 누릅니다</li></ol><p class="small muted">홈 화면의 렉시오 아이콘으로 열면 앱처럼 화면 가득 열리고, 새 버전도 저절로 들어옵니다.</p>`
+   :`<ol class="newsList"><li>사파리 메뉴 막대에서 <b>파일</b>을 누르고</li><li><b>Dock에 추가…</b> → <b>추가</b>를 누릅니다</li></ol><p class="small muted">크롬이나 엣지에서는 주소창 오른쪽의 설치 아이콘으로도 설치할 수 있습니다.</p>`,
+   `<button class="btn ghost" id="iDone">설치했어요</button><button class="btn primary" data-close>닫기</button>`,()=>{$("#iDone").onclick=()=>{ls.set("sw.installed",true);updateInstallBtn();closeModal()}});
+}
+
 async function start(){
   applySettings();bindSplit();bindSelTools();
   if(window.lexioApp&&window.lexioApp.onMenu)window.lexioApp.onMenu(k=>{if(k==="selNote")selToNote();if(k==="selIns")selToSermon();if(k==="pulpit")openPulpit();if(k==="settings")openSettings()});
-  $("#bList").onclick=openList;$("#bLib").onclick=openLibrary;$("#symTab").onclick=()=>toggleSym(true);applyHelpers();setTimeout(showNews,800);if(ls.get("sw.symOpen",false))toggleSym(true);$("#bExport").onclick=openExport;$("#bPulpit").onclick=openPulpit;$("#bSet").onclick=openSettings;
+  $("#bList").onclick=openList;$("#bLib").onclick=openLibrary;$("#bInstall").onclick=doInstall;updateInstallBtn();$("#symTab").onclick=()=>toggleSym(true);applyHelpers();setTimeout(showNews,800);if(ls.get("sw.symOpen",false))toggleSym(true);$("#bExport").onclick=openExport;$("#bPulpit").onclick=openPulpit;$("#bSet").onclick=openSettings;
   $("#bLeft").onclick=()=>{S.leftMode=(S.leftMode+1)%3;applySettings()};
   $("#mL").onclick=()=>showRight(false);$("#mR").onclick=()=>showRight(true);
   $("#bakIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importBackup(f)};
