@@ -323,6 +323,41 @@ textarea.code{width:100%;height:200px;font-family:ui-monospace,monospace;font-si
   .symPanel{top:auto;left:0;width:auto;max-width:none;height:44%;border-left:none;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.08)}
   .symOpen .footer{display:none}.symOpen .rscroll{padding-bottom:44vh}
   .symGrid{grid-template-columns:repeat(6,1fr)}.symBtn{height:48px}.symHead .small{display:none}.symHead b{flex:1}}
+/* 기호 탭 — 은은하지만 눈에 띄게 */
+.symTab{writing-mode:horizontal-tb;letter-spacing:0;display:flex;flex-direction:column;align-items:center;gap:5px;width:38px;padding:12px 0 11px;border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);border-right:none;border-radius:12px 0 0 12px;background:linear-gradient(180deg,var(--paper),var(--accentSoft));color:var(--accent);box-shadow:-3px 4px 14px color-mix(in srgb,var(--accent) 14%,transparent);transition:width .18s,box-shadow .18s,background .18s}
+.symTab .ic{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent);color:var(--paper);font-family:var(--read);font-size:13px;font-weight:700;line-height:1}
+.symTab .lb{writing-mode:vertical-rl;font-size:12.5px;font-weight:600;letter-spacing:.25em}
+.symTab:hover{width:44px;color:var(--accent);box-shadow:-4px 6px 18px color-mix(in srgb,var(--accent) 22%,transparent)}
+body.noSymTab .symTab,body.noSymTab .symPanel{display:none!important}
+/* '/' 빠른 입력 */
+.slashPop{position:fixed;z-index:90;width:300px;max-height:320px;overflow:auto;background:var(--paper);border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:4px 0}
+.slHead{display:flex;justify-content:space-between;gap:8px;padding:6px 12px 6px;font-size:11.5px;color:var(--ink3);border-bottom:1px solid var(--line)}
+.slHead span{font-size:10.5px}
+.slRow{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;padding:6px 12px;cursor:pointer}
+.slRow .g{font-family:var(--read);font-size:17px;text-align:center;color:var(--ink)}
+.slRow .n{font-size:13.5px;color:var(--ink)}
+.slRow .t{font-size:11px;color:var(--ink3)}
+.slRow.on,.slRow:hover{background:var(--accentSoft)}
+.slRow.on .n{color:var(--accent);font-weight:600}
+/* 집중 모드 */
+body.focusMode .top{display:none}
+body.focusMode .main{height:100%;grid-template-columns:0 1fr!important}
+body.focusMode .main .left,body.focusMode .vsplit,body.focusMode .symTab{visibility:hidden}
+body.focusMode .rwrap{max-width:780px!important}
+body.focusMode .rscroll{padding-top:8vh}
+body.focusMode .footer .credit,body.focusMode .footer #fNew{display:none}
+.focusExit{position:fixed;top:14px;right:18px;z-index:70;border:1px solid var(--line2);background:var(--paper);color:var(--ink2);border-radius:999px;padding:6px 14px;font-size:12.5px;cursor:pointer;opacity:.55;transition:opacity .2s}
+.focusExit:hover{opacity:1}
+.focusExit span{margin-left:6px;font-size:11px;color:var(--ink3);border:1px solid var(--line2);border-radius:5px;padding:0 5px}
+/* 강단 표시 */
+.pulpit .pk-em{color:#b4372d;font-weight:700}
+.pulpit .pk-key{color:#1f4e5f;font-weight:700;background:rgba(31,78,95,.08);border-radius:4px}
+.pulpit .pk-read{color:#7a4b26;font-weight:600}
+.pulpit .pk-ill{color:#3f6b3a}
+.pulpit .pk-app{color:#4a3f8c;font-weight:600}
+.pulpit .pk-ref{color:#6b6255}
+.pulpit .pk-pause,.pulpit .pk-pause2{color:#c08a2b;font-weight:700;padding:0 .15em}
+.pulpit.dark .pk-em{color:#ff8a7a}.pulpit.dark .pk-key{color:#8fd0e2;background:rgba(143,208,226,.1)}.pulpit.dark .pk-read{color:#e8b48a}.pulpit.dark .pk-ill{color:#9fd09a}.pulpit.dark .pk-app{color:#b7adf2}.pulpit.dark .pk-ref{color:#b8ad9c}.pulpit.dark .pk-pause,.pulpit.dark .pk-pause2{color:#f0c060}
 /* 1.4 화면 맞춤 */
 .brk{display:none}
 .stabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.stabs::-webkit-scrollbar{display:none}
@@ -362,8 +397,8 @@ textarea.code{width:100%;height:200px;font-family:ui-monospace,monospace;font-si
   <section class="right" id="right">
     <div class="rscroll" id="rscroll"><div class="rwrap" id="rwrap"></div></div>
     <div class="footer" id="footer"></div>
-    <button class="symTab" id="symTab" title="문장 부호 · 신앙 약어 · 원고 표시">부호</button>
-    <aside class="symPanel" id="symPanel" aria-label="부호 패널"></aside>
+    <button class="symTab" id="symTab" title="기호 — 신앙 약어 · 문장 부호 · 원고 표시"><span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="lb">기호</span></button>
+    <aside class="symPanel" id="symPanel" aria-label="기호 패널"></aside>
   </section>
 </div>
 <input type="file" id="fileIn" multiple accept=".bdb,.sdb,.cdb" class="hidden">
@@ -1001,10 +1036,11 @@ function renderFooter(){
   const cls=min>goal*1.15?"bad":min>goal*1.02?"warn":"";
   F.innerHTML=`<div class="fbar"><div class="meter"><div class="bar"><i class="${cls}" style="width:${pct}%"></i></div>
    <div class="lbl">원고 <b>${chars.toLocaleString()}자</b> · 약 <b>${min.toFixed(1)}분</b> / 목표 ${goal}분 <span class="muted">(분당 ${S.cpm}자 기준)</span>${min>goal*1.02?` · <span style="color:var(--warn)">${Math.round((min-goal)*S.cpm).toLocaleString()}자 넘침</span>`:min<goal*.8&&chars?` · <span class="muted">${Math.round((goal-min)*S.cpm).toLocaleString()}자 더 쓸 수 있음</span>`:""}</div></div>
-   <button class="btn" id="fNew">+ 새 설교</button></div>
+   ${wopt("wFocus")?`<button class="btn" id="fFocus" title="성경 창과 메뉴를 숨기고 원고만 넓게 (Esc로 끝내기)">집중</button>`:""}<button class="btn" id="fNew">+ 새 설교</button></div>
    ${backupNudge()}
    <div class="credit"><a href="${SITE}" target="_blank" rel="noopener">렉시오</a> · 만든 사람 이세진 목사 · 의견과 고칠 점은 <a href="mailto:contact@mokyangdesk.com?subject=%EB%A0%89%EC%8B%9C%EC%98%A4%20%ED%94%BC%EB%93%9C%EB%B0%B1">contact@mokyangdesk.com</a> <button class="linkbtn" id="cpMail">주소 복사</button></div>`;
   $("#cpMail").onclick=()=>copyText("contact@mokyangdesk.com","이메일 주소를 복사했습니다");
+  const ff=$("#fFocus");ff&&(ff.onclick=()=>setFocusMode(!document.body.classList.contains("focusMode")));
   const nb=$("#nudgeBak");nb&&(nb.onclick=()=>{openExport();setTimeout(()=>{const b=$("#xBak");b&&b.scrollIntoView({block:"center"})},50)});
   $("#fNew").onclick=()=>{SER=newSermon();saveLocal();renderRight();$("#topTitle").textContent="새 설교";toast("새 설교를 시작합니다")};
 }
@@ -1095,7 +1131,7 @@ async function initAppAI(){
   const p=APPAI&&APPAI.provider;
   if(p&&APPAI.hasKey[p]){CAP.aiName=APPAI.names[p];CAP.ai=async(prompt,opts)=>{const r=await A.ask(prompt);if(opts&&opts.signal&&opts.signal.aborted)throw{name:"AbortError"};if(r.error)throw{message:r.error};opts&&opts.onText&&opts.onText({text:r.text});return{text:r.text}}}
   else{CAP.ai=null;CAP.aiName=""}
-  if(SER&&SER.stage===4)renderStage();
+  if(SER&&SER.stage===4){const a=document.activeElement;if(a&&a.tagName==="TEXTAREA"&&a.closest("#rwrap"))a.addEventListener("blur",()=>setTimeout(()=>{const f=document.activeElement;if(!(f&&f.tagName==="TEXTAREA"))renderStage()},50),{once:true});else renderStage()}
 }
 function appAIHTML(){
   if(!APPAI||!keyAI())return"";
@@ -1170,7 +1206,7 @@ function openPulpit(){
   el.innerHTML=`<div class="pbar"><span class="sp">${esc(SER.title||"")}</span><button class="btn sm" data-z="-">가−</button><button class="btn sm" data-z="+">가+</button><button class="btn sm" data-d>밤/낮</button><button class="btn sm primary" data-x>닫기</button></div>
    <div class="pdoc"><h1>${esc(SER.title||"제목 없는 설교")}</h1><div class="pp">${p?esc(p.label):""}</div>
    ${ptxt?`<div class="pt" style="opacity:.8;margin-bottom:1em">${ptxt}</div>`:""}
-   ${SER.blocks.map(b=>`<h4>${esc(b.title)}</h4><div class="pt">${esc(expandAbbr(b.text||""))}</div>`).join("")}</div>`;
+   ${SER.blocks.map(b=>`<h4>${esc(b.title)}</h4><div class="pt">${pulpitMark(esc(expandAbbr(b.text||"")))}</div>`).join("")}</div>`;
   document.body.appendChild(el);draw();
   el.onclick=e=>{const t=e.target;if(t.dataset.z){size=Math.max(16,Math.min(60,size+(t.dataset.z==="+"?2:-2)));ls.set("sw.pSize",size);draw()}if(t.hasAttribute("data-d")){dark=!dark;ls.set("sw.pDark",dark);el.classList.toggle("dark",dark)}if(t.hasAttribute("data-x"))el.remove()};
 }
@@ -1219,6 +1255,8 @@ function openSettings(){hideSelPop();
    <div class="setrow"><span class="l">화면 배치<small>성경과 원고 사이 경계선, 연구 창 위쪽 경계선을 마우스로 끌면 크기가 바뀝니다</small></span><button class="btn sm" id="oLayout">처음 배치로</button></div>
    <div class="setrow"><span class="l">설교 속도<small>분당 글자 수(공백 제외). 보통 250~320자</small></span><span><input type="number" id="oCpm" min="150" max="450" value="${S.cpm}" style="width:76px;border:1px solid var(--line2);border-radius:8px;padding:5px 8px;background:var(--panel)"> 자/분</span></div>
    <div class="setrow"><span class="l">세례 / 침례 표기<small>일부 한글 성경 파일은 ‘세례’가 ‘침례’로 바뀌어 있습니다. ‘세례’를 고르면 원문(대한성서공회) 표기로 보여 줍니다. 킹흠정역·한글킹은 원래 표기 그대로입니다.</small></span><select class="sel" id="oBap"><option value="세례" ${S.baptism==="세례"?"selected":""}>세례 (원문대로)</option><option value="침례" ${S.baptism==="침례"?"selected":""}>침례 (파일 그대로)</option></select></div>
+   ${helpersSettingsHTML()}
+   <h3 style="margin:22px 0 4px;font-size:15px">그 밖에</h3>
    <div class="setrow"><span class="l">밤 모드</span><input type="checkbox" id="oNight" ${S.night?"checked":""}></div>
    <div class="setrow" style="border:none"><span class="l">기능 상태<small>${IS_APP?"맥 앱 버전 — 인터넷 없이 동작합니다. 설교는 이 맥에 저장되며, 웹 버전과는 ‘내보내기 → 백업’으로 옮깁니다":CAP.db?(window.LX_HOST?"설교가 내 구글 드라이브 ‘렉시오’ 폴더에 저장되어 컴퓨터·아이패드·휴대폰에서 함께 보입니다":"설교가 Claude 계정에 저장되어 맥·아이패드에서 함께 보입니다"):"설교가 이 기기 브라우저에만 저장됩니다 — 내보내기에서 백업해 두세요"}<br>${CAP.ai?(CAP.aiName!=="Claude"?`AI 도우미: ${esc(CAP.aiName)} 연결됨 (각 블록의 ✦ 도움)`:"AI 도우미 사용 가능 (Claude 구독 안에서 동작)"):keyAI()?"AI 도우미 꺼짐 — 아래 ‘AI 연결’에서 키를 넣으세요":"AI 도우미 없음 — 내보내기의 ‘Claude 요청문 복사’를 쓰세요"}</small></span></div>
    ${window.LX_settingsHTML?window.LX_settingsHTML():""}
@@ -1241,7 +1279,7 @@ function openSettings(){hideSelPop();
   window.LX_bindSettings&&window.LX_bindSettings();
   $("#oES").oninput=e=>{S.editSize=+e.target.value;$("#oESv").textContent=S.editSize;applySettings();document.querySelectorAll(".block textarea").forEach(autosize)};
   $("#oCpm").oninput=e=>{S.cpm=Math.max(100,+e.target.value||280);applySettings();renderFooter()};
-  $("#oNight").onchange=e=>{S.night=e.target.checked;applySettings()};
+  $("#oNight").onchange=e=>{S.night=e.target.checked;applySettings()};bindHelpersSettings();
   bindAppAI();
   const og=$("#oGuide");og&&(og.onchange=()=>{const v=og.value.trim();S.aiGuide=(v===SYS_DEFAULT.trim())?"":v;applySettings();if(!v)og.value=SYS_DEFAULT;toast("AI 지침을 저장했습니다")});
   $("#oBap").onchange=e=>{S.baptism=e.target.value;applySettings();IDX.ready=false;IDX.label=null;IDX.key=null;renderLeft();buildIndex().then(()=>{if(ST.word)renderStudy()})};
@@ -1301,7 +1339,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.2";
+const LX_VERSION="1.4.3";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -1493,7 +1531,7 @@ function renderSym(){
      <div style="display:flex;gap:6px;margin-top:4px"><button class="btn sm" id="abAdd">+ 더하기</button><button class="btn sm ghost" id="abReset">처음대로</button><span style="flex:1"></span><button class="btn sm primary" id="abDone">저장</button></div></div>`
     :`<div class="symGrid">${ABBR.filter(x=>x[0]).map(([k,v])=>symBtn(k,v,`data-ins="${esc(k)}"`)).join("")}</div>
      <label class="symChk"><input type="checkbox" id="abExp" ${ls.get("sw.abbrExpand",true)?"checked":""}> 복사·내보내기·원고 보기에서는 원래 낱말로 풀어 씁니다</label>`;
-  P.innerHTML=`<div class="symHead"><b>부호</b><span class="small muted">누르면 커서 자리에 들어갑니다</span><button class="iconbtn" id="symX" title="닫기">✕</button></div>
+  P.innerHTML=`<div class="symHead"><b>기호</b><span class="small muted">누르면 커서 자리에 · 원고에서 / 를 쳐도 됩니다</span><button class="iconbtn" id="symX" title="닫기">✕</button></div>
   <div class="symBody">
    ${sec("신앙 약어",abbr,ABBR_EDIT?"":`<button class="linkbtn" id="abEdit">고치기</button>`)}
    ${sec("문장 부호",`<div class="symGrid">${SYM.punct.map(([g,n])=>symBtn(g,n,`data-ins="${esc(g)}"`)).join("")}</div>`)}
@@ -1518,10 +1556,146 @@ function renderSym(){
 }
 function toggleSym(on){const R=$("#right");on=on==null?!R.classList.contains("symOpen"):on;R.classList.toggle("symOpen",on);ls.set("sw.symOpen",on);if(on)renderSym()}
 
+/* ================= 글쓰기 도우미 (1.4.3) — '/' 빠른 입력 · 성경 구절 넣기 · 집중 모드 · 강단 표시 ================= */
+const WOPT_DEF={wSlash:true,wVerse:true,wFocus:true,wType:true,wMark:true,wSymTab:true};
+const wopt=k=>S[k]===undefined?WOPT_DEF[k]:S[k];
+const CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const chosung=t=>[...t].map(c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?CHO[Math.floor(n/588)]:c}).join("");
+// 커서 위치(텍스트 칸 안의 좌표) 구하기
+function caretXY(ta,pos){
+  const cs=getComputedStyle(ta);const m=document.createElement("div");
+  ["fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","paddingTop","paddingRight","paddingBottom","paddingLeft","borderTopWidth","borderLeftWidth","boxSizing","wordBreak","tabSize"].forEach(k=>m.style[k]=cs[k]);
+  Object.assign(m.style,{position:"absolute",visibility:"hidden",whiteSpace:"pre-wrap",overflowWrap:"break-word",width:ta.clientWidth+"px",top:"0",left:"-9999px"});
+  m.textContent=ta.value.slice(0,pos);const sp=document.createElement("span");sp.textContent="\u200b";m.appendChild(sp);document.body.appendChild(m);
+  const r={x:sp.offsetLeft,y:sp.offsetTop,h:parseFloat(cs.lineHeight)||22};m.remove();return r;
+}
+// 성경 장절 알아보기: "요 3:16", "요한복음 3:16-18", "요 3장 16절"
+const BOOKMAP=(()=>{const m={};BOOKS.forEach((b,i)=>{m[b[0]]=i+1;m[b[1]]=i+1});return m})();
+function parseRefEnd(t){
+  const r=/([1-3]?[가-힣]+)\s*(\d{1,3})\s*(?::|장\s*)(\d{1,3})(?:\s*[-~]\s*(\d{1,3}))?\s*절?\s*$/.exec(t);if(!r)return null;
+  let name=r[1],b=0;for(let i=0;i<name.length;i++){const s=name.slice(i);if(BOOKMAP[s]){b=BOOKMAP[s];name=s;break}}if(!b)return null;
+  const c=+r[2],v1=+r[3],v2=r[4]?+r[4]:v1;if(c<1||c>BOOKS[b-1][2]||v2<v1||v2-v1>40)return null;
+  const start=r.index+r[0].indexOf(name);return {b,c,v1,v2,start,text:t.slice(start).replace(/\s+$/,"")};
+}
+function verseLabel(){const kr=LIB.find(x=>/개역개정/.test(x.label)&&x.kind!=="c"&&x.kind!=="x");if(kr)return kr.label;const p=byLabel(ST.prim);if(p&&(p.kind==="b"||p.kind==="s"))return p.label;const k=LIB.find(x=>x.kind==="b");return k&&k.label}
+async function verseInsertText(R){
+  const label=verseLabel();if(!label)return null;await need([label]);
+  const parts=[];for(let v=R.v1;v<=R.v2;v++){const s=verseText(label,R.b,R.c,v);if(s)parts.push(R.v2>R.v1?`${v} ${s}`:s)}
+  return parts.length?parts.join(" "):null;
+}
+// '/' 빠른 입력 목록
+function slashItems(){
+  const it=[];
+  ABBR.filter(x=>x[0]&&x[1]).forEach(([k,v])=>it.push({g:k,n:v,grp:"신앙 약어",ins:k}));
+  SYM.mark.forEach(([g,n])=>it.push({g,n,grp:"원고 표시",ins:g+" "}));
+  SYM.num.forEach(([g,n])=>it.push({g,n,grp:"번호",ins:g+" "}));
+  SYM.rel.forEach(([g,n])=>it.push({g,n,grp:"흐름",ins:g}));
+  SYM.pair.forEach(([o,c,n])=>it.push({g:o+" "+c,n,grp:"묶음 부호",ins:o,close:c}));
+  SYM.punct.forEach(([g,n])=>it.push({g,n,grp:"문장 부호",ins:g}));
+  return it;
+}
+let SL=null;
+function slashClose(){if(SL){SL.el.remove();SL=null}}
+function slashOpen(ta,slashPos){
+  if(!SL){const el=document.createElement("div");el.className="slashPop";document.body.appendChild(el);SL={el,ta,slashPos,idx:0,list:[]};
+    el.addEventListener("mousedown",e=>e.preventDefault());
+    el.addEventListener("click",e=>{const r=e.target.closest("[data-i]");if(r)slashPick(+r.dataset.i)});}
+  SL.ta=ta;SL.slashPos=slashPos;slashRender();
+}
+function slashRender(){
+  const {ta,slashPos}=SL;const caret=ta.selectionStart;const qy=ta.value.slice(slashPos+1,caret);
+  const before=ta.value.slice(0,slashPos);let list=[];
+  if(wopt("wVerse")){const R=parseRefEnd(before);if(R)list.push({g:"▶",n:`본문 넣기 · ${ref(R.b,R.c,R.v1,R.v2)}`,grp:"성경",verse:R})}
+  const q=qy.trim();const qc=/^[ㄱ-ㅎ]+$/.test(q)?q:null;
+  const all=slashItems().filter(x=>!q||x.n.includes(q)||x.g.includes(q)||x.grp.includes(q)||(qc&&chosung(x.n).includes(qc)));
+  list=list.concat(all).slice(0,40);
+  if(!list.length||qy.length>12||/\s/.test(qy)){slashClose();return}
+  SL.list=list;SL.idx=Math.min(SL.idx,list.length-1);
+  SL.el.innerHTML=`<div class="slHead">${q?`‘${esc(q)}’ 찾기`:"넣을 것을 고르세요"}<span>↑↓ 고르기 · Enter 넣기 · Esc 닫기</span></div>`+list.map((x,i)=>`<div class="slRow ${i===SL.idx?"on":""}" data-i="${i}"><span class="g">${esc(x.g)}</span><span class="n">${esc(x.n)}</span><span class="t">${esc(x.grp)}</span></div>`).join("");
+  const r=ta.getBoundingClientRect();const c=caretXY(ta,slashPos);let x=r.left+c.x-ta.scrollLeft,y=r.top+c.y-ta.scrollTop+c.h+4;
+  const w=300,h=Math.min(320,SL.el.scrollHeight);if(x+w>innerWidth-8)x=innerWidth-w-8;if(y+h>innerHeight-8)y=r.top+c.y-ta.scrollTop-h-4;
+  Object.assign(SL.el.style,{left:Math.max(8,x)+"px",top:Math.max(8,y)+"px"});
+  const on=SL.el.querySelector(".slRow.on");on&&on.scrollIntoView({block:"nearest"});
+}
+async function slashPick(i){
+  if(!SL)return;const x=SL.list[i];let {ta,slashPos}=SL;const caret=ta.selectionStart;slashClose();if(!x)return;
+  let v=ta.value;
+  if(x.verse){
+    const bid=ta.closest(".block")&&ta.closest(".block").dataset.id;
+    const t=await verseInsertText(x.verse);if(!t){toast("그 구절을 찾지 못했습니다. 성경 자료를 확인해 주세요");return}
+    if(!ta.isConnected&&bid){const n=document.querySelector(`.block[data-id="${bid}"] textarea`);if(n)ta=n}
+    v=ta.value;const head=v.slice(0,x.verse.start),tail=v.slice(caret);const ins=`${ref(x.verse.b,x.verse.c,x.verse.v1,x.verse.v2)} “${t}”`;
+    ta.value=head+ins+tail;const p=head.length+ins.length;ta.dispatchEvent(new Event("input"));
+    const back=()=>{let n=ta;if(!n.isConnected&&bid)n=document.querySelector(`.block[data-id="${bid}"] textarea`)||n;n.focus({preventScroll:true});n.setSelectionRange(p,p)};back();setTimeout(back,150);setTimeout(back,400);return;
+  }
+  const head=v.slice(0,slashPos),tail=v.slice(caret);const ins=x.close!=null?x.ins+x.close:x.ins;
+  ta.value=head+ins+tail;const p=head.length+(x.close!=null?x.ins.length:ins.length);ta.dispatchEvent(new Event("input"));ta.focus();ta.setSelectionRange(p,p);
+}
+document.addEventListener("input",e=>{
+  const ta=e.target;if(ta.tagName!=="TEXTAREA"||!ta.closest("#rwrap"))return;
+  if(wopt("wType")&&document.body.classList.contains("focusMode"))typewriter(ta);
+  if(!wopt("wSlash")){slashClose();return}
+  const pos=ta.selectionStart;const v=ta.value;
+  if(SL&&SL.ta===ta){if(pos<=SL.slashPos||v[SL.slashPos]!=="/"){slashClose();return}slashRender();return}
+  if(e.data==="/"&&v[pos-1]==="/"){const prev=v[pos-2];if(prev===undefined||/[\s"“‘(]/.test(prev)||/\d$/.test(v.slice(0,pos-1))&&parseRefEnd(v.slice(0,pos-1)))slashOpen(ta,pos-1)}
+},true);
+document.addEventListener("keydown",e=>{
+  if(!SL||e.target!==SL.ta)return;
+  if(e.isComposing)return;
+  if(e.key==="ArrowDown"){e.preventDefault();SL.idx=(SL.idx+1)%SL.list.length;slashRender()}
+  else if(e.key==="ArrowUp"){e.preventDefault();SL.idx=(SL.idx-1+SL.list.length)%SL.list.length;slashRender()}
+  else if(e.key==="Enter"||e.key==="Tab"){e.preventDefault();slashPick(SL.idx)}
+  else if(e.key==="Escape"){e.preventDefault();slashClose()}
+},true);
+document.addEventListener("focusout",e=>{if(SL&&e.target===SL.ta)setTimeout(()=>{if(SL&&document.activeElement!==SL.ta)slashClose()},120)},true);
+addEventListener("resize",slashClose);
+// 집중 모드
+function setFocusMode(on){
+  document.body.classList.toggle("focusMode",on);
+  let x=$("#focusExit");if(on&&!x){x=document.createElement("button");x.id="focusExit";x.className="focusExit";x.innerHTML="집중 끝내기 <span>Esc</span>";x.onclick=()=>setFocusMode(false);document.body.appendChild(x)}
+  if(!on&&x)x.remove();
+  if(on){const f=symField();f&&setTimeout(()=>{f.focus();typewriter(f)},60)}
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!SL&&document.body.classList.contains("focusMode")&&!$("#scrim"))setFocusMode(false)});
+function typewriter(ta){
+  if(!wopt("wType")||!document.body.classList.contains("focusMode"))return;
+  const sc=$("#rscroll");if(!sc)return;const c=caretXY(ta,ta.selectionStart);
+  const tr=ta.getBoundingClientRect(),sr=sc.getBoundingClientRect();const y=tr.top+c.y-ta.scrollTop-sr.top;
+  const target=sc.clientHeight*0.42;const d=y-target;if(Math.abs(d)>c.h*0.6)sc.scrollTop+=d;
+}
+document.addEventListener("click",e=>{const ta=e.target;if(ta.tagName==="TEXTAREA"&&ta.closest("#rwrap"))setTimeout(()=>typewriter(ta),0)});
+document.addEventListener("keyup",e=>{const ta=e.target;if(ta.tagName==="TEXTAREA"&&ta.closest("#rwrap")&&/^Arrow|^Page|^Home|^End/.test(e.key))typewriter(ta)});
+// 강단 원고 보기에서 표시 꾸미기
+function pulpitMark(html){
+  if(!wopt("wMark"))return html;
+  return html.split("\n").map(l=>{
+    const m=/^(\s*)(★|◎|▶|◆|▷|☞)/.exec(l);
+    if(m){const cls={"★":"pk-em","◎":"pk-key","▶":"pk-read","◆":"pk-ill","▷":"pk-app","☞":"pk-ref"}[m[2]];l=`<span class="${cls}">${l}</span>`}
+    return l.replace(/∥/g,'<span class="pk-pause2">∥</span>').replace(/∨/g,'<span class="pk-pause">∨</span>');
+  }).join("\n");
+}
+function applyHelpers(){
+  document.body.classList.toggle("noSymTab",!wopt("wSymTab"));
+  if(!wopt("wSymTab")&&$("#right"))$("#right").classList.remove("symOpen");
+  if(!wopt("wFocus"))setFocusMode(false);
+  renderFooter&&SER&&renderFooter();
+}
+function helpersSettingsHTML(){
+  const row=(k,t,d)=>`<div class="setrow"><span class="l">${t}<small>${d}</small></span><input type="checkbox" data-wo="${k}" ${wopt(k)?"checked":""}></div>`;
+  return `<h3 style="margin:22px 0 4px;font-size:15px">글쓰기 도우미</h3>
+   ${row("wSlash","‘/’ 빠른 입력","원고에서 / 를 치면 약어·기호·원고 표시 목록이 뜹니다. 이어서 ‘하나’, ‘ㄱㅈ’처럼 치면 찾아 줍니다")}
+   ${row("wVerse","성경 구절 넣기","‘요 3:16’처럼 장절을 쓰고 바로 / 를 치면 맨 위에 ‘본문 넣기’가 나옵니다")}
+   ${row("wFocus","집중 모드 단추","아래쪽에 ‘집중’ 단추가 생깁니다. 성경 창과 메뉴를 숨기고 원고만 넓게 띄웁니다")}
+   ${row("wType","타자기 스크롤","집중 모드에서 쓰고 있는 줄이 늘 화면 가운데쯤에 오게 합니다")}
+   ${row("wMark","강단 표시 색","설교 원고 보기에서 ★ 강조 · ▶ 본문 · ◆ 예화 · ▷ 적용 줄을 색으로 구분합니다")}
+   ${row("wSymTab","기호 탭","원고 화면 오른쪽 가장자리에 ‘기호’ 탭을 보입니다")}`;
+}
+function bindHelpersSettings(){document.querySelectorAll("[data-wo]").forEach(c=>c.onchange=()=>{S[c.dataset.wo]=c.checked;applySettings();applyHelpers()})}
+
 async function start(){
   applySettings();bindSplit();bindSelTools();
   if(window.lexioApp&&window.lexioApp.onMenu)window.lexioApp.onMenu(k=>{if(k==="selNote")selToNote();if(k==="selIns")selToSermon();if(k==="pulpit")openPulpit();if(k==="settings")openSettings()});
-  $("#bList").onclick=openList;$("#bLib").onclick=openLibrary;$("#symTab").onclick=()=>toggleSym(true);if(ls.get("sw.symOpen",false))toggleSym(true);$("#bExport").onclick=openExport;$("#bPulpit").onclick=openPulpit;$("#bSet").onclick=openSettings;
+  $("#bList").onclick=openList;$("#bLib").onclick=openLibrary;$("#symTab").onclick=()=>toggleSym(true);applyHelpers();if(ls.get("sw.symOpen",false))toggleSym(true);$("#bExport").onclick=openExport;$("#bPulpit").onclick=openPulpit;$("#bSet").onclick=openSettings;
   $("#bLeft").onclick=()=>{S.leftMode=(S.leftMode+1)%3;applySettings()};
   $("#mL").onclick=()=>showRight(false);$("#mR").onclick=()=>showRight(true);
   $("#bakIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importBackup(f)};
