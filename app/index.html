@@ -1540,7 +1540,7 @@ async function start(){
   ST.prim=nfc(ST.prim);ST.cmp=(ST.cmp||[]).map(nfc);ST.cmt=nfc(ST.cmt);FIND.label=nfc(FIND.label);
   LIB.sort(sortLib);saveMeta();
   renderLeft();
-  if(!IS_APP&&!window.LX_HOST){ensureBuiltins();keepStorage();regSW();autoUpdate()}
+  if(!window.LX_HOST){ensureBuiltins();keepStorage()}if(!IS_APP&&!window.LX_HOST){regSW();autoUpdate()}
   if(LIB.some(x=>x.kind==="s"))setTimeout(()=>buildIndex().then(()=>{if(ST.word)renderStudy()}),300);
   // Claude 기능
   cap("db").then(async d=>{if(!d)return;const u=await cap("user");let id=null;try{id=u&&await u.id()}catch(e){}if(!id)return;CAP.db=d;CAP.uid=id;await pullRemote();
