@@ -85,7 +85,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 #set input[type=text],#set input[type=number],#set input[type=time],textarea{width:100%;height:46px;border:0;border-radius:12px;background:var(--fill);padding:0 14px;font-size:16px}
 select{width:100%;height:46px;border:0;border-radius:12px;background:#2a2d30;color:var(--ink);font:inherit;font-size:16px;padding:0 12px}#set a{color:var(--teal);text-underline-offset:3px}
 textarea{height:260px!important;padding:14px!important;line-height:1.7!important;resize:vertical}
-.step{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:6px}.step button{padding:0}#set .step input{text-align:center;font-size:20px;font-weight:650;padding:0}#fit{white-space:normal}.half{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.step{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:6px}.step button{padding:0}#set .step input{text-align:center;font-size:20px;font-weight:650;padding:0}#fit{white-space:normal}#eye{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}#eyev{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.75}#eyed{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}#eyed i{width:22px;height:22px;border-radius:50%;border:3px solid var(--teal);background:rgba(103,194,183,.35)}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pick input{position:absolute;opacity:0;width:1px;height:1px}
 </style>
 <aside id="set" aria-label="설교 준비와 설정">
@@ -105,7 +106,7 @@ textarea{height:260px!important;padding:14px!important;line-height:1.7!important
   <div class="f"><h3>원고 표시</h3><div class="sg"><button data-v="full">원고</button><button data-v="head">제목만</button><button data-v="none">숨김</button></div></div>
   <div class="f"><h3>글자 크기</h3><div class="sg"><button data-z="0">보통</button><button data-z="1">크게</button><button data-z="2">아주 크게</button></div></div>
   <div class="f"><h3>회중 둘러보기</h3><div class="sg"><button data-l="0">끔</button><button data-l="1">천천히</button><button data-l="2">자주</button><button data-l="3">내 시선</button></div>
-    <div id="pg" class="f" hidden><p class="say" id="gs" role="status"></p><select id="cams" aria-label="카메라"></select>
+    <div id="pg" class="f" hidden><p class="say" id="gs" role="status"></p><div id="eye" hidden><video id="eyev" muted playsinline></video><div id="eyed"><i></i></div></div><select id="cams" aria-label="카메라"></select>
       <div class="sg"><button data-n="0">조금</button><button data-n="1">보통</button><button data-n="2">많이</button></div><button id="mid">정면 다시 맞추기</button>
       <p class="say">영상은 이 컴퓨터 안에서만 분석하고 저장하거나 보내지 않습니다.</p></div></div>
   <div class="f"><h3>배경</h3><div class="sg"><button data-r="hall">3D 본당</button><button data-r="mine">내 사진·영상</button></div>
@@ -348,7 +349,7 @@ const layer=(w,h)=>{const k=document.createElement('canvas');k.width=w;k.height=
 let talk=-1e9,amen=-1e9;function nodAll(){amen=performance.now()}
 const D=Math.PI/180,LOOK=[[0,-7],[-19,-7.5],[-6,-8],[21,-7.5],[8,-8],[0,2],[-25,-6.5],[4,-8],[15,-8],[27,-6]];
 const pc=$('ph'),gl=pc.getContext('webgl',{alpha:false,antialias:false});let U={},set=null,mine=null,token=0;
-const eye={x:0,y:-7,fx:0,fy:-7,tx:0,ty:-7,t:1,s:0,d:1,next:4000,i:0,fov:84};
+const eye={x:0,y:-7,fx:0,fy:-7,tx:0,ty:-7,t:1,s:0,d:1,next:1800,i:0,fov:84};
 if(gl){const sh=(t,x)=>{const o=gl.createShader(t);gl.shaderSource(o,x);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o},p=gl.createProgram();
   gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}'));
   gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D a,mv;uniform vec4 c;uniform vec3 g;uniform float t,roll,asp,pano,am,say;
@@ -358,7 +359,7 @@ if(gl){const sh=(t,x)=>{const o=gl.createShader(t);gl.shaderSource(o,x);gl.compi
     if(pano>.5){vec2 u=vec2(atan(d.x,d.z)/2.2340214+.5,(asin(d.y/length(d))+.5934119)/1.2566371);u=clamp(u,.001,.999);
       // 사람마다 다른 박자로 아주 조금 움직인다: rg 세기와 박자, b 말씀에 고개를 끄덕이는 사람
       vec4 m=texture2D(mv,u);vec2 e=m.rg*2.-1.;float k=length(e),f=atan(e.y,e.x)/6.2832+.5,z=fract(t*.05+f),n=z<.07?sin(z/.07*3.1416)*say*m.b:0.,w=am-f*.45;if(w>0.&&w<1.)n+=sin(w*3.1416)*1.5*k;
-      vec2 o=vec2(sin(t*.52)*e.x+cos(t*.52)*e.y+.5*(sin(t*.93)*e.y+cos(t*.93)*e.x),.45*(sin(t*1.35)*e.x+cos(t*1.35)*e.y)+n*1.5)*vec2(.00052,.00082);col=texture2D(a,u+o).rgb;}
+      vec2 o=vec2(sin(t*.7)*e.x+cos(t*.7)*e.y+.5*(sin(t*1.27)*e.y+cos(t*1.27)*e.x),.35*(sin(t*1.6)*e.x+cos(t*1.6)*e.y)+n*1.1)*vec2(.0017,.0021);col=texture2D(a,u+o).rgb;}
     else{vec2 u=clamp(d.xy/d.z/g.xy*.5+.5,.002,.998);col=texture2D(a,u).rgb;}
     float r=length(v*vec2(.8,.7));col*=1.-.22*smoothstep(.55,1.3,r);col+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.016;gl_FragColor=vec4(col,1.);}`));
   gl.linkProgram(p);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(p,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
@@ -383,10 +384,10 @@ async function setRoom(k){
 let lastV=0,fps=0;
 function view(now){
   requestAnimationFrame(view);if(!set||now-lastV<15)return;const dt=Math.min(100,now-lastV);lastV=now;const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(pc.clientWidth*dpr),h=Math.round(pc.clientHeight*dpr);if(!w||!h)return;if(pc.width!==w||pc.height!==h){pc.width=w;pc.height=h;gl.viewport(0,0,w,h)}
-  const t=now/1000,go=S.look&&!calm,asp=w/h,E=eye;
+  const t=now/1000,go=S.look>0,asp=w/h,E=eye;
   const gz=S.look===3&&G.on;
   if(gz){const k=[1.1,1.9,3][S.sens],tx=Math.max(-30,Math.min(30,G.x*k)),ty=Math.max(-13,Math.min(6,-7+G.y*k*.7)),a=1-Math.exp(-dt/(calm?60:190));E.x+=(tx-E.x)*a;E.y+=(ty-E.y)*a;E.t=1;E.next=now+1500;if(run&&!G.lost)G.zone[G.y<-11?3:E.x<-9?0:E.x>9?2:1]+=dt/1000}
-  else if(go&&now>E.next){E.i=(E.i+1)%LOOK.length;E.fx=E.x;E.fy=E.y;E.tx=LOOK[E.i][0]+(Math.random()-.5)*4;E.ty=LOOK[E.i][1]+(Math.random()-.5)*1.2;E.t=0;E.s=now;E.d=1100+Math.hypot(E.tx-E.fx,E.ty-E.fy)*62;E.next=now+E.d+(S.look===2?1800:4500)+Math.random()*(S.look===2?2200:5000)}
+  else if(go&&now>E.next){E.i=(E.i+1)%LOOK.length;E.fx=E.x;E.fy=E.y;E.tx=LOOK[E.i][0]+(Math.random()-.5)*4;E.ty=LOOK[E.i][1]+(Math.random()-.5)*1.2;E.t=0;E.s=now;E.d=1100+Math.hypot(E.tx-E.fx,E.ty-E.fy)*62;E.next=now+E.d+(S.look===2?1200:2600)+Math.random()*(S.look===2?1800:3400)}
   if(!S.look&&(E.tx||E.ty!==-7)){E.fx=E.x;E.fy=E.y;E.tx=0;E.ty=-7;E.t=0;E.s=now;E.d=1600}
   if(E.t<1){const u=E.t=Math.min(1,(now-E.s)/E.d),e=u*u*u*(u*(u*6-15)+10);E.x=E.fx+(E.tx-E.fx)*e;E.y=E.fy+(E.ty-E.fy)*e}
   const want=stage==='idle'?84:60;E.fov=calm?want:E.fov+(want-E.fov)*(1-Math.exp(-dt/1300));
@@ -395,7 +396,7 @@ function view(now){
   if(set.pano){const ly=Math.max(0,62*D-Math.atan(H)-.05),lo=-32.5*D+Math.atan(V),hi=36*D-Math.atan(V);yaw=Math.max(-ly,Math.min(ly,E.x*D+sx));pit=Math.max(lo,Math.min(hi,E.y*D+sy))}
   else{gx=.9;gy=gx*set.h/set.w;let q=gx*(set.w>=2400?.6:.78);H=q;V=q/asp;if(V>gy*.9){V=gy*.9;H=V*asp}let k=1;const Y=E.x/27*(Math.atan(gx)-Math.atan(H)),P0=(E.y+7)/9*(Math.atan(gy)-Math.atan(V))*.7;const ok=k=>{for(const i of[-1,1])for(const j of[-1,1]){const y=Y*k,p=P0*k,dx=i*H*1.02,dy=j*V*1.02,e=dy*Math.cos(p)+Math.sin(p),z=Math.cos(p)-dy*Math.sin(p),X=dx*Math.cos(y)+z*Math.sin(y),Z=z*Math.cos(y)-dx*Math.sin(y);if(Math.abs(X/Z)>gx*.985||Math.abs(e/Z)>gy*.98)return false}return true};while(k>0&&!ok(k))k-=.03;k=Math.max(0,k);yaw=Y*k+sx*.6;pit=P0*k+sy*.6;
     if(set.v?.readyState>1){gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,set.v)}}
-  gl.uniform4f(U.c,yaw,pit,H,V);gl.uniform3f(U.g,gx,gy,0);gl.uniform1f(U.t,calm?0:t%3600);gl.uniform1f(U.roll,go?Math.sin(t*.37)*.002:0);gl.uniform1f(U.asp,asp);gl.uniform1f(U.pano,set.pano?1:0);gl.uniform1f(U.am,calm?-1:Math.min(9,(now-amen)/1100));gl.uniform1f(U.say,now-talk<3000?1:.35);gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.uniform4f(U.c,yaw,pit,H,V);gl.uniform3f(U.g,gx,gy,0);gl.uniform1f(U.t,calm&&!go?0:t%3600);gl.uniform1f(U.roll,go?Math.sin(t*.37)*.002:0);gl.uniform1f(U.asp,asp);gl.uniform1f(U.pano,set.pano?1:0);gl.uniform1f(U.am,calm&&!go?-1:Math.min(9,(now-amen)/1100));gl.uniform1f(U.say,now-talk<3000?1:.35);gl.drawArrays(gl.TRIANGLES,0,3);
 }
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>setRoom(b.dataset.r));
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const k=+b.dataset.l;if(k===3){S.look=3;save();show();gazeOn();return}G.gen++;gazeDrop();S.look=k;eye.next=0;eye.t=1;save();show()});
@@ -418,7 +419,7 @@ async function gazeOn(id){
     const ph=list.find(d=>/iphone|아이폰/i.test(d.label));if(!id&&!S.cam&&ph&&now()!==ph.deviceId){const b=await camOpen(ph.deviceId).catch(()=>null);if(b){st.getTracks().forEach(t=>t.stop());st=b}}
     if(me!==G.gen)return st.getTracks().forEach(t=>t.stop());G.st=st;$('cams').replaceChildren(...list.map((d,i)=>{const o=mk('option',d.label||'카메라 '+(i+1));o.value=d.deviceId;return o}));$('cams').value=now();$('cam').hidden=false;
     st.getVideoTracks()[0].onended=()=>{if(me===G.gen){gazeOff();note('카메라 연결이 끊겼습니다.')}};
-    const v=G.v??=document.createElement('video');v.muted=v.playsInline=true;v.srcObject=st;await v.play();say3('얼굴 인식을 준비하는 중입니다. 처음에는 조금 걸립니다.');const lm=await gazeEngine();if(me!==G.gen)return;
+    const v=G.v??=$('eyev');v.muted=v.playsInline=true;v.parentNode.hidden=false;v.srcObject=st;await v.play();say3('얼굴 인식을 준비하는 중입니다. 처음에는 조금 걸립니다.');const lm=await gazeEngine();if(me!==G.gen)return;
     G.cal=[];G.on=true;G.seen=0;say3('정면을 1초만 바라봐 주세요.');let last=-1;
     const tick=()=>{if(me!==G.gen||!G.on)return;if(v.readyState>1&&v.currentTime!==last){last=v.currentTime;let r;try{r=lm.detectForVideo(v,performance.now())}catch{}gazeRead(r)}setTimeout(tick,28)};tick()}
   catch(e){if(me!==G.gen)return;gazeOff();note(e?.name==='NotAllowedError'?'카메라를 쓸 수 없습니다. 방금 허용하셨다면 내 시선을 다시 눌러 주세요. Claude 앱 안이라면 맥의 크롬에서 열어 주세요.':e?.name==='NotFoundError'?'카메라를 찾지 못했습니다. 아이폰이 가까이 있는지 확인해 주세요.':e?.name==='NotReadableError'?'다른 앱이 카메라를 쓰고 있습니다. 그 앱을 닫고 다시 눌러 주세요.':'얼굴 인식을 시작하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.')}
@@ -429,10 +430,10 @@ function gazeRead(r){
   // 고개 방향에 눈동자 방향을 조금 더한다 (설교자의 오른쪽, 위쪽이 +)
   const x=-Math.atan2(m[8],m[10])/D+((e('OutRight')+e('InLeft'))-(e('OutLeft')+e('InRight')))/2*13,y=Math.asin(Math.max(-1,Math.min(1,m[9]/Math.hypot(m[8],m[9],m[10]))))/D+((e('UpLeft')+e('UpRight'))-(e('DownLeft')+e('DownRight')))/2*9;
   if(G.cal){G.cal.push([x,y]);if(G.cal.length<24){G.seen=n;return}const c=i=>G.cal.map(q=>q[i]).sort((a,b)=>a-b)[12];G.cx=c(0);G.cy=c(1);G.cal=null}
-  if(!G.seen||G.lost||n-G.seen>500||$('gs').textContent!==GOOD){G.lost=false;say3(GOOD)}G.seen=n;const dz=(v,k)=>Math.sign(v)*Math.max(0,Math.abs(v)-k);G.x=dz(x-G.cx,1.5);G.y=dz(y-G.cy,2.5);
+  if(!G.seen||G.lost||n-G.seen>500||$('gs').textContent!==GOOD){G.lost=false;say3(GOOD)}G.seen=n;const dz=(v,k)=>Math.sign(v)*Math.max(0,Math.abs(v)-k);G.x=dz(x-G.cx,1.5);G.y=dz(y-G.cy,2.5);$('eyed').style.translate=`${Math.max(-46,Math.min(46,G.x*1.6))}% ${Math.max(-42,Math.min(42,-G.y*1.6))}%`;
 }
 const GOOD='시선을 따라가고 있습니다. 고개를 돌려 보세요.';
-function gazeDrop(){G.on=false;G.st?.getTracks().forEach(t=>t.stop());G.st=null;$('cam').hidden=true}
+function gazeDrop(){G.on=false;G.st?.getTracks().forEach(t=>t.stop());G.st=null;$('eyev').srcObject=null;$('eyev').parentNode.hidden=true;$('cam').hidden=true}
 function gazeOff(){G.gen++;gazeDrop();if(S.look===3){S.look=1;eye.next=0;save();show()}}
 $('mid').onclick=()=>{if(G.on){G.cal=[];say3('정면을 1초만 바라봐 주세요.')}};
 $('cams').onchange=()=>{S.cam=$('cams').value;save();gazeOn(S.cam)};
@@ -468,6 +469,7 @@ const lxSync=()=>{if(run||stage!=='idle')return;lxList();if(!S.lx)return;const s
 addEventListener('storage',e=>{if(e.key?.startsWith('sw.'))lxSync()});addEventListener('focus',lxSync);
 if(S.look===3){const back=()=>{S.look=1;show()};navigator.permissions?.query({name:'camera'}).then(p=>p.state==='granted'?gazeOn():back()).catch(back)??back()}
 $('home').hidden=!/\/app\/rehearsal\//.test(location.pathname);
+if(calm&&st.look===undefined){S.look=0;setTimeout(()=>note('이 기기에 동작 줄이기가 켜져 있어 화면을 멈춰 두었습니다. 설정의 회중 둘러보기에서 켤 수 있습니다.'),1500)}
 parse();lines();show();lxList();
 {const id=location.hash.slice(1),c=lxGet('sw.cur');if(id&&lxGet('sw.s.'+id))lxLoad(id);else if(st.script===undefined&&c)lxLoad(c,true);else lxSync()}
 if(!SR)note('이 브라우저에서는 음성 인식을 쓸 수 없습니다. 맥의 크롬에서 열면 목소리를 따라갑니다.');
