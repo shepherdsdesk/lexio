@@ -16,7 +16,7 @@
 <link id="webfonts" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;500;600;700&family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@400;700&family=Noto+Serif+Hebrew:wght@400;600&family=Gentium+Book+Plus:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f4f1ea; --paper:#fffdf8; --panel:#faf7f0; --ink:#26221d; --ink2:#5d554b; --ink3:#8d8478;
+  --bg:#f4f1ea; --paper:#fffdf8; --panel:#faf7f0; --ink:#26221d; --ink2:#5d554b; --ink3:#736a5e;
   --line:#e4ddcf; --line2:#d6cdbb; --accent:#1f4e5f; --accent2:#2f6f84; --accentSoft:#e3eef1;
   --gold:#a8814a; --goldSoft:#f5ecdc; --warn:#b5651d; --bad:#a33b3b; --good:#3d7a4f;
   --hl:#fff1c7; --sel:#e6f0f3;
@@ -27,7 +27,7 @@
   --shadow:0 1px 2px rgba(60,45,20,.06),0 4px 16px rgba(60,45,20,.06);
 }
 body.night{
-  --bg:#191a1c; --paper:#222326; --panel:#1e1f22; --ink:#ebe6dc; --ink2:#bdb5a8; --ink3:#8c857a;
+  --bg:#191a1c; --paper:#222326; --panel:#1e1f22; --ink:#ebe6dc; --ink2:#bdb5a8; --ink3:#99928a;
   --line:#34353a; --line2:#45464c; --accent:#7fb8c9; --accent2:#9ccbd9; --accentSoft:#24343a;
   --gold:#d2b07c; --goldSoft:#33291b; --hl:#4a3f1c; --sel:#253339;
 }
@@ -479,6 +479,32 @@ body.focusMode .footer .credit,body.focusMode .footer #fNew{display:none}
 .hsum:hover .hs{border-color:var(--accent2)}
 .hfold{text-align:right;margin-top:8px}.hfold .linkbtn{font-size:12.5px;color:var(--ink3)}
 .steps.gone{display:none}
+/* ===== 움직임·접근성 다듬기 (1.4.26) ===== */
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.4,0,1,1)}
+.scrim{animation:lxFade .18s var(--ease-out)}
+.scrim .modal{animation:lxPop .22s var(--ease-out)}
+.scrim.out{animation:lxFadeOut .16s var(--ease-in) forwards;pointer-events:none}
+.scrim.out .modal{animation:lxPopOut .16s var(--ease-in) forwards}
+@keyframes lxFade{from{opacity:0}}@keyframes lxFadeOut{to{opacity:0}}
+@keyframes lxPop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes lxPopOut{to{opacity:0;transform:translateY(4px) scale(.985)}}
+.moreMenu:not([hidden]){animation:lxMenu .16s var(--ease-out);transform-origin:top right}
+@keyframes lxMenu{from{opacity:0;transform:translateY(-4px) scale(.96)}}
+.symOpen #symPanel,.noteOpen #notePanel{animation:lxSlide .22s var(--ease-out)}
+@keyframes lxSlide{from{opacity:.4;transform:translateX(24px)}}
+@media (max-width:900px){.symOpen #symPanel,.noteOpen #notePanel{animation:lxSheet .24s var(--ease-out)}@keyframes lxSheet{from{transform:translateY(40px);opacity:.5}}}
+.toast{animation:lxToast .22s var(--ease-out)}
+.toast.out{opacity:0!important;transform:translate(-50%,6px)!important;transition:opacity .22s,transform .22s}
+@keyframes lxToast{from{opacity:0;transform:translate(-50%,10px)}}
+.head .hbody{animation:lxFade .2s var(--ease-out)}
+.noteTab .nbadge.on{animation:lxBadge .3s var(--ease-out)}
+@keyframes lxBadge{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.btn,.sacts button,.ochip,.chip,.mi,.hs{transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s}
+.btn:active,.sacts button:active,.ochip:active,.chip:active{transform:translateY(1px)}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;border-radius:6px}
+textarea:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+@media (prefers-reduced-motion: reduce){.scrim,.scrim .modal,.moreMenu,.symPanel,.toast,.hbody,.nbadge{animation:none!important}.srail{transition:none}}
+
 .sbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 12px;flex-wrap:wrap}
 .sinfo{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}
 .sinfo .stp{font-size:12px;font-weight:600;color:var(--accent);background:var(--accentSoft);border-radius:999px;padding:3px 11px;white-space:nowrap}
@@ -635,7 +661,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const ref=(b,c,v1,v2)=>BOOKS[b-1][1]+" "+c+":"+v1+(v2&&v2!==v1?"-"+v2:"");
 const refLong=(b,c,v1,v2)=>BOOKS[b-1][0]+" "+c+":"+v1+(v2&&v2!==v1?"-"+v2:"");
-function toast(msg,ms=2200){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),300)},ms)}
+function toast(msg,ms=2200){document.querySelectorAll(".toast").forEach(x=>x.remove());const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),260)},ms)}
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const cnt=s=>(s||"").replace(/\s/g,"").length;
 
@@ -1492,7 +1518,7 @@ function modal(title,body,foot,after){
   s.innerHTML=`<div class="modal"><div class="mhead"><h2>${title}</h2><button class="iconbtn" data-close>✕</button></div><div class="mbody">${body}</div>${foot?`<div class="mfoot">${foot}</div>`:""}</div>`;
   document.body.appendChild(s);s.onclick=e=>{if(e.target===s||e.target.closest("[data-close]"))closeModal()};after&&after();
 }
-function closeModal(){const s=$("#scrim");s&&s.remove()}
+function closeModal(){const s=$("#scrim");if(!s)return;s.id="";s.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));if(matchMedia("(prefers-reduced-motion: reduce)").matches){s.remove();return}s.classList.add("out");setTimeout(()=>s.remove(),160)}
 function openList(){
   const draw=f=>{const items=LIST.filter(m=>!f||((m.title||"")+(m.passage||"")+(m.place||"")).includes(f)).sort((a,b)=>(b.updated||0)-(a.updated||0));
     $("#slist").innerHTML=items.length?items.map(m=>`<div class="si" data-id="${m.id}"><div class="t"><b>${esc(m.title||"제목 없는 설교")}</b><span>${esc(m.passage||"본문 미정")} · ${esc(m.date||"")} ${esc(m.place||"")} · ${(m.chars||0).toLocaleString()}자</span></div>${m.id===SER.id?`<span class="chip on">작성 중</span>`:""}<button class="btn sm ghost" data-dup="${m.id}">복제</button><button class="btn sm ghost" data-del="${m.id}">삭제</button></div>`).join(""):`<div class="empty">설교가 없습니다.</div>`;
@@ -1614,7 +1640,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.25";
+const LX_VERSION="1.4.26";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -2103,7 +2129,7 @@ async function pulpitHymns(el){
 }
 
 // 새 버전 안내 (웹)
-const NEWS={"1.4.25":["오른쪽 <b>메모 · 기호</b> 탭을 한 묶음으로 정리했습니다 — 패널을 열어도 탭이 옆에 남아 바로 바꿔 볼 수 있고, 다시 누르면 닫힙니다","원고 위 설교 정보 줄(종류·구조·블록 순서·구조·폭)을 단정하게 바꿨습니다"],"1.4.24":["오른쪽 기호·메모 패널이 빈 칸으로 남지 않게 고쳤습니다 — 키보드 Esc로도 닫힙니다"],"1.4.23":["기호 패널을 열면 오른쪽이 빈 칸으로 덮이던 문제를 고쳤습니다"],"1.4.22":["화면을 정리했습니다 — 위쪽 단추는 <b>설교 목록 · 설교 원고 보기 · 자료실 · ⋯</b>만 남기고, 내보내기·설정·설치는 <b>⋯</b> 안으로 옮겼습니다","설교 정보(본문·날짜·예배·순서·중심 메시지)를 한 줄로 <b>접을 수</b> 있습니다","작성 단계에서는 단계 막대를 숨기고 ‘블록 순서 · 구조 바꾸기’ 단추로 대신합니다","설정 창을 <b>화면 · 글쓰기 · 예배 순서 · 성경 자료 · 백업·정보</b> 칸으로 나눴습니다"],"1.4.21":["<b>연구 메모</b>가 원고 위에서 빠져 오른쪽 <b>메모</b> 탭으로 옮겨졌습니다 — 원고를 쓰면서 옆에 펼쳐 두고 보거나 적을 수 있습니다"],"1.4.20":["<b>예배 순서 틀</b> — 금요예배·새벽기도처럼 자주 쓰는 순서를 이름 붙여 저장하고, 예배 순서의 <b>틀</b> 단추로 한 번에 불러옵니다. ☆를 누르면 새 설교가 그 틀로 시작합니다"],"1.4.19":["설교 본문을 정하면 예배 순서에 <b>본문</b>이 설교 바로 앞에 저절로 들어갑니다 — 찬양 다음 등 원하는 자리로 옮길 수 있고, 원고 보기에서 본문 말씀이 그 자리에 나옵니다"],"1.4.18":["<b>새찬송가 악보 묶음</b>을 한 번 넣어 두면, 찬송 장수만 골라도 악보가 저절로 붙고 설교 원고 보기에서 함께 넘겨 봅니다 (찬송 넣기 창 › 새찬송가 악보 묶음 넣기)"],"1.4.17":["종이 넘김을 실제 책장처럼 바꿨습니다 — 오른쪽 아래 모서리부터 말려 올라가며 넘어갑니다"],"1.4.16":["아이패드 사파리에서 종이 넘김 효과가 나오지 않던 문제를 고쳤습니다"],"1.4.15":["아이패드의 ‘동작 줄이기’가 켜져 있어도 종이 넘김 효과가 나오게 했습니다","화면 맨 아래에 지금 버전 번호가 보입니다"],"1.4.14":["페이지 보기에서 <b>종이를 넘기듯</b> 자연스럽게 넘어갑니다 — 아래 오른쪽 ‘넘김’ 단추로 종이·밀기·없음을 고를 수 있습니다"],"1.4.13":["설교 원고 보기에서 <b>페이지</b> 단추를 누르면 한 쪽씩 넘겨 봅니다 — 화면 오른쪽·왼쪽을 누르거나 밀어서 넘기고, 블루투스 페이지 넘김 페달·키보드 화살표도 됩니다"],"1.4.12":["<b>예배 순서</b>를 직접 정합니다 — 찬송·교독문·성경 봉독·사도신경·대표기도·헌금·광고·축도 등을 넣고 <b>순서 바꾸기</b>에서 끌어서 옮기세요","교독문은 번호와 문안을 한 번 적어 두면 다음에는 번호만 넣어도 채워집니다"],"1.4.11":["설교 본문을 정하면 원고 쓰는 화면 위에 <b>본문 말씀</b>이 나옵니다 — 번역본을 고르고 접었다 펼 수 있습니다","<b>설교 원고 보기</b>에도 본문 말씀이 제목 아래 나옵니다"],"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
+const NEWS={"1.4.26":["창·메뉴·옆 패널·알림이 부드럽게 열리고 닫힙니다","흐린 안내 글씨를 조금 더 진하게 해서 읽기 쉽게 했습니다","키보드로 움직일 때 지금 고른 곳이 테두리로 보입니다"],"1.4.25":["오른쪽 <b>메모 · 기호</b> 탭을 한 묶음으로 정리했습니다 — 패널을 열어도 탭이 옆에 남아 바로 바꿔 볼 수 있고, 다시 누르면 닫힙니다","원고 위 설교 정보 줄(종류·구조·블록 순서·구조·폭)을 단정하게 바꿨습니다"],"1.4.24":["오른쪽 기호·메모 패널이 빈 칸으로 남지 않게 고쳤습니다 — 키보드 Esc로도 닫힙니다"],"1.4.23":["기호 패널을 열면 오른쪽이 빈 칸으로 덮이던 문제를 고쳤습니다"],"1.4.22":["화면을 정리했습니다 — 위쪽 단추는 <b>설교 목록 · 설교 원고 보기 · 자료실 · ⋯</b>만 남기고, 내보내기·설정·설치는 <b>⋯</b> 안으로 옮겼습니다","설교 정보(본문·날짜·예배·순서·중심 메시지)를 한 줄로 <b>접을 수</b> 있습니다","작성 단계에서는 단계 막대를 숨기고 ‘블록 순서 · 구조 바꾸기’ 단추로 대신합니다","설정 창을 <b>화면 · 글쓰기 · 예배 순서 · 성경 자료 · 백업·정보</b> 칸으로 나눴습니다"],"1.4.21":["<b>연구 메모</b>가 원고 위에서 빠져 오른쪽 <b>메모</b> 탭으로 옮겨졌습니다 — 원고를 쓰면서 옆에 펼쳐 두고 보거나 적을 수 있습니다"],"1.4.20":["<b>예배 순서 틀</b> — 금요예배·새벽기도처럼 자주 쓰는 순서를 이름 붙여 저장하고, 예배 순서의 <b>틀</b> 단추로 한 번에 불러옵니다. ☆를 누르면 새 설교가 그 틀로 시작합니다"],"1.4.19":["설교 본문을 정하면 예배 순서에 <b>본문</b>이 설교 바로 앞에 저절로 들어갑니다 — 찬양 다음 등 원하는 자리로 옮길 수 있고, 원고 보기에서 본문 말씀이 그 자리에 나옵니다"],"1.4.18":["<b>새찬송가 악보 묶음</b>을 한 번 넣어 두면, 찬송 장수만 골라도 악보가 저절로 붙고 설교 원고 보기에서 함께 넘겨 봅니다 (찬송 넣기 창 › 새찬송가 악보 묶음 넣기)"],"1.4.17":["종이 넘김을 실제 책장처럼 바꿨습니다 — 오른쪽 아래 모서리부터 말려 올라가며 넘어갑니다"],"1.4.16":["아이패드 사파리에서 종이 넘김 효과가 나오지 않던 문제를 고쳤습니다"],"1.4.15":["아이패드의 ‘동작 줄이기’가 켜져 있어도 종이 넘김 효과가 나오게 했습니다","화면 맨 아래에 지금 버전 번호가 보입니다"],"1.4.14":["페이지 보기에서 <b>종이를 넘기듯</b> 자연스럽게 넘어갑니다 — 아래 오른쪽 ‘넘김’ 단추로 종이·밀기·없음을 고를 수 있습니다"],"1.4.13":["설교 원고 보기에서 <b>페이지</b> 단추를 누르면 한 쪽씩 넘겨 봅니다 — 화면 오른쪽·왼쪽을 누르거나 밀어서 넘기고, 블루투스 페이지 넘김 페달·키보드 화살표도 됩니다"],"1.4.12":["<b>예배 순서</b>를 직접 정합니다 — 찬송·교독문·성경 봉독·사도신경·대표기도·헌금·광고·축도 등을 넣고 <b>순서 바꾸기</b>에서 끌어서 옮기세요","교독문은 번호와 문안을 한 번 적어 두면 다음에는 번호만 넣어도 채워집니다"],"1.4.11":["설교 본문을 정하면 원고 쓰는 화면 위에 <b>본문 말씀</b>이 나옵니다 — 번역본을 고르고 접었다 펼 수 있습니다","<b>설교 원고 보기</b>에도 본문 말씀이 제목 아래 나옵니다"],"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
  "1.4.4":["기호를 넣을 때 원고가 끝으로 튀던 문제를 고쳤습니다"],
  "1.4.3":["원고에서 <b>/</b> 를 치면 약어·기호 목록, ‘요 3:16/’ 하면 본문 넣기","<b>집중</b> 모드 · 강단 표시 색 · 설정 › 글쓰기 도우미","오른쪽 <b>기호</b> 탭"]};
 function showNews(force){
