@@ -13,3 +13,5 @@
 | BSB | 공개 성경 묶음 | CC0 |
 | Textus Receptus (TR) | 공개 성경 묶음 | CC BY-NC-SA 4.0 |
 | Noto Sans KR · Noto Serif KR · Noto Serif Hebrew · Gowun Batang · Nanum Myeongjo · Gentium Book Plus | 글꼴 (맥 앱에 포함, 웹은 Google Fonts) | SIL Open Font License 1.1 |
+| [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | 리허설 화면의 3D 회중 | MIT, Copyright (c) 2020 Microsoft |
+| [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) | 리허설 시선 연동 (얼굴 방향 인식) | Apache License 2.0 |

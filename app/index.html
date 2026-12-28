@@ -649,6 +649,7 @@ textarea:focus-visible,input:focus-visible,select:focus-visible{outline:none;box
   <button class="btn ghost hideNarrow" id="bLeft" title="성경 화면 넓게/좁게/접기">↔ 성경 화면</button>
   <button class="btn" id="bList">설교 목록</button>
   <button class="btn" id="bPulpit" title="큰 글씨로 설교 원고 보기 (강단·아이패드)">설교 원고 보기</button>
+  <button class="btn" id="bRehearse" title="3D 본당에서 이 설교를 연습합니다">리허설</button>
   <button class="btn" id="bLib" title="성경·주석·관주 내려받기">자료실</button>
   <div class="more"><button class="btn" id="bMore" title="내보내기 · 설정 · 설치" aria-haspopup="true"><span class="dots">⋯</span><span class="mdot"></span></button>
    <div class="moreMenu" id="moreMenu" hidden>
@@ -2708,7 +2709,7 @@ async function start(){
   if(window.lexioApp&&window.lexioApp.onMenu)window.lexioApp.onMenu(k=>{if(k==="selNote")selToNote();if(k==="selIns")selToSermon();if(k==="pulpit")openPulpit();if(k==="settings")openSettings()});
   $("#bList").onclick=openList;$("#bLib").onclick=openLibrary;$("#bInstall").onclick=doInstall;
   {const mb=$("#bMore"),mm=$("#moreMenu");mb.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden};mm.addEventListener("click",()=>{mm.hidden=true});document.addEventListener("click",e=>{if(!e.target.closest(".more"))mm.hidden=true});
-   $("#bNews").onclick=()=>showNews(true);$("#bPrint").onclick=openPrint}updateInstallBtn();$("#symTab").onclick=()=>toggleSym();$("#noteTab").onclick=()=>toggleNotes();noteBadge();if(ls.get("sw.noteOpen",false))toggleNotes(true);applyHelpers();setTimeout(showNews,800);if(ls.get("sw.symOpen",false))toggleSym(true);$("#bExport").onclick=openExport;$("#bPulpit").onclick=openPulpit;$("#bSet").onclick=openSettings;
+   $("#bNews").onclick=()=>showNews(true);$("#bPrint").onclick=openPrint}{const rh=$("#bRehearse");if(IS_APP||window.LX_HOST||!/^http/.test(location.protocol)||(window.claude&&window.claude.use))rh.style.display="none";rh.onclick=()=>{saveLocal();location.href="rehearsal/#"+SER.id}}updateInstallBtn();$("#symTab").onclick=()=>toggleSym();$("#noteTab").onclick=()=>toggleNotes();noteBadge();if(ls.get("sw.noteOpen",false))toggleNotes(true);applyHelpers();setTimeout(showNews,800);if(ls.get("sw.symOpen",false))toggleSym(true);$("#bExport").onclick=openExport;$("#bPulpit").onclick=openPulpit;$("#bSet").onclick=openSettings;
   $("#bLeft").onclick=()=>{S.leftMode=(S.leftMode+1)%3;applySettings()};
   $("#mL").onclick=()=>showRight(false);$("#mR").onclick=()=>showRight(true);
   $("#bakIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importBackup(f)};
