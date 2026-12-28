@@ -53,6 +53,7 @@ function take(){
   const m=/^#mk=([\w-]+)$/.exec(location.hash);if(!m)return;
   history.replaceState(null,"",location.pathname+location.search);
   let o;try{o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))))}catch(e){return toast("일정을 읽지 못했습니다. 촬영표에서 다시 눌러 주세요",3500)}
+  if(/^[0-9a-f]{32}$/.test(o.k||""))try{localStorage.setItem("muksang-k",o.k)}catch(e){}
   const s=x=>String(x||"").slice(0,120);o={name:s(o.name),film:s(o.film),time:s(o.time),text:s(o.text),air:s(o.air),to:s(o.to)};
   if(!o.name||!D(o.air)||!D(o.film))return;
   try{saveLocal()}catch(e){}
