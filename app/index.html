@@ -479,6 +479,14 @@ body.focusMode .footer .credit,body.focusMode .footer #fNew{display:none}
 .hsum:hover .hs{border-color:var(--accent2)}
 .hfold{text-align:right;margin-top:8px}.hfold .linkbtn{font-size:12.5px;color:var(--ink3)}
 .steps.gone{display:none}
+.fpairs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+@media (max-width:620px){.fpairs{grid-template-columns:repeat(2,1fr)}}
+.fpairs button{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;border:1px solid var(--line2);background:var(--panel);border-radius:10px;padding:12px;cursor:pointer;color:var(--ink)}
+.fpairs button:hover{border-color:var(--accent2)}
+.fpairs button.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent);background:var(--paper)}
+.fpairs .fs{font-size:16px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
+.fpairs button{min-width:0;overflow:hidden}
+.fpairs .fn{font-size:11.5px;color:var(--ink3)}.fpairs .fn b{color:var(--accent);font-weight:600;margin-right:2px}
 /* ===== 움직임·접근성 다듬기 (1.4.26) ===== */
 :root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.4,0,1,1)}
 .scrim{animation:lxFade .18s var(--ease-out)}
@@ -667,9 +675,21 @@ const cnt=s=>(s||"").replace(/\s/g,"").length;
 
 /* ============ 설정 ============ */
 const S=Object.assign({baptism:"세례",readFont:"Noto Serif KR",readSize:18,editSize:17,studySize:15,readLH:1.85,writeW:860,theme:"",leftW:33.3,studyH:44,cpm:280,night:false,leftMode:0},ls.get("sw.settings",{}));
+const FONT_PAIRS=[
+ {k:"base",n:"기본",d:"본명조 · 본고딕",read:"Noto Serif KR",ui:"Noto Sans KR"},
+ {k:"gowun",n:"따뜻한",d:"고운바탕 · 고운돋움",read:"Gowun Batang",ui:"Gowun Dodum",g:"Gowun+Dodum"},
+ {k:"nanum",n:"익숙한",d:"나눔명조 · 나눔고딕",read:"Nanum Myeongjo",ui:"Nanum Gothic",g:"Nanum+Gothic:wght@400;700"},
+ {k:"modern",n:"단정한",d:"함렛 · 프리텐다드",read:"Hahmlet",ui:"Pretendard Variable",g:"Hahmlet:wght@400;500;600;700",pre:true},
+ {k:"clear",n:"또렷한",d:"프리텐다드 (고딕)",read:"Pretendard Variable",ui:"Pretendard Variable",pre:true,sans:true}];
+const FONT_LOADED=new Set();
+function loadFontPair(fp){if(!fp)return;
+  if(fp.g&&!FONT_LOADED.has(fp.g)){FONT_LOADED.add(fp.g);const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+fp.g+"&display=swap";document.head.appendChild(l)}
+  if(fp.pre&&!FONT_LOADED.has("pre")){FONT_LOADED.add("pre");const l=document.createElement("link");l.rel="stylesheet";l.href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css";document.head.appendChild(l)}}
 function applySettings(){
-  const r=document.documentElement.style;
-  r.setProperty("--read",`'${S.readFont}',serif`);
+  const r=document.documentElement.style;const fp=FONT_PAIRS.find(x=>x.k===S.fontPair);loadFontPair(fp);
+  if(fp)r.setProperty("--ui",`'${fp.ui}',system-ui,-apple-system,sans-serif`);else r.removeProperty("--ui");
+  if(S.readFont==="Pretendard Variable"||S.readFont==="Hahmlet")loadFontPair(FONT_PAIRS.find(x=>x.read===S.readFont));
+  r.setProperty("--read",`'${S.readFont}',${S.readFont==="Pretendard Variable"||S.readFont==="Noto Sans KR"?"sans-serif":"serif"}`);
   r.setProperty("--readSize",S.readSize+"px");r.setProperty("--editSize",S.editSize+"px");r.setProperty("--studySize",S.studySize+"px");r.setProperty("--readLH",S.readLH);r.setProperty("--rw",S.writeW>=1600?"100%":S.writeW+"px");
   r.setProperty("--lw",(S.leftMode===1?50:S.leftW)+"%");r.setProperty("--sh",S.studyH+"%");
   ["white","sepia","green","navy"].forEach(t=>document.body.classList.toggle("th-"+t,S.theme===t));
@@ -1532,7 +1552,9 @@ function openSettings(){hideSelPop();
   const TAB=ls.get("sw.setTab","view");
   modal("설정",`<div class="setTabs seg"><button data-st="view" class="${TAB==="view"?"on":""}">화면</button><button data-st="write" class="${TAB==="write"?"on":""}">글쓰기</button><button data-st="order" class="${TAB==="order"?"on":""}">예배 순서</button><button data-st="bible" class="${TAB==="bible"?"on":""}">성경 자료</button><button data-st="info" class="${TAB==="info"?"on":""}">백업·정보</button></div>
    <div class="stab" data-tab="view" ${TAB==="view"?"":"hidden"}>
-   <div class="setrow"><span class="l">본문 글꼴</span><select class="sel" id="oFont">${["Noto Serif KR","Gowun Batang","Nanum Myeongjo","Noto Sans KR"].map(f=>`<option ${S.readFont===f?"selected":""} value="${f}">${{"Noto Serif KR":"본명조 (기본)","Gowun Batang":"고운바탕","Nanum Myeongjo":"나눔명조","Noto Sans KR":"본고딕"}[f]}</option>`).join("")}</select></div>
+   <div class="setrow" style="display:block"><span class="l">글꼴 짝<small>원고·성경 글꼴과 화면 글꼴을 어울리게 한 번에 바꿉니다</small></span>
+    <div class="fpairs" id="oPair">${FONT_PAIRS.map(f=>`<button data-fp="${f.k}" class="${(S.fontPair||"base")===f.k?"on":""}"><span class="fs" style="font-family:'${f.read}',${f.sans?"sans-serif":"serif"}">말씀을 전하다</span><span class="fn" style="font-family:'${f.ui}',sans-serif"><b>${f.n}</b><br>${f.d}</span></button>`).join("")}</div></div>
+   <div class="setrow"><span class="l">본문 글꼴만 바꾸기<small>원고·성경 글꼴만 따로 고를 때</small></span><select class="sel" id="oFont">${["Noto Serif KR","Gowun Batang","Nanum Myeongjo","Hahmlet","Noto Sans KR","Pretendard Variable"].map(f=>`<option ${S.readFont===f?"selected":""} value="${f}">${{"Noto Serif KR":"본명조 (기본)","Gowun Batang":"고운바탕","Nanum Myeongjo":"나눔명조","Hahmlet":"함렛","Pretendard Variable":"프리텐다드 (고딕)","Noto Sans KR":"본고딕"}[f]}</option>`).join("")}</select></div>
    <div class="setrow"><span class="l">성경 글자 크기<small>성경 화면 위쪽 ‘가− 가+’로도 바꿀 수 있습니다</small></span><span><input type="range" id="oRS" min="14" max="30" value="${S.readSize}"> <b id="oRSv">${S.readSize}</b></span></div>
    <div class="setrow"><span class="l">원어·주석·검색 글자 크기<small>연구 창 위쪽 ‘가− 가+’로도 바꿀 수 있습니다</small></span><span><input type="range" id="oSS" min="12" max="24" value="${S.studySize}"> <b id="oSSv">${S.studySize}</b></span></div>
    <div class="setrow"><span class="l">원고 글자 크기</span><span><input type="range" id="oES" min="14" max="26" value="${S.editSize}"> <b id="oESv">${S.editSize}</b></span></div>
@@ -1571,6 +1593,9 @@ function openSettings(){hideSelPop();
   const d=$("#drop");d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");d.ondrop=e=>{e.preventDefault();d.classList.remove("over");addFiles(e.dataTransfer.files)};
   document.querySelectorAll("[data-rmf]").forEach(b=>b.onclick=async()=>{const n=b.dataset.rmf;const i=LIB.findIndex(x=>x.name===n);if(i>=0){try{LIB[i].db&&LIB[i].db.close()}catch(e){}LIB.splice(i,1)}await IDB.del(n);saveMeta();openSettings();renderLeft()});
   $("#oFont").onchange=e=>{S.readFont=e.target.value;applySettings()};
+  FONT_PAIRS.forEach(loadFontPair);
+  document.querySelectorAll("#oPair [data-fp]").forEach(b=>b.onclick=()=>{const fp=FONT_PAIRS.find(x=>x.k===b.dataset.fp);S.fontPair=fp.k;S.readFont=fp.read;applySettings();
+    document.querySelectorAll("#oPair [data-fp]").forEach(x=>x.classList.toggle("on",x===b));const sel=$("#oFont");if(sel)sel.value=fp.read;document.querySelectorAll(".block textarea").forEach(autosize)});
   $("#oRS").oninput=e=>{S.readSize=+e.target.value;$("#oRSv").textContent=S.readSize;applySettings()};
   $("#oSS").oninput=e=>{S.studySize=+e.target.value;$("#oSSv").textContent=S.studySize;applySettings()};
   $("#oWW").oninput=e=>{S.writeW=+e.target.value;$("#oWWv").textContent=S.writeW>=1600?"꽉":S.writeW;applySettings()};
@@ -1640,7 +1665,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.26";
+const LX_VERSION="1.4.27";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -2129,7 +2154,7 @@ async function pulpitHymns(el){
 }
 
 // 새 버전 안내 (웹)
-const NEWS={"1.4.26":["창·메뉴·옆 패널·알림이 부드럽게 열리고 닫힙니다","흐린 안내 글씨를 조금 더 진하게 해서 읽기 쉽게 했습니다","키보드로 움직일 때 지금 고른 곳이 테두리로 보입니다"],"1.4.25":["오른쪽 <b>메모 · 기호</b> 탭을 한 묶음으로 정리했습니다 — 패널을 열어도 탭이 옆에 남아 바로 바꿔 볼 수 있고, 다시 누르면 닫힙니다","원고 위 설교 정보 줄(종류·구조·블록 순서·구조·폭)을 단정하게 바꿨습니다"],"1.4.24":["오른쪽 기호·메모 패널이 빈 칸으로 남지 않게 고쳤습니다 — 키보드 Esc로도 닫힙니다"],"1.4.23":["기호 패널을 열면 오른쪽이 빈 칸으로 덮이던 문제를 고쳤습니다"],"1.4.22":["화면을 정리했습니다 — 위쪽 단추는 <b>설교 목록 · 설교 원고 보기 · 자료실 · ⋯</b>만 남기고, 내보내기·설정·설치는 <b>⋯</b> 안으로 옮겼습니다","설교 정보(본문·날짜·예배·순서·중심 메시지)를 한 줄로 <b>접을 수</b> 있습니다","작성 단계에서는 단계 막대를 숨기고 ‘블록 순서 · 구조 바꾸기’ 단추로 대신합니다","설정 창을 <b>화면 · 글쓰기 · 예배 순서 · 성경 자료 · 백업·정보</b> 칸으로 나눴습니다"],"1.4.21":["<b>연구 메모</b>가 원고 위에서 빠져 오른쪽 <b>메모</b> 탭으로 옮겨졌습니다 — 원고를 쓰면서 옆에 펼쳐 두고 보거나 적을 수 있습니다"],"1.4.20":["<b>예배 순서 틀</b> — 금요예배·새벽기도처럼 자주 쓰는 순서를 이름 붙여 저장하고, 예배 순서의 <b>틀</b> 단추로 한 번에 불러옵니다. ☆를 누르면 새 설교가 그 틀로 시작합니다"],"1.4.19":["설교 본문을 정하면 예배 순서에 <b>본문</b>이 설교 바로 앞에 저절로 들어갑니다 — 찬양 다음 등 원하는 자리로 옮길 수 있고, 원고 보기에서 본문 말씀이 그 자리에 나옵니다"],"1.4.18":["<b>새찬송가 악보 묶음</b>을 한 번 넣어 두면, 찬송 장수만 골라도 악보가 저절로 붙고 설교 원고 보기에서 함께 넘겨 봅니다 (찬송 넣기 창 › 새찬송가 악보 묶음 넣기)"],"1.4.17":["종이 넘김을 실제 책장처럼 바꿨습니다 — 오른쪽 아래 모서리부터 말려 올라가며 넘어갑니다"],"1.4.16":["아이패드 사파리에서 종이 넘김 효과가 나오지 않던 문제를 고쳤습니다"],"1.4.15":["아이패드의 ‘동작 줄이기’가 켜져 있어도 종이 넘김 효과가 나오게 했습니다","화면 맨 아래에 지금 버전 번호가 보입니다"],"1.4.14":["페이지 보기에서 <b>종이를 넘기듯</b> 자연스럽게 넘어갑니다 — 아래 오른쪽 ‘넘김’ 단추로 종이·밀기·없음을 고를 수 있습니다"],"1.4.13":["설교 원고 보기에서 <b>페이지</b> 단추를 누르면 한 쪽씩 넘겨 봅니다 — 화면 오른쪽·왼쪽을 누르거나 밀어서 넘기고, 블루투스 페이지 넘김 페달·키보드 화살표도 됩니다"],"1.4.12":["<b>예배 순서</b>를 직접 정합니다 — 찬송·교독문·성경 봉독·사도신경·대표기도·헌금·광고·축도 등을 넣고 <b>순서 바꾸기</b>에서 끌어서 옮기세요","교독문은 번호와 문안을 한 번 적어 두면 다음에는 번호만 넣어도 채워집니다"],"1.4.11":["설교 본문을 정하면 원고 쓰는 화면 위에 <b>본문 말씀</b>이 나옵니다 — 번역본을 고르고 접었다 펼 수 있습니다","<b>설교 원고 보기</b>에도 본문 말씀이 제목 아래 나옵니다"],"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
+const NEWS={"1.4.27":["<b>글꼴 짝</b> — 설정 › 화면에서 기본·따뜻한·익숙한·단정한·또렷한 다섯 가지 중 고르면 원고 글꼴과 화면 글꼴이 어울리게 한 번에 바뀝니다"],"1.4.26":["창·메뉴·옆 패널·알림이 부드럽게 열리고 닫힙니다","흐린 안내 글씨를 조금 더 진하게 해서 읽기 쉽게 했습니다","키보드로 움직일 때 지금 고른 곳이 테두리로 보입니다"],"1.4.25":["오른쪽 <b>메모 · 기호</b> 탭을 한 묶음으로 정리했습니다 — 패널을 열어도 탭이 옆에 남아 바로 바꿔 볼 수 있고, 다시 누르면 닫힙니다","원고 위 설교 정보 줄(종류·구조·블록 순서·구조·폭)을 단정하게 바꿨습니다"],"1.4.24":["오른쪽 기호·메모 패널이 빈 칸으로 남지 않게 고쳤습니다 — 키보드 Esc로도 닫힙니다"],"1.4.23":["기호 패널을 열면 오른쪽이 빈 칸으로 덮이던 문제를 고쳤습니다"],"1.4.22":["화면을 정리했습니다 — 위쪽 단추는 <b>설교 목록 · 설교 원고 보기 · 자료실 · ⋯</b>만 남기고, 내보내기·설정·설치는 <b>⋯</b> 안으로 옮겼습니다","설교 정보(본문·날짜·예배·순서·중심 메시지)를 한 줄로 <b>접을 수</b> 있습니다","작성 단계에서는 단계 막대를 숨기고 ‘블록 순서 · 구조 바꾸기’ 단추로 대신합니다","설정 창을 <b>화면 · 글쓰기 · 예배 순서 · 성경 자료 · 백업·정보</b> 칸으로 나눴습니다"],"1.4.21":["<b>연구 메모</b>가 원고 위에서 빠져 오른쪽 <b>메모</b> 탭으로 옮겨졌습니다 — 원고를 쓰면서 옆에 펼쳐 두고 보거나 적을 수 있습니다"],"1.4.20":["<b>예배 순서 틀</b> — 금요예배·새벽기도처럼 자주 쓰는 순서를 이름 붙여 저장하고, 예배 순서의 <b>틀</b> 단추로 한 번에 불러옵니다. ☆를 누르면 새 설교가 그 틀로 시작합니다"],"1.4.19":["설교 본문을 정하면 예배 순서에 <b>본문</b>이 설교 바로 앞에 저절로 들어갑니다 — 찬양 다음 등 원하는 자리로 옮길 수 있고, 원고 보기에서 본문 말씀이 그 자리에 나옵니다"],"1.4.18":["<b>새찬송가 악보 묶음</b>을 한 번 넣어 두면, 찬송 장수만 골라도 악보가 저절로 붙고 설교 원고 보기에서 함께 넘겨 봅니다 (찬송 넣기 창 › 새찬송가 악보 묶음 넣기)"],"1.4.17":["종이 넘김을 실제 책장처럼 바꿨습니다 — 오른쪽 아래 모서리부터 말려 올라가며 넘어갑니다"],"1.4.16":["아이패드 사파리에서 종이 넘김 효과가 나오지 않던 문제를 고쳤습니다"],"1.4.15":["아이패드의 ‘동작 줄이기’가 켜져 있어도 종이 넘김 효과가 나오게 했습니다","화면 맨 아래에 지금 버전 번호가 보입니다"],"1.4.14":["페이지 보기에서 <b>종이를 넘기듯</b> 자연스럽게 넘어갑니다 — 아래 오른쪽 ‘넘김’ 단추로 종이·밀기·없음을 고를 수 있습니다"],"1.4.13":["설교 원고 보기에서 <b>페이지</b> 단추를 누르면 한 쪽씩 넘겨 봅니다 — 화면 오른쪽·왼쪽을 누르거나 밀어서 넘기고, 블루투스 페이지 넘김 페달·키보드 화살표도 됩니다"],"1.4.12":["<b>예배 순서</b>를 직접 정합니다 — 찬송·교독문·성경 봉독·사도신경·대표기도·헌금·광고·축도 등을 넣고 <b>순서 바꾸기</b>에서 끌어서 옮기세요","교독문은 번호와 문안을 한 번 적어 두면 다음에는 번호만 넣어도 채워집니다"],"1.4.11":["설교 본문을 정하면 원고 쓰는 화면 위에 <b>본문 말씀</b>이 나옵니다 — 번역본을 고르고 접었다 펼 수 있습니다","<b>설교 원고 보기</b>에도 본문 말씀이 제목 아래 나옵니다"],"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
  "1.4.4":["기호를 넣을 때 원고가 끝으로 튀던 문제를 고쳤습니다"],
  "1.4.3":["원고에서 <b>/</b> 를 치면 약어·기호 목록, ‘요 3:16/’ 하면 본문 넣기","<b>집중</b> 모드 · 강단 표시 색 · 설정 › 글쓰기 도우미","오른쪽 <b>기호</b> 탭"]};
 function showNews(force){
