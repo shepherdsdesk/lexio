@@ -78,12 +78,31 @@ function bar(){
   const G=$("#stage"),o=mk(),e=document.createElement("div");e.className="mkbar";
   const see=o.air&&localStorage.getItem("muksang-k");
   e.innerHTML=`${o.film?`<div class="mkinfo"><b>${esc(o.name)} 목사</b><span>촬영 ${mdw(o.film)} ${esc(o.time)}</span><span>송출 ${mdw(o.air)}</span></div>`:""}
-   <div class="mkbtns">${see?`<button class="btn" data-k="see">오늘의 양식</button>`:""}<button class="btn" data-k="verse">본문 넣기</button><button class="btn" data-k="cap"><i class="c1"></i>자막</button><button class="btn" data-k="em"><i class="c2"></i>강조</button><button class="btn primary" data-k="send">메일 보내기</button></div>`;
+   <div class="mkbtns">${see?`<button class="btn mkSee" data-k="see" title="${esc(md(air()))} 송출분 오늘의 양식 묵상지를 옆에 띄워 놓고, 보면서 원고를 씁니다"><i class="c0"></i>오늘의 양식 보기</button>`:""}<button class="btn" data-k="verse">본문 넣기</button><button class="btn mkCap" data-k="cap" title="고른 글을 〔자막〕으로 — 워드 파일에서 초록 글씨"><i class="c1"></i>자막</button><button class="btn mkEm" data-k="em" title="고른 글을 《강조》로 — 워드 파일에서 주황 글씨"><i class="c2"></i>강조</button><button class="btn primary" data-k="send">메일 보내기</button></div>`;
   e.addEventListener("mousedown",x=>{if(x.target.closest("button"))x.preventDefault()});
   e.onclick=x=>{const k=x.target.closest("[data-k]");if(k)({see:page,verse,cap:()=>mark("〔","〕","자막으로 띄울"),em:()=>mark("《","》","강조할"),send})[k.dataset.k]()};
   G.prepend(e);
 }
-function page(){modal(`오늘의 양식 · ${esc(md(air()))}`,`<iframe class="mkpage" title="오늘의 양식 묵상지" src="../../muksang/?v=${encodeURIComponent(air())}"></iframe>`,`<button class="btn primary" data-close>닫기</button>`)}
+/* 오늘의 양식: 원고를 쓰면서 볼 수 있도록 끌어 옮기고 크기를 바꾸는 떠 있는 창 */
+function page(){
+  let w=document.getElementById("mkWin");if(w){w.classList.remove("min");w.style.zIndex=60;return}
+  w=document.createElement("div");w.id="mkWin";w.className="mkwin";
+  w.innerHTML=`<div class="mkwh" title="끌어서 옮기기"><b>오늘의 양식</b><span class="mkwd">${esc(md(air()))} 본문</span><span class="sp"></span>
+    <button class="mkwb" data-w="left" title="왼쪽 성경 자리에 맞추기">◧</button><button class="mkwb" data-w="min" title="접기">—</button><button class="mkwb" data-w="x" title="닫기">✕</button></div>
+   <iframe class="mkpage" title="오늘의 양식 묵상지" src="../../muksang/?v=${encodeURIComponent(air())}"></iframe><div class="mkwr" title="끌어서 크기 바꾸기"></div>`;
+  document.body.appendChild(w);
+  const save=()=>{const r=w.getBoundingClientRect();ls.set("sw.mkWin",{x:r.left,y:r.top,w:r.width,h:r.height})};
+  const fit=()=>{const L=document.getElementById("left");const r=L&&L.offsetParent?L.getBoundingClientRect():{left:12,top:64,width:Math.min(520,innerWidth-24),height:innerHeight-80};
+    Object.assign(w.style,{left:r.left+8+"px",top:r.top+8+"px",width:Math.max(320,r.width-16)+"px",height:Math.max(320,r.height-16)+"px"});save()};
+  const st=ls.get("sw.mkWin",null);
+  if(st&&st.w>200&&st.x<innerWidth-80&&st.y<innerHeight-60)Object.assign(w.style,{left:Math.max(0,st.x)+"px",top:Math.max(0,st.y)+"px",width:st.w+"px",height:st.h+"px"});else fit();
+  const drag=(el,fn)=>el.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;e.preventDefault();const r=w.getBoundingClientRect(),x0=e.clientX,y0=e.clientY;w.classList.add("moving");
+    const mv=ev=>fn(r,ev.clientX-x0,ev.clientY-y0),up=()=>{w.classList.remove("moving");removeEventListener("pointermove",mv);removeEventListener("pointerup",up);save()};addEventListener("pointermove",mv);addEventListener("pointerup",up)});
+  drag(w.querySelector(".mkwh"),(r,dx,dy)=>{w.style.left=Math.min(innerWidth-80,Math.max(-r.width+120,r.left+dx))+"px";w.style.top=Math.min(innerHeight-40,Math.max(0,r.top+dy))+"px"});
+  drag(w.querySelector(".mkwr"),(r,dx,dy)=>{w.style.width=Math.max(300,r.width+dx)+"px";w.style.height=Math.max(240,r.height+dy)+"px"});
+  w.querySelector(".mkwh").addEventListener("dblclick",e=>{if(!e.target.closest("button"))w.classList.toggle("min")});
+  w.onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;const k=b.dataset.w;if(k==="x")w.remove();else if(k==="min")w.classList.toggle("min");else{w.classList.remove("min");fit()}};
+}
 function put(ta,a,b,txt,s,e){ta.focus();ta.setSelectionRange(a,b);let ok=false;try{ok=document.execCommand("insertText",false,txt)}catch(x){}
   if(!ok){ta.setRangeText(txt,a,b,"end");ta.dispatchEvent(new Event("input"))}ta.setSelectionRange(s,e);lastPos=e}
 function mark(L,R,what){
@@ -185,7 +204,19 @@ const st=document.createElement("style");st.textContent=`
 .mkbar{position:sticky;top:0;z-index:4;display:grid;gap:10px;margin:12px 0;padding:12px;background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius)}
 .mkinfo{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13.5px;color:var(--ink2)}.mkinfo b{color:var(--ink)}
 .mkbtns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.mkbtns .btn,.mktwo .btn,.mkbig{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 6px;white-space:nowrap;text-decoration:none}
-.mkbtns i{width:10px;height:10px;border-radius:50%}.mkbtns .c1{background:#017000}.mkbtns .c2{background:#f27100}
+.mkbtns i{width:10px;height:10px;border-radius:50%}.mkbtns .c1{background:#017000}.mkbtns .c2{background:#f27100}.mkbtns .c0{display:none}
+.mkbtns .mkCap{background:#eaf5ea;border-color:#8fc28f;color:#0d5c0d}.mkbtns .mkCap:hover{background:#dcefdc;border-color:#017000}
+.mkbtns .mkEm{background:#fff2e5;border-color:#f3b47c;color:#a54f00}.mkbtns .mkEm:hover{background:#ffe6cc;border-color:#f27100}
+body.night .mkbtns .mkCap{background:#173a1d;border-color:#2f6b38;color:#a9e0ae}body.night .mkbtns .mkEm{background:#3d2611;border-color:#7a4a1c;color:#ffc58f}
+.mkwin{position:fixed;z-index:60;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line2);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.22);overflow:hidden;min-width:300px}
+.mkwin.moving iframe{pointer-events:none}.mkwin.moving{opacity:.96}
+.mkwh{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line);background:var(--panel);cursor:grab;user-select:none;touch-action:none}
+.mkwh b{font-size:14px}.mkwh .mkwd{font-size:12.5px;color:var(--ink3)}.mkwh .sp{flex:1}
+.mkwb{width:30px;height:28px;border:none;background:none;border-radius:7px;color:var(--ink2);cursor:pointer;font-size:14px}.mkwb:hover{background:var(--accentSoft);color:var(--accent)}
+.mkwin .mkpage{flex:1;height:auto;min-height:0}
+.mkwr{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,var(--line2) 50%,var(--line2) 60%,transparent 60%,transparent 70%,var(--line2) 70%,var(--line2) 80%,transparent 80%)}
+.mkwin.min{height:auto!important}.mkwin.min .mkpage,.mkwin.min .mkwr{display:none}
+@media(max-width:620px){.mkwin{left:6px!important;right:6px;width:auto!important;top:auto!important;bottom:6px;height:60vh!important}.mkwr,[data-w=left]{display:none}}
 .mkpage{display:block;width:100%;height:68vh;border:0;background:#fff}
 .mkvs{display:grid;gap:0}.mkvs label{display:grid;grid-template-columns:22px 52px 1fr;gap:8px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line);line-height:1.6;cursor:pointer}.mkvs input{width:18px;height:18px;margin-top:3px}
 .mkf{display:grid;gap:4px;margin-bottom:12px;font-size:13px;color:var(--ink2)}.mkf input,.mkfile{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;box-sizing:border-box}.mkfile{word-break:break-all;background:var(--panel)}
