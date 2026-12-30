@@ -50,6 +50,26 @@ function mkPassage(t){const R=parseRef(t);if(!R)return null;const[c,a]=R.rs[0],l
 
 /* ---------- 촬영표에서 받은 일정으로 원고 열기 ---------- */
 const key=o=>o.air+"|"+o.name;
+/* 일정이 바뀌면 본문과 날짜를 새것으로 바꾸고 무엇이 달라졌는지 적어 둡니다. 쓴 글은 건드리지 않습니다 */
+function renew(S,n){
+  const o=S.mk,c=[],w=x=>x.film?mdw(x.film)+" "+x.time:"미정";
+  if(o.text!==n.text){c.push(`본문: ${o.text||"미정"} → ${n.text||"미정"}`);const p=mkPassage(n.text);if(p)S.passage=p}
+  if(o.film!==n.film||o.time!==n.time)c.push(`촬영: ${w(o)} → ${w(n)}`);
+  S.mk=n;if(c.length)S.mkn=[...(S.mkn||[]),...c].slice(-6);return c.length}
+let lastLook={};
+async function look(){ // 미디어팀 시트를 직접 확인합니다 (촬영표를 연 적이 있는 기기에서만)
+  const S=SER,o=S&&S.mk,k=(()=>{try{return localStorage.getItem("muksang-k")}catch(e){}})();
+  if(!mine()||!o||!o.air||!/^[0-9a-f]{32}$/.test(k||"")||Date.now()-(lastLook[S.id]||0)<5*60000)return;lastLook[S.id]=Date.now();
+  try{
+    if(!window.MKS)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="../../muksang/sheet.js?v=2";s.onload=ok;s.onerror=no;document.head.append(s)});
+    const K=await crypto.subtle.importKey("raw",Uint8Array.from(k.match(/../g),x=>parseInt(x,16)),"AES-GCM",false,["decrypt"]);
+    await MKS.setup(b=>crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},K,b.slice(12)));
+    const s=await MKS.read(),r=[...s.rows,...s.open].find(x=>x.air===o.air);if(!r||SER!==S||S.mk!==o)return;
+    let ch=0;if(r.name!==o.name){const t=`담당: ${o.name} → ${r.name}`;if(!(S.mkn||[]).includes(t)&&!S.mkw){S.mkn=[...(S.mkn||[]),t];S.mkw=1;ch=1}}
+    else ch=renew(S,{...o,role:MKS.role(r.name),film:r.film||o.film,time:r.time||o.time,text:r.text==="미정"?"":r.text});
+    if(!ch)return;saveLocal();if(S.passage&&LIB.length)await passageFill();if(SER!==S)return;renderHead();if(S.stage===4&&$(".mkbar"))bar();
+  }catch(e){console.warn("촬영 일정 확인",e)}
+}
 function take(){
   const m=/^#mk=([\w-]+)$/.exec(location.hash);if(!m)return;
   history.replaceState(null,"",location.pathname+location.search);
@@ -59,7 +79,7 @@ function take(){
   if(!o.name||!D(o.air)||!D(o.film))return;
   try{saveLocal()}catch(e){}
   const old=LIST.map(x=>ls.get("sw.s."+x.id,null)).find(x=>x&&x.mk&&key(x.mk)===key(o));
-  if(old){const moved=old.mk.text!==o.text;old.mk=o;if(moved){const p=mkPassage(o.text);if(p)old.passage=p}ls.set("sw.s."+old.id,old);loadSermon(old.id);toast("쓰시던 원고를 열었습니다")}
+  if(old){renew(old,o);ls.set("sw.s."+old.id,old);loadSermon(old.id);toast("쓰시던 원고를 열었습니다")}
   else{
     const blank=!SER.title&&!SER.passage&&!SER.bigIdea&&!SER.notes&&!SER.type&&!SER.blocks.some(b=>(b.text||"").trim());
     if(!blank)SER=newSermonRaw();
@@ -74,14 +94,15 @@ function take(){
 
 /* ---------- 쓰기 도구 줄 ---------- */
 const stage0=renderStage;
-renderStage=function(){stage0();if(mine()&&SER.stage===4)bar()};
+renderStage=function(){stage0();if(mine()&&SER.stage===4){bar();look()}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)look()});setInterval(()=>{if(!document.hidden)look()},5*60000);
 function bar(){
-  const G=$("#stage"),o=mk(),e=document.createElement("div");e.className="mkbar";
+  const G=$("#stage"),o=mk(),e=document.createElement("div"),was=$(".mkbar");if(was)was.remove();e.className="mkbar";
   const see=o.air&&localStorage.getItem("muksang-k");
-  e.innerHTML=`${o.film?`<div class="mkinfo"><b>${esc(who(o))}</b><span>촬영 ${mdw(o.film)} ${esc(o.time)}</span><span>송출 ${mdw(o.air)}</span></div>`:""}
+  e.innerHTML=`${o.film?`<div class="mkinfo"><b>${esc(who(o))}</b><span>촬영 ${mdw(o.film)} ${esc(o.time)}</span><span>송출 ${mdw(o.air)}</span></div>`:""}${(SER.mkn||[]).length?`<div class="mkchg" role="status"><div><b>촬영 일정이 바뀌었습니다</b>${SER.mkn.map(t=>`<span>${esc(t)}</span>`).join("")}<small>쓰신 글은 그대로 두었습니다. 본문이 바뀌었으면 원고도 고쳐 주세요.</small></div><button class="btn" data-k="ok">확인</button></div>`:""}
    <div class="mkbtns">${see?`<button class="btn mkSee" data-k="see" title="${esc(md(air()))} 송출분 오늘의 양식 묵상지를 옆에 띄워 놓고, 보면서 원고를 씁니다"><i class="c0"></i>오늘의 양식 보기</button>`:""}<button class="btn" data-k="verse">본문 넣기</button><button class="btn mkCap" data-k="cap" title="고른 글을 〔자막〕으로 — 워드 파일에서 초록 글씨"><i class="c1"></i>자막</button><button class="btn mkEm" data-k="em" title="고른 글을 《강조》로 — 워드 파일에서 주황 글씨"><i class="c2"></i>강조</button><button class="btn primary" data-k="send">메일 보내기</button></div>`;
   e.addEventListener("mousedown",x=>{if(x.target.closest("button"))x.preventDefault()});
-  e.onclick=x=>{const k=x.target.closest("[data-k]");if(k)({see:page,verse,cap:()=>mark("〔","〕","자막으로 띄울"),em:()=>mark("《","》","강조할"),send})[k.dataset.k]()};
+  e.onclick=x=>{const k=x.target.closest("[data-k]");if(k)({ok:()=>{delete SER.mkn;saveLocal();bar()},see:page,verse,cap:()=>mark("〔","〕","자막으로 띄울"),em:()=>mark("《","》","강조할"),send})[k.dataset.k]()};
   G.prepend(e);
 }
 /* 오늘의 양식: 원고를 쓰면서 볼 수 있도록 끌어 옮기고 크기를 바꾸는 떠 있는 창 */
@@ -203,6 +224,7 @@ async function send(){
 
 const st=document.createElement("style");st.textContent=`
 .mkbar{position:sticky;top:0;z-index:4;display:grid;gap:10px;margin:12px 0;padding:12px;background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius)}
+.mkchg{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:var(--goldSoft);color:var(--ink);font-size:14px;line-height:1.55}.mkchg>div{flex:1;display:grid}.mkchg small{color:var(--ink2);font-size:13px}
 .mkinfo{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13.5px;color:var(--ink2)}.mkinfo b{color:var(--ink)}
 .mkbtns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.mkbtns .btn,.mktwo .btn,.mkbig{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 6px;white-space:nowrap;text-decoration:none}
 .mkbtns i{width:10px;height:10px;border-radius:50%}.mkbtns .c1{background:#017000}.mkbtns .c2{background:#f27100}.mkbtns .c0{display:none}
