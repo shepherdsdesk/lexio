@@ -17,6 +17,7 @@ STRUCTS.splice(4,0,{id:"muksang",nm:"매일의 묵상 (촬영 원고)",ds:"인�
 const mine=()=>!!SER&&SER.type==="muksang",mk=()=>SER.mk||{};
 const DOW="일월화수목금토",D=s=>{const d=new Date(s+"T00:00");return isNaN(d)?null:d};
 const md=s=>{const d=D(s);return d?`${d.getMonth()+1}월 ${d.getDate()}일`:""},mdw=s=>{const d=D(s);return d?`${md(s)}(${DOW[d.getDay()]})`:""};
+const who=o=>(o.name+" "+(o.role===undefined?"목사":o.role)).trim();
 const air=()=>mk().air||SER.date;
 
 /* ---------- 본문 표기 읽기: '창세기 1:1, 9-10', '시편 127:1-128:2', '막 4:35-41; 6:48-51' ---------- */
@@ -54,7 +55,7 @@ function take(){
   history.replaceState(null,"",location.pathname+location.search);
   let o;try{o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))))}catch(e){return toast("일정을 읽지 못했습니다. 촬영표에서 다시 눌러 주세요",3500)}
   if(/^[0-9a-f]{32}$/.test(o.k||""))try{localStorage.setItem("muksang-k",o.k)}catch(e){}
-  const s=x=>String(x||"").slice(0,120);o={name:s(o.name),film:s(o.film),time:s(o.time),text:s(o.text),air:s(o.air),to:s(o.to)};
+  const s=x=>String(x||"").slice(0,120);o={name:s(o.name),film:s(o.film),time:s(o.time),text:s(o.text),air:s(o.air),to:s(o.to),role:o.role===undefined?"목사":s(o.role)};
   if(!o.name||!D(o.air)||!D(o.film))return;
   try{saveLocal()}catch(e){}
   const old=LIST.map(x=>ls.get("sw.s."+x.id,null)).find(x=>x&&x.mk&&key(x.mk)===key(o));
@@ -77,7 +78,7 @@ renderStage=function(){stage0();if(mine()&&SER.stage===4)bar()};
 function bar(){
   const G=$("#stage"),o=mk(),e=document.createElement("div");e.className="mkbar";
   const see=o.air&&localStorage.getItem("muksang-k");
-  e.innerHTML=`${o.film?`<div class="mkinfo"><b>${esc(o.name)} 목사</b><span>촬영 ${mdw(o.film)} ${esc(o.time)}</span><span>송출 ${mdw(o.air)}</span></div>`:""}
+  e.innerHTML=`${o.film?`<div class="mkinfo"><b>${esc(who(o))}</b><span>촬영 ${mdw(o.film)} ${esc(o.time)}</span><span>송출 ${mdw(o.air)}</span></div>`:""}
    <div class="mkbtns">${see?`<button class="btn mkSee" data-k="see" title="${esc(md(air()))} 송출분 오늘의 양식 묵상지를 옆에 띄워 놓고, 보면서 원고를 씁니다"><i class="c0"></i>오늘의 양식 보기</button>`:""}<button class="btn" data-k="verse">본문 넣기</button><button class="btn mkCap" data-k="cap" title="고른 글을 〔자막〕으로 — 워드 파일에서 초록 글씨"><i class="c1"></i>자막</button><button class="btn mkEm" data-k="em" title="고른 글을 《강조》로 — 워드 파일에서 주황 글씨"><i class="c2"></i>강조</button><button class="btn primary" data-k="send">메일 보내기</button></div>`;
   e.addEventListener("mousedown",x=>{if(x.target.closest("button"))x.preventDefault()});
   e.onclick=x=>{const k=x.target.closest("[data-k]");if(k)({see:page,verse,cap:()=>mark("〔","〕","자막으로 띄울"),em:()=>mark("《","》","강조할"),send})[k.dataset.k]()};
@@ -165,7 +166,7 @@ const docx0=docxBlob;docxBlob=function(){return mine()?docx():docx0()}; // 내�
 
 /* ---------- 보내기: 로그인 없이 각자 본인 메일로 ---------- */
 function fileName(){const o=mk(),d=o.film&&D(o.film);
-  const n=d?`${String(d.getFullYear()).slice(2)}년 ${md(o.film)} 촬영 매일의 묵상(${SERIES})_${o.name} 목사(${md(o.air)})`:`매일의 묵상_${SER.title||"원고"}`;
+  const n=d?`${String(d.getFullYear()).slice(2)}년 ${md(o.film)} 촬영 매일의 묵상(${SERIES})_${who(o)}(${md(o.air)})`:`매일의 묵상_${SER.title||"원고"}`;
   return n.replace(/[\\/:*?"<>|]/g,"").slice(0,90)+".docx"}
 async function send(){
   const o=mk(),cur=SER,name=fileName(),blob=await docx(),file=new File([blob],name,{type:blob.type}),phone=matchMedia("(pointer:coarse)").matches;
@@ -175,8 +176,8 @@ async function send(){
   const em=SER.blocks.filter(b=>!finalText(b)).map(b=>b.title);if(em.length)warn.push(`비어 있는 칸: ${em.join(", ")}`);
   if(n("〔")!==n("〕")||n("《")!==n("》"))warn.push("자막이나 강조 표시의 짝이 맞지 않습니다.");
   if((raw.match(WORK_RE)||[]).length)warn.push("【나중에】 같은 작업 표시가 남아 있습니다. 파일에서는 빠집니다.");
-  const sub=o.name?`매일의 묵상 ${SERIES} - ${o.name} 목사 (${md(o.air)} 송출)`:`매일의 묵상 원고 - ${SER.title||""}`;
-  const txt=()=>[o.name?`안녕하세요. ${o.name} 목사입니다.`:"안녕하세요.","매일의 묵상 원고를 첨부하여 보내드립니다.","초록색 글씨는 자막, 주황색 글씨는 강조할 부분입니다.","",...heads()[1]?["제목과 본문: "+heads()[1]]:[],...(o.film?[`촬영일: ${mdw(o.film)} ${o.time}`,`송출일: ${mdw(o.air)}`]:[]),"","감사합니다."].join("\n");
+  const sub=o.name?`매일의 묵상 ${SERIES} - ${who(o)} (${md(o.air)} 송출)`:`매일의 묵상 원고 - ${SER.title||""}`;
+  const txt=()=>[o.name?`안녕하세요. ${who(o)}입니다.`:"안녕하세요.","매일의 묵상 원고를 첨부하여 보내드립니다.","초록색 글씨는 자막, 주황색 글씨는 강조할 부분입니다.","",...heads()[1]?["제목과 본문: "+heads()[1]]:[],...(o.film?[`촬영일: ${mdw(o.film)} ${o.time}`,`송출일: ${mdw(o.air)}`]:[]),"","감사합니다."].join("\n");
   const[h1,h2]=heads(),pv=`<p class="r"><b>${esc(h1)}</b></p><p><b>${esc(h2)}</b></p>`+body().map(x=>`<p>${x.h?`<b>${x.h}</b>\n`:""}${runs(x.t).map(r=>r.k?`<b class="k${r.k}">${esc(r.t)}</b>`:esc(r.t)).join("")}</p>`).join("");
   const mailBtns=`<a class="btn ${phone&&share?"":"primary"}" id="mkG" target="_blank" rel="noopener">Gmail로 쓰기</a><a class="btn" id="mkM">다른 메일 앱으로 쓰기</a>`;
   modal("미디어팀에 원고 보내기",`${warn.length?`<div class="mkwarn">${warn.map(esc).join("<br>")}</div>`:""}
