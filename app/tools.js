@@ -22,6 +22,7 @@ const MENU=[
   ["tAfter","✓","설교 뒤 기록",()=>openAfter()],
   ["tVocab","α","원어 단어장",()=>openVocab()],
   ["tVnote","✎","장절 연구 노트",()=>openVnotes()],
+  ["tHs","♫","새찬송가 악보 넣기",()=>openHsImport()],
   ["tAuto","⟳","자동 백업 폴더",()=>openAutoBak()],
   ["tTour","?","처음 안내",()=>openTour(true)]];
 function addMenu(){const m=$q("#moreMenu");if(!m||$q("#tCmd"))return;const ref=$q("#bNews");
@@ -319,14 +320,36 @@ const _rl=window.renderLeft;if(typeof _rl==="function"){window.renderLeft=functi
 const _sb=window.renderSelbar;if(typeof _sb==="function"){window.renderSelbar=function(){const r=_sb.apply(this,arguments);try{const bar=$q("#selbar"),R=selRange();if(bar&&R&&!bar.querySelector("#sbNote")){const has=vnFor(R.b,R.c,R.v1,R.v2);const b=document.createElement("button");b.className="btn sm"+(has.length?" gold":"");b.id="sbNote";b.textContent=has.length?`노트 ${has.length}`:"노트";b.title="이 장절에 연구 노트 붙이기";b.onclick=()=>vnEdit(R,has.length===1?has[0].id:null);const x=bar.querySelector("#sbX");bar.insertBefore(b,x)}}catch(e){}return r}}
 const _rn=window.renderNotes;if(typeof _rn==="function"){window.renderNotes=function(){const r=_rn.apply(this,arguments);try{const P=$q("#notePanel"),p=SER&&SER.passage;if(P&&p){const L=vnFor(p.b,p.c,p.v1,p.v2);if(L.length){const d=document.createElement("div");d.className="vnPanel";d.innerHTML=`<div class="vnPh">이 본문의 장절 노트 ${L.length}개</div>${L.map(n=>`<div class="vnPi" data-ed="${n.id}"><b>${ref(n.b,n.c,n.v1,n.v2)}</b> ${esc(cut(n.t,90))}</div>`).join("")}`;const ta=P.querySelector("#notesTA");P.insertBefore(d,ta);d.querySelectorAll("[data-ed]").forEach(x=>x.onclick=()=>vnEdit(null,x.dataset.ed))}}}catch(e){}return r}}
 
+/* ---------- 새찬송가 악보 묶음 ---------- */
+function openHsImport(){const n=hsCount();
+  modal("새찬송가 악보 넣기",`<p>장 번호로 이름 붙은 악보 그림(예: <b>001.jpg ~ 645.jpg</b>)을 한 번 넣어 두면, 예배 순서에서 찬송 장수를 고를 때 악보가 저절로 붙고 원고 보기·인쇄에서 함께 넘겨 봅니다.</p>
+   <div class="abBox"><div><b>${n?`지금 ${n}장이 들어 있습니다`:"아직 넣은 악보가 없습니다"}</b><div class="small muted">악보 그림은 저작권이 있어 렉시오에 담아 배포하지 않습니다. 가지고 계신 파일을 이 기기에만 넣습니다.</div></div></div>
+   <div class="hsBtns"><button class="btn primary" id="hsZip">압축 파일(.zip) 고르기</button><button class="btn" id="hsFold">폴더 고르기</button></div>
+   <input type="file" id="hsZipF" accept=".zip,image/*" multiple hidden><input type="file" id="hsFoldF" webkitdirectory multiple hidden>
+   <p class="small muted">하위 폴더(0, 1, 2…)로 나뉘어 있어도 괜찮습니다. 645장(약 110MB)은 기기에 따라 1~2분 걸립니다. 기기마다 한 번씩 넣어야 하고, 전체 백업에도 들어가지 않습니다.</p>`,
+   `<button class="btn primary" data-close>닫기</button>`,()=>{
+    const go=async e=>{const fs=e.target.files;if(!fs||!fs.length)return;closeModal();const k=await importHymnScores(fs);e.target.value="";if(k)setTimeout(openHsImport,400)};
+    $q("#hsZip").onclick=()=>$q("#hsZipF").click();$q("#hsFold").onclick=()=>$q("#hsFoldF").click();$q("#hsZipF").onchange=go;$q("#hsFoldF").onchange=go})}
+/* ---------- 원어 한글 뜻 ---------- */
+let LEXKO=null,LEXKO_P=null;
+function lexKo(){if(LEXKO)return Promise.resolve(LEXKO);if(!LEXKO_P)LEXKO_P=fetch("lex-ko.json").then(r=>r.ok?r.json():{}).then(j=>LEXKO=j).catch(()=>LEXKO={});return LEXKO_P}
+function koBox(){const B=$q("#sbody");if(!B||ST.tab!=="orig"||!ST.word||B.querySelector(".koDef"))return;const s=ST.word;
+  const ai=(ls.get("sw.lexAI",{})||{})[s];const g=LEXKO&&LEXKO[s];
+  const d=document.createElement("div");d.className="def koDef";
+  d.innerHTML=`<div class="k">한글 뜻</div>${g?`<div class="koG">${esc(g)}</div>`:`<div class="small muted">이 단어는 한글 뜻 자료가 아직 없습니다. 아래 ‘개역 번역’을 참고하세요.</div>`}${ai?`<div class="koAi">${esc(ai).replace(/\n/g,"<br>")}</div>`:""}${CAP.ai&&!ai?`<button class="linkbtn" id="koAiB">AI로 자세한 한글 풀이 보기</button>`:""}`;
+  const first=B.querySelector(".def");if(first)first.parentNode.insertBefore(d,first);else B.appendChild(d);
+  const b=d.querySelector("#koAiB");b&&(b.onclick=async()=>{b.textContent="풀이를 만드는 중…";b.disabled=true;const L=s[0],e=lexOf(s)||[];
+    try{const r=await CAP.ai(`성경 원어 ${L==="H"?"히브리어":"헬라어"} 단어 ${s} (${e[0]||""}, ${e[1]||""})의 뜻을 한국 목회자가 설교 준비에 쓰도록 한국어로 4~5줄로 풀어 주세요. 기본 뜻, 성경에서의 주요 용법, 신학적 의미 순서로 쓰고 꾸밈말은 빼세요. 영어 정의: ${e[3]||""}`,{});
+      const m=ls.get("sw.lexAI",{})||{};m[s]=String(r.text||"").trim();ls.set("sw.lexAI",m);d.remove();koBox()}catch(err){b.textContent="풀이를 만들지 못했습니다";b.disabled=false}})}
+lexKo();
 /* ---------- 원어 단어장 ---------- */
 const VC=()=>ls.get("sw.vocab",[])||[];
 function vocabLog(){if(!ST.word)return;const L=VC();const i=L.findIndex(x=>x.s===ST.word);const now=Date.now();const r=selRange&&selRange();const where=r?ref(r.b,r.c,r.v1,r.v2):ref(ST.book,ST.ch,1,1).replace(/:1$/,"장");
   if(i>=0){L[i].at=now;L[i].n=(L[i].n||1)+1;L[i].where=where;L.unshift(L.splice(i,1)[0])}else L.unshift({s:ST.word,at:now,n:1,where,star:0});ls.set("sw.vocab",L.filter(x=>x.star).concat(L.filter(x=>!x.star)).slice(0,400))}
 function lexOf(s){const L=s[0],n=+s.slice(1);const e=(L==="H"?LEX.H:LEX.G)||{};return e[n]||null}
-const _rs=window.renderStudy;if(typeof _rs==="function"){window.renderStudy=function(){const r=_rs.apply(this,arguments);try{if(ST.tab==="orig"&&ST.word){vocabLog();const B=$q("#sbody"),it=VC().find(x=>x.s===ST.word);if(B&&!B.querySelector(".vcStar")){const b=document.createElement("button");b.className="btn sm vcStar"+(it&&it.star?" on":"");b.textContent=it&&it.star?"★ 단어장에 있음":"☆ 단어장에 담기";b.onclick=()=>{const L=VC();const x=L.find(y=>y.s===ST.word);if(x){x.star=x.star?0:1;ls.set("sw.vocab",L)}b.classList.toggle("on");b.textContent=x&&x.star?"★ 단어장에 있음":"☆ 단어장에 담기";toast(x&&x.star?"단어장에 담았습니다":"단어장에서 뺐습니다",1000)};B.insertBefore(b,B.firstChild)}}}catch(e){}return r}}
-function openVocab(){let tab="star",q="";const draw=()=>{let L=VC();if(tab==="star")L=L.filter(x=>x.star);if(q)L=L.filter(x=>{const d=lexOf(x.s);return x.s.toLowerCase().includes(q.toLowerCase())||(d&&(d.join(" ").toLowerCase().includes(q.toLowerCase())))});
-    $q("#vcL").innerHTML=L.length?L.map(x=>{const d=lexOf(x.s)||[];return `<div class="vcIt"><span class="vcS">${x.s}</span><span class="vcW ${x.s[0]==="H"?"heb":"grk"}">${esc(d[0]||"")}</span><span class="vcX">${esc(d[1]||"")}</span><span class="vcG">${esc(cut([d[3],d[4]].filter(Boolean).join(" · "),70))}</span><span class="vcN">${esc(x.where||"")}${x.n>1?` · ${x.n}번`:""}</span><button class="iconbtn" data-st="${x.s}" title="별표">${x.star?"★":"☆"}</button><button class="btn sm" data-op="${x.s}">보기</button></div>`}).join(""):`<div class="empty" style="padding:30px">${tab==="star"?"별표한 단어가 없습니다. 원어 탭에서 ‘☆ 단어장에 담기’를 누르세요.":"아직 본 단어가 없습니다."}</div>`;
+const _rs=window.renderStudy;if(typeof _rs==="function"){window.renderStudy=function(){const r=_rs.apply(this,arguments);try{if(ST.tab==="orig"&&ST.word){vocabLog();if(LEXKO)koBox();else lexKo().then(koBox);const B=$q("#sbody"),it=VC().find(x=>x.s===ST.word);if(B&&!B.querySelector(".vcStar")){const b=document.createElement("button");b.className="btn sm vcStar"+(it&&it.star?" on":"");b.textContent=it&&it.star?"★ 단어장에 있음":"☆ 단어장에 담기";b.onclick=()=>{const L=VC();const x=L.find(y=>y.s===ST.word);if(x){x.star=x.star?0:1;ls.set("sw.vocab",L)}b.classList.toggle("on");b.textContent=x&&x.star?"★ 단어장에 있음":"☆ 단어장에 담기";toast(x&&x.star?"단어장에 담았습니다":"단어장에서 뺐습니다",1000)};B.insertBefore(b,B.firstChild)}}}catch(e){}return r}}
+function openVocab(){lexKo();let tab="star",q="";const draw=()=>{let L=VC();if(tab==="star")L=L.filter(x=>x.star);if(q)L=L.filter(x=>{const d=lexOf(x.s);return x.s.toLowerCase().includes(q.toLowerCase())||(d&&(d.join(" ").toLowerCase().includes(q.toLowerCase())))});
+    $q("#vcL").innerHTML=L.length?L.map(x=>{const d=lexOf(x.s)||[];return `<div class="vcIt"><span class="vcS">${x.s}</span><span class="vcW ${x.s[0]==="H"?"heb":"grk"}">${esc(d[0]||"")}</span><span class="vcX">${esc(d[1]||"")}</span><span class="vcG">${esc(cut((LEXKO&&LEXKO[x.s])||[d[3],d[4]].filter(Boolean).join(" · "),70))}</span><span class="vcN">${esc(x.where||"")}${x.n>1?` · ${x.n}번`:""}</span><button class="iconbtn" data-st="${x.s}" title="별표">${x.star?"★":"☆"}</button><button class="btn sm" data-op="${x.s}">보기</button></div>`}).join(""):`<div class="empty" style="padding:30px">${tab==="star"?"별표한 단어가 없습니다. 원어 탭에서 ‘☆ 단어장에 담기’를 누르세요.":"아직 본 단어가 없습니다."}</div>`;
     $q("#vcL").querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const L2=VC();const x=L2.find(y=>y.s===b.dataset.st);x.star=x.star?0:1;ls.set("sw.vocab",L2);draw()});
     $q("#vcL").querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{closeModal();ST.word=b.dataset.op;ST.tab="orig";ST.studyMin=false;try{renderStudyTabs();renderStudy()}catch(e){}})};
   modal("원어 단어장",`<div class="ilBar"><div class="seg sm"><button data-t="star">별표한 단어</button><button data-t="all">최근 본 단어</button></div><input id="vcQ" placeholder="찾기 (원어, 뜻, G25)"></div><div class="ilList" id="vcL"></div>`,`<button class="btn primary" data-close>닫기</button>`,()=>{document.querySelector(".scrim .modal").classList.add("wideModal");
@@ -340,5 +363,5 @@ function refillPassage(){try{const p=SER&&SER.passage;if(p&&p.text&&p.text.lengt
 const _ls=window.loadSermon;if(typeof _ls==="function"){window.loadSermon=function(){const r=_ls.apply(this,arguments);setTimeout(refillPassage,300);return r}}
 function boot(){if(typeof LIST==="undefined"||!$q("#moreMenu")){setTimeout(boot,300);return}addMenu();abLoad();setTimeout(refillPassage,2500);setTimeout(()=>{if(!LIST.some(m=>(m.chars||0)>0))openTour(false);else ls.set("sw.tour",1);backupBanner()},1500)}
 boot();
-window.LXT={openCmd,openIllus,openHistory,openShare,openSlides,openAfter,openVocab,openVnotes,openAutoBak,openTour,jumpTo,parseRefAny};
+window.LXT={openHsImport,openCmd,openIllus,openHistory,openShare,openSlides,openAfter,openVocab,openVnotes,openAutoBak,openTour,jumpTo,parseRefAny};
 })();

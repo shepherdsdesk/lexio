@@ -15,3 +15,11 @@
 | Noto Sans KR · Noto Serif KR · Noto Serif Hebrew · Gowun Batang · Nanum Myeongjo · Gentium Book Plus | 글꼴 (맥 앱에 포함, 웹은 Google Fonts) | SIL Open Font License 1.1 |
 | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | 리허설 화면의 3D 회중 | MIT, Copyright (c) 2020 Microsoft |
 | [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) | 리허설 시선 연동 (얼굴 방향 인식) | Apache License 2.0 |
+
+## 원어 한글 뜻 (app/lex-ko.json)
+- 영어 짧은 뜻: STEPBible.org TBESH·TBESG (Translators Brief lexicon of Extended Strongs), CC BY 4.0 — https://github.com/STEPBible/STEPBible-Data
+- 한국어 뜻은 위 영어 뜻을 렉시오에서 우리말로 옮긴 것이며, 고유명사는 개역한글(1961, 저작권 만료)의 표기를 따랐습니다. 같은 CC BY 4.0으로 나눕니다.
+
+## 폰 리모컨 (app/vendor)
+- PeerJS 1.5.5 — MIT License
+- qrcode-generator — MIT License (Kazuhiko Arase)
