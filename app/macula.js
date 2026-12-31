@@ -91,7 +91,7 @@ async function render(B){
   const tx=G.map((g,i)=>`<span data-i="${i}" class="${g.p.some(e=>e[7])?"rf":""}">${e_(g.p.map(e=>e[1]).join(""))}</span>${e_(sep(g.p[g.p.length-1][2],H))}`).join("");
   const sum=refs.length?`<div class="anaSum">이 절에서 가리키는 말이 있는 낱말 <b>${refs.length}</b>개 — `+refs.slice(0,4).map(e=>`<b><bdi>${e_(e[1])}</bdi></b>(${e_(e[5])}) → <bdi>${e_(e[7][0][0])}</bdi>(${e_(e[7][0][1])})`).join(" · ")+(refs.length>4?" …":"")+`</div>`:"";
   const rows=G.map((g,i)=>`<div class="anaR" data-i="${i}">`+g.p.map((e,k)=>{
-      const s=e[3],[kg,kp]=koOf(s);const gm=H?heb(e[4],e[9]):grk(e[4]);
+      const s=e[3];let [kg,kp]=koOf(s);if(window.LXLANG==="en"){kg=s&&s[0]==="~"?"":"";kp=""}const gm=H?heb(e[4],e[9]):grk(e[4]);
       return `${k?"<div style='grid-column:1/4;border-top:1px dashed var(--line);margin:3px 0'></div>":""}<div class="ow ${cls}">${e_(e[1])}</div>
        <div><div class="ko">${e_(kg||e[5]||"—")}</div><div class="en">${e_(e[5]||"")}${kp?" · "+e_(kp):""}</div></div>
        <div class="gm">${e[6]&&ROLE[e[6]]&&e[6]!=="v"?`<span class="rl">${ROLE[e[6]]}</span>`:""}${e_(gm)}</div>
