@@ -35,3 +35,9 @@
 ## 주석·사전 (app/bible/*.cdb, app/easton.json)
 - 강단 주석 The Pulpit Commentary (1880~1919), 강해자 성경 The Expositor's Bible (1887~1896) — 퍼블릭 도메인
 - 이스턴 성경 사전 Easton's Bible Dictionary (1897) — 퍼블릭 도메인 (Theographic 정리본에서 가져옴)
+
+## 원문 분석 (app/macula/*.json, app/macula.js)
+- MACULA Greek Linguistic Datasets, available at https://github.com/Clear-Bible/macula-greek/ — © Biblica, CC BY 4.0 (SBLGNT 본문 CC BY 4.0, Berean 낱말 뜻 퍼블릭 도메인)
+- MACULA Hebrew Linguistic Datasets, available at https://github.com/Clear-Bible/macula-hebrew/ — © Biblica, CC BY 4.0 (WLC 본문 퍼블릭 도메인)
+- 렉시오는 형태·역할·가리키는 말(referent) 자료만 씁니다. 허락을 받아 실린 의미 영역 자료(Louw-Nida/MARBLE `ln`·`domain`, SDBH `sdbh`·`lexdomain`·`coredomain`·`contextualdomain`)는 넣지 않았습니다.
+- 히브리어 절 구분은 STEPBible TAHOT(CC BY)의 대응표로 한글 성경 절 구분에 맞췄습니다.
