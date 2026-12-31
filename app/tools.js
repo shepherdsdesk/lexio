@@ -21,6 +21,7 @@ const MENU=[
   ["tShare","▤","사랑방 나눔지",()=>openShare()],
   ["tSlide","▭","자막·주보 내보내기",()=>openSlides()],
   ["tAfter","✓","설교 뒤 기록",()=>openAfter()],
+  ["tDict","Ⓓ","성경 사전 (이스턴)",()=>openDict()],
   ["tVocab","α","원어 단어장",()=>openVocab()],
   ["tVnote","✎","장절 연구 노트",()=>openVnotes()],
   ["tHs","♫","새찬송가 악보 넣기",()=>openHsImport()],
@@ -322,6 +323,43 @@ const _rl=window.renderLeft;if(typeof _rl==="function"){window.renderLeft=functi
 const _sb=window.renderSelbar;if(typeof _sb==="function"){window.renderSelbar=function(){const r=_sb.apply(this,arguments);try{const bar=$q("#selbar"),R=selRange();if(bar&&R&&!bar.querySelector("#sbNote")){const has=vnFor(R.b,R.c,R.v1,R.v2);const b=document.createElement("button");b.className="btn sm"+(has.length?" gold":"");b.id="sbNote";b.textContent=has.length?`노트 ${has.length}`:"노트";b.title="이 장절에 연구 노트 붙이기";b.onclick=()=>vnEdit(R,has.length===1?has[0].id:null);const x=bar.querySelector("#sbX");bar.insertBefore(b,x)}}catch(e){}return r}}
 const _rn=window.renderNotes;if(typeof _rn==="function"){window.renderNotes=function(){const r=_rn.apply(this,arguments);try{const P=$q("#notePanel"),p=SER&&SER.passage;if(P&&p){const L=vnFor(p.b,p.c,p.v1,p.v2);if(L.length){const d=document.createElement("div");d.className="vnPanel";d.innerHTML=`<div class="vnPh">이 본문의 장절 노트 ${L.length}개</div>${L.map(n=>`<div class="vnPi" data-ed="${n.id}"><b>${ref(n.b,n.c,n.v1,n.v2)}</b> ${esc(cut(n.t,90))}</div>`).join("")}`;const ta=P.querySelector("#notesTA");P.insertBefore(d,ta);d.querySelectorAll("[data-ed]").forEach(x=>x.onclick=()=>vnEdit(null,x.dataset.ed))}}}catch(e){}return r}}
 
+/* ---------- 한글로 보기 (AI 번역, 기기에 저장) ---------- */
+function plainForTr(html){const d=document.createElement("div");d.innerHTML=String(html).replace(/<br\s*\/?>/gi,"\n").replace(/<\/p>/gi,"\n\n");return (d.textContent||"").replace(/\n{3,}/g,"\n\n").trim()}
+function chunks(t,max){const P=t.split(/\n\s*\n/);const out=[];let cur="";for(const p of P){if((cur+"\n\n"+p).length>max&&cur){out.push(cur);cur=p}else cur=cur?cur+"\n\n"+p:p}if(cur)out.push(cur);
+  return out.flatMap(c=>c.length<=max*1.6?[c]:c.match(new RegExp("[\\s\\S]{1,"+max+"}(?=\\s|$)","g"))||[c])}
+async function trGet(key){try{const r=await IDB.get("tr:"+key);return r&&r.text||null}catch(e){return null}}
+async function trPut(key,text){try{await IDB.put({name:"tr:"+key,text,at:Date.now()})}catch(e){}}
+async function aiTranslate(src,key,onPart){const hit=await trGet(key);if(hit){onPart&&onPart(hit,1);return hit}
+  const parts=chunks(src,2400);let out=[];
+  for(let i=0;i<parts.length;i++){const r=await CAP.ai(`다음은 19~20세기 영어 성경 주석(또는 성경 사전)의 한 부분입니다. 한국 목회자가 설교 준비에 읽도록 자연스러운 한국어로 번역하세요.
+규칙: 1) 성경 본문 인용은 개역개정 문체로. 2) 히브리어·헬라어·라틴어 단어는 원문 그대로 두고 필요하면 괄호에 뜻. 3) 성경 장절 표기(예: 1Ki_13:1, Gen 24:33)는 한국어 약칭(왕상 13:1, 창 24:33)으로. 4) 인명·지명은 개역 표기로. 5) 설명이나 머리말 없이 번역문만, 문단 나눔 유지.
+---
+${parts[i]}`,{});const t=String(r.text||"").trim();out.push(t);onPart&&onPart(out.join("\n\n"),(i+1)/parts.length)}
+  const all=out.join("\n\n");await trPut(key,all);return all}
+const trHTML=t=>esc(t).split(/\n\s*\n/).map(p=>`<p>${p.replace(/\n/g,"<br>")}</p>`).join("");
+function trBar(host,html,key,label){if(host.querySelector(".trBar"))return;const latin=(plainForTr(html).match(/[A-Za-z]/g)||[]).length,hang=(plainForTr(html).match(/[가-힣]/g)||[]).length;if(latin<40||hang>latin)return;
+  const bar=document.createElement("div");bar.className="trBar";bar.innerHTML=`<div class="seg sm"><button data-m="en" class="on">원문</button><button data-m="ko">한글로 보기</button></div><span class="trSt small muted"></span>`;
+  const body=host.querySelector(".cmt,.esTx");host.insertBefore(bar,body);const st=bar.querySelector(".trSt");const orig=body.innerHTML;let ko=null;
+  const show=m=>{bar.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));if(m==="en"){body.innerHTML=orig;body.classList.remove("ko")}else if(ko){body.innerHTML=trHTML(ko);body.classList.add("ko")}};
+  trGet(key).then(h=>{if(h){ko=h;st.textContent="번역 저장됨";if(ls.get("sw.trPref","")==="ko")show("ko")}});
+  bar.querySelector('[data-m="en"]').onclick=()=>{ls.set("sw.trPref","en");show("en")};
+  bar.querySelector('[data-m="ko"]').onclick=async()=>{ls.set("sw.trPref","ko");if(ko)return show("ko");if(!CAP.ai){st.innerHTML="AI 연결이 필요합니다 — 설정 › 글쓰기 › AI에서 키를 넣어 주세요";return}
+    st.textContent="번역하는 중…";bar.querySelector('[data-m="ko"]').classList.add("on");bar.querySelector('[data-m="en"]').classList.remove("on");
+    try{ko=await aiTranslate(plainForTr(orig),key,(t,f)=>{if(f<1)st.textContent=`번역하는 중… ${Math.round(f*100)}%`;body.innerHTML=trHTML(t);body.classList.add("ko")});st.textContent="번역 저장됨 — 다음부터 바로 열립니다";show("ko")}
+    catch(e){st.textContent="번역하지 못했습니다: "+(e.message||"");show("en")}}}
+/* ---------- 이스턴 성경 사전 ---------- */
+let EAS=null,EAS_P=null;
+function easton(){if(EAS)return Promise.resolve(EAS);if(!EAS_P)EAS_P=fetch("easton.json").then(r=>r.json()).then(j=>EAS=j).catch(()=>({}));return EAS_P}
+function eastonHTML(term){const t=EAS&&EAS[term];if(!t)return"";return `<details class="esBox"><summary>이스턴 성경 사전 · <b>${esc(term)}</b></summary><div class="esTx">${trHTML(t)}</div></details>`}
+function eastonInto(host,term){if(!term)return;easton().then(()=>{if(!EAS[term]||host.querySelector(".esBox"))return;host.insertAdjacentHTML("beforeend",eastonHTML(term));const box=host.querySelector(".esBox");box.addEventListener("toggle",()=>{if(box.open)trBar(box,EAS[term],"easton|"+term,term)},{once:true})})}
+async function openDict(q0){await easton();const geo=window.LXMAP?await LXMAP.loadGeo():null;const ko={};
+  if(geo&&geo.ES&&LEXKO)for(const [s,t] of Object.entries(geo.ES)){const v=LEXKO[s];const g=Array.isArray(v)?v[0]:v;if(g&&/\(이름\)/.test(g))ko[g.replace(" (이름)","")]=t}
+  const keys=Object.keys(EAS).sort();let q=q0||"";
+  const draw=()=>{const ql=q.toLowerCase();const hits=q?[...new Set([...Object.keys(ko).filter(k=>k.includes(q)).map(k=>ko[k]),...keys.filter(k=>k.toLowerCase().includes(ql))])].slice(0,80):keys.slice(0,40);
+    $q("#dcL").innerHTML=hits.map(k=>`<button class="dcK" data-k="${esc(k)}">${esc(k)}</button>`).join("")||`<div class="small muted">찾는 낱말이 없습니다</div>`;
+    $q("#dcL").querySelectorAll(".dcK").forEach(b=>b.onclick=()=>{$q("#dcL").querySelectorAll(".dcK").forEach(x=>x.classList.toggle("on",x===b));const v=$q("#dcV");v.innerHTML=`<h3>${esc(b.dataset.k)}</h3><div class="esTx">${trHTML(EAS[b.dataset.k])}</div>`;trBar(v,EAS[b.dataset.k],"easton|"+b.dataset.k,b.dataset.k)})};
+  modal("성경 사전 (이스턴)",`<div class="ilBar"><input id="dcQ" placeholder="한글 이름(예: 베냐민) 또는 영어 낱말(예: Ark, Baptism)" value="${esc(q)}"></div><div class="dcWrap"><div class="dcL" id="dcL"></div><div class="dcV" id="dcV"><p class="small muted">왼쪽에서 낱말을 고르세요. 이스턴 성경 사전(1897, 퍼블릭 도메인) 약 4천 항목 — ‘한글로 보기’로 번역해 읽을 수 있습니다.</p></div></div>`,`<button class="btn primary" data-close>닫기</button>`,()=>{
+    document.querySelector(".scrim .modal").classList.add("wideModal");$q("#dcQ").oninput=e=>{q=e.target.value.trim();draw()};draw()})}
 /* ---------- 새찬송가 악보 묶음 ---------- */
 function openHsImport(){const n=hsCount();
   modal("새찬송가 악보 넣기",`<p>장 번호로 이름 붙은 악보 그림(예: <b>001.jpg ~ 645.jpg</b>)을 한 번 넣어 두면, 예배 순서에서 찬송 장수를 고를 때 악보가 저절로 붙고 원고 보기·인쇄에서 함께 넘겨 봅니다.</p>
@@ -350,7 +388,8 @@ const VC=()=>ls.get("sw.vocab",[])||[];
 function vocabLog(){if(!ST.word)return;const L=VC();const i=L.findIndex(x=>x.s===ST.word);const now=Date.now();const r=selRange&&selRange();const where=r?ref(r.b,r.c,r.v1,r.v2):ref(ST.book,ST.ch,1,1).replace(/:1$/,"장");
   if(i>=0){L[i].at=now;L[i].n=(L[i].n||1)+1;L[i].where=where;L.unshift(L.splice(i,1)[0])}else L.unshift({s:ST.word,at:now,n:1,where,star:0});ls.set("sw.vocab",L.filter(x=>x.star).concat(L.filter(x=>!x.star)).slice(0,400))}
 function lexOf(s){const L=s[0],n=+s.slice(1);const e=(L==="H"?LEX.H:LEX.G)||{};return e[n]||null}
-const _rs=window.renderStudy;if(typeof _rs==="function"){window.renderStudy=function(){const r=_rs.apply(this,arguments);try{if(ST.tab==="orig"&&ST.word){vocabLog();if(LEXKO)koBox();else lexKo().then(koBox);const B=$q("#sbody"),it=VC().find(x=>x.s===ST.word);if(B&&!B.querySelector(".vcStar")){const b=document.createElement("button");b.className="btn sm vcStar"+(it&&it.star?" on":"");b.textContent=it&&it.star?"★ 단어장에 있음":"☆ 단어장에 담기";b.onclick=()=>{const L=VC();const x=L.find(y=>y.s===ST.word);if(x){x.star=x.star?0:1;ls.set("sw.vocab",L)}b.classList.toggle("on");b.textContent=x&&x.star?"★ 단어장에 있음":"☆ 단어장에 담기";toast(x&&x.star?"단어장에 담았습니다":"단어장에서 뺐습니다",1000)};B.insertBefore(b,B.firstChild)}}}catch(e){}return r}}
+const _rs=window.renderStudy;if(typeof _rs==="function"){window.renderStudy=function(){const r=_rs.apply(this,arguments);try{if(ST.tab==="cmt"){const B=$q("#sbody"),c=B&&B.querySelector(".cmt");if(c&&ST.cmtRef)trBar(B,c.innerHTML,"cmt|"+ST.cmt+"|"+ST.book+"."+ST.ch+"."+(ST.cmtIdx||0),ST.cmt)}
+      if(ST.tab==="orig"&&ST.word){vocabLog();if(LEXKO)koBox();else lexKo().then(koBox);(window.LXMAP?LXMAP.loadGeo():Promise.resolve(null)).then(g=>{const B=$q("#sbody");if(g&&g.ES&&B&&ST.tab==="orig")eastonInto(B,g.ES[ST.word.replace(/^([HG])0*/,"$1")])});const B=$q("#sbody"),it=VC().find(x=>x.s===ST.word);if(B&&!B.querySelector(".vcStar")){const b=document.createElement("button");b.className="btn sm vcStar"+(it&&it.star?" on":"");b.textContent=it&&it.star?"★ 단어장에 있음":"☆ 단어장에 담기";b.onclick=()=>{const L=VC();const x=L.find(y=>y.s===ST.word);if(x){x.star=x.star?0:1;ls.set("sw.vocab",L)}b.classList.toggle("on");b.textContent=x&&x.star?"★ 단어장에 있음":"☆ 단어장에 담기";toast(x&&x.star?"단어장에 담았습니다":"단어장에서 뺐습니다",1000)};B.insertBefore(b,B.firstChild)}}}catch(e){}return r}}
 function openVocab(){lexKo();let tab="star",q="";const draw=()=>{let L=VC();if(tab==="star")L=L.filter(x=>x.star);if(q)L=L.filter(x=>{const d=lexOf(x.s);return x.s.toLowerCase().includes(q.toLowerCase())||(d&&(d.join(" ").toLowerCase().includes(q.toLowerCase())))});
     $q("#vcL").innerHTML=L.length?L.map(x=>{const d=lexOf(x.s)||[];return `<div class="vcIt"><span class="vcS">${x.s}</span><span class="vcW ${x.s[0]==="H"?"heb":"grk"}">${esc(d[0]||"")}</span><span class="vcX">${esc((LEXKO&&Array.isArray(LEXKO[x.s])&&LEXKO[x.s][1])||d[1]||"")}</span><span class="vcG">${esc(cut((LEXKO&&(Array.isArray(LEXKO[x.s])?LEXKO[x.s][0]:LEXKO[x.s]))||[d[3],d[4]].filter(Boolean).join(" · "),70))}</span><span class="vcN">${esc(x.where||"")}${x.n>1?` · ${x.n}번`:""}</span><button class="iconbtn" data-st="${x.s}" title="별표">${x.star?"★":"☆"}</button><button class="btn sm" data-op="${x.s}">보기</button></div>`}).join(""):`<div class="empty" style="padding:30px">${tab==="star"?"별표한 단어가 없습니다. 원어 탭에서 ‘☆ 단어장에 담기’를 누르세요.":"아직 본 단어가 없습니다."}</div>`;
     $q("#vcL").querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const L2=VC();const x=L2.find(y=>y.s===b.dataset.st);x.star=x.star?0:1;ls.set("sw.vocab",L2);draw()});
@@ -366,5 +405,5 @@ function refillPassage(){try{const p=SER&&SER.passage;if(p&&p.text&&p.text.lengt
 const _ls=window.loadSermon;if(typeof _ls==="function"){window.loadSermon=function(){const r=_ls.apply(this,arguments);setTimeout(refillPassage,300);return r}}
 function boot(){if(typeof LIST==="undefined"||!$q("#moreMenu")){setTimeout(boot,300);return}addMenu();abLoad();setTimeout(refillPassage,2500);setTimeout(()=>{if(!LIST.some(m=>(m.chars||0)>0))openTour(false);else ls.set("sw.tour",1);backupBanner()},1500)}
 boot();
-window.LXT={fwin,openHsImport,openCmd,openIllus,openHistory,openShare,openSlides,openAfter,openVocab,openVnotes,openAutoBak,openTour,jumpTo,parseRefAny};
+window.LXT={eastonInto,trBar,openDict,fwin,openHsImport,openCmd,openIllus,openHistory,openShare,openSlides,openAfter,openVocab,openVnotes,openAutoBak,openTour,jumpTo,parseRefAny};
 })();

@@ -12,12 +12,15 @@ function loadLeaflet(){if(window.L)return Promise.resolve();if(LF_P)return LF_P;
   return LF_P.then(()=>fetch("vendor/levant-land.json").then(r=>r.json()).then(j=>LAND=j).catch(()=>{}))}
 const vint=(b,c,v)=>b*1000000+c*1000+v;
 const refStr=n=>{const b=Math.floor(n/1e6),c=Math.floor(n/1e3)%1000,v=n%1000;return ref(b,c,v,v)};
-function pickPlace(strong,b,c,v){const L=(GEO.S[norm(strong)]||[]);if(!L.length)return null;if(L.length===1)return L[0];const x=vint(b,c,v);
-  let best=L[0],bd=1e12;for(const i of L){const r=GEO.P[i][8];if(r.includes(x))return i;for(const y of r){const d=Math.abs(y-x);if(d<bd){bd=d;best=i}}}return best}
-function pickPerson(strong,b,c,v){const L=(GEO.RS[norm(strong)]||[]);if(!L.length)return null;if(L.length===1)return L[0];const x=vint(b,c,v);
-  for(const i of L){if(GEO.R[i][2].includes(x))return i}let best=L[0],bd=1e12;for(const i of L)for(const y of GEO.R[i][2]){const d=Math.abs(y-x);if(d<bd){bd=d;best=i}}return best}
+function pickPlace(strong,b,c,v){const L=(GEO.S[norm(strong)]||[]);if(!L.length)return null;const x=vint(b,c,v);
+  for(const i of L)if(GEO.P[i][8].includes(x))return i;
+  const simple=L.filter(i=>!/\s/.test(GEO.P[i][0]));if(simple.length!==1)return null;const r=GEO.P[simple[0]][8];
+  return r.some(y=>Math.floor(y/1e6)===b)?simple[0]:null}
+function pickPerson(strong,b,c,v){const L=(GEO.RS[norm(strong)]||[]);if(!L.length)return null;const x=vint(b,c,v);
+  for(const i of L){if(GEO.R[i][2].includes(x))return i}
+  if(L.length===1&&(!GEO.R[L[0]][2].length||GEO.R[L[0]][2].some(y=>Math.floor(y/1e6)===b)))return L[0];return null}
 const isPlace=s=>GEO&&GEO.S[norm(s)],isPerson=s=>GEO&&GEO.RS[norm(s)];
-function markNames(){if(!GEO)return;document.querySelectorAll("#left .w[data-s]").forEach(w=>{const s=w.dataset.s;w.classList.toggle("plc",!!isPlace(s));w.classList.toggle("prs",!isPlace(s)&&!!isPerson(s))})}
+function markNames(){if(!GEO)return;document.querySelectorAll("#left .w[data-s]").forEach(w=>{const s=w.dataset.s;const vv=w.closest("[data-v]");const v=vv?+vv.dataset.v:1;const pl=isPlace(s)&&pickPlace(s,ST.book,ST.ch,v)!=null;w.classList.toggle("plc",!!pl);const pr=!pl&&isPerson(s)&&(()=>{const r=pickPerson(s,ST.book,ST.ch,v);return r!=null&&GEO.R[r][3].some(x=>GEO.E[x][2].length)})();w.classList.toggle("prs",!!pr)})}
 
 /* ---------- 창 ---------- */
 function win(title){let w=$q("#mapWin");if(w){w.querySelector(".fwh b").textContent=title;return w}
@@ -54,7 +57,7 @@ async function showPlace(i,keepView){const p=GEO&&GEO.P[i];if(!p)return;await en
    ${who.length?`<div class="mpL">이곳에 온 사람</div><div class="mpChips">${who.map(r=>`<button class="chip" data-pr="${r}">${esc(GEO.R[r][1])}</button>`).join("")}</div>`:""}
    <div class="mpL">성경에 나오는 곳 (${refs.length}절)</div><div class="mpRefs">${refs.slice(0,24).map(n=>`<span class="mpEv" data-v="${n}">${esc(refStr(n))}</span>`).join("")}${refs.length>24?`<span class="small muted">외 ${refs.length-24}절</span>`:""}</div>
    <div class="mpFoot"><a class="linkbtn" href="https://www.google.com/maps/@${p[2]},${p[3]},12z" target="_blank" rel="noopener">구글 지도에서 크게 보기 ↗</a></div>`;
-  bindEv($q("#mapInfo"))}
+  bindEv($q("#mapInfo"));if(p[10])LXT.eastonInto($q("#mapInfo"),p[10])}
 async function showPerson(r){const P=GEO&&GEO.R[r];if(!P)return;await ensureMap("지도 · "+P[1]+"의 발자취");
   const evs=P[3].filter(e=>GEO.E[e][2].length);const pts=[];let k=0;const seen=new Map();
   const many=new Set(evs.map(e=>GEO.E[e][2][0])).size>10;evs.forEach(e=>{const l=GEO.E[e][2][0];k++;if(!seen.has(l)){seen.set(l,k);const m=dot(l,many?"":GEO.P[l][1],k);if(many)m.bindTooltip(k+". "+GEO.P[l][1],{direction:"right",offset:[8,0],className:"mapLbl"})}pts.push([GEO.P[l][2],GEO.P[l][3]])});
@@ -62,7 +65,7 @@ async function showPerson(r){const P=GEO&&GEO.R[r];if(!P)return;await ensureMap(
   if(pts.length)fitPts(pts,.2);
   $q("#mapInfo").innerHTML=`<div class="mpH"><b>${esc(P[1])}</b><span class="en">${esc(P[0])}</span><span class="ty">인물</span></div>
    ${P[3].length?`<div class="mpL">생애의 사건 (지도 번호 순서)</div>${(()=>{let n=0;return P[3].map(e=>{const has=GEO.E[e][2].length;if(has)n++;return evRow(e,has?n:"")}).join("")})()}`:`<div class="small muted">연결된 사건 자료가 없습니다.</div>`}`;
-  bindEv($q("#mapInfo"))}
+  bindEv($q("#mapInfo"));if(P[4])LXT.eastonInto($q("#mapInfo"),P[4])}
 async function chapterMap(){await loadGeo();const toks=[...document.querySelectorAll("#left .w[data-s]")];const found=new Map();
   toks.forEach(w=>{if(!isPlace(w.dataset.s))return;const vv=w.closest("[data-v]");const v=vv?+vv.dataset.v:1;const i=pickPlace(w.dataset.s,ST.book,ST.ch,v);if(i!=null&&!found.has(i))found.set(i,v)});
   await ensureMap(`지도 · ${BOOKS[ST.book-1][0]} ${ST.ch}장의 지명`);

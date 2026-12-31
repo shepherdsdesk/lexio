@@ -31,3 +31,7 @@
 - 지도 라이브러리: Leaflet 1.9 — BSD 2-Clause
 - 오프라인 윤곽: Natural Earth (world-atlas) — 퍼블릭 도메인
 - 바탕 지도 타일: © OpenStreetMap 기여자, ODbL
+
+## 주석·사전 (app/bible/*.cdb, app/easton.json)
+- 강단 주석 The Pulpit Commentary (1880~1919), 강해자 성경 The Expositor's Bible (1887~1896) — 퍼블릭 도메인
+- 이스턴 성경 사전 Easton's Bible Dictionary (1897) — 퍼블릭 도메인 (Theographic 정리본에서 가져옴)
