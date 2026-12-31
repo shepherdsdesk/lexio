@@ -500,12 +500,33 @@ body.focusMode .footer .credit,body.focusMode .footer #fNew{display:none}
 .cgr .vn{font-size:11px;color:var(--gold);padding-top:3px}
 .cgr>div{font-size:calc(var(--readSize) * .86);line-height:1.7;min-width:0}
 .cgr.sel{background:color-mix(in srgb,var(--accent) 8%,transparent)}
-.mmModal{width:min(1240px,96vw)!important;max-width:none!important}
-.mmWrap{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:10px;background:#fffdf8}
-.mmWrap svg{display:block;width:100%;height:auto;min-width:760px}
+.mmModal{width:min(1400px,97vw)!important;max-width:none!important;height:92vh;max-height:92vh!important}
+.mmModal .mbody{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow:hidden}
+.mmBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mmBar .sp{flex:1}
+.mmZoom{display:flex;align-items:center;gap:2px}.mmZoom .linkbtn{min-width:70px;text-align:center;font-size:12.5px}
+#mmEd.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.mmBody{display:grid;grid-template-columns:1fr;gap:12px;flex:1;min-height:0}
+.mmBody.editing{grid-template-columns:1fr 300px}
+.mmWrap{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#fffdf8;min-height:0;display:flex;align-items:center;justify-content:center}
+.mmWrap.zoomed{overflow:auto;display:block}
+.mmWrap svg{display:block;max-width:none}
 .mmWrap .mmB:hover rect{fill:#eef2ff}
-.mmLeg{display:flex;align-items:center;gap:14px;margin-top:10px;font-size:12.5px;flex-wrap:wrap}.mmLeg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.mmLeg .sp{flex:1}
-@media print{#printArea .pmm svg{width:100%;height:auto}}
+.mmSide{display:none;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;background:var(--panel);min-height:0}
+.mmBody.editing .mmSide{display:block}
+.mmsH{font-weight:700;margin-bottom:10px;color:var(--accent)}
+.mmsL{display:block;font-size:12.5px;color:var(--ink2);margin:10px 0 4px}
+.mmsL input{display:block;width:100%;margin-top:4px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;background:var(--paper);font-size:14px}
+.mmLv{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.mmLr{display:grid;grid-template-columns:18px 1fr 24px 24px;gap:6px;align-items:center}
+.mmLr input{min-width:0;border:1px solid var(--line2);border-radius:7px;padding:6px 8px;background:var(--paper);font-size:13px}
+.mmK{width:14px;height:14px;border-radius:50%;border:none;cursor:pointer;padding:0}
+.mmUp,.mmX{border:none;background:none;color:var(--ink3);cursor:pointer;font-size:13px;padding:0;height:24px}.mmX:hover{color:var(--bad)}.mmUp:hover{color:var(--accent)}
+.mmsChk{display:flex;align-items:center;gap:8px;font-size:13px;margin:12px 0}
+.mmsF{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.btn.sm{padding:5px 12px;font-size:12.5px}
+.mmLeg{display:flex;align-items:center;gap:14px;font-size:12.5px;flex-wrap:wrap}.mmLeg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.mmLeg .sp{flex:1}
+@media (max-width:900px){.mmBody.editing{grid-template-columns:1fr;grid-template-rows:1fr auto}.mmBody.editing .mmSide{max-height:42vh}}
+@media print{#printArea .pmm svg{width:100%;height:auto;max-height:100vh}}
 .prSub{margin:-4px 0 6px 14px;padding-left:12px;border-left:2px solid var(--line2)}.prSub .setrow{padding:8px 0}
 .cm-g{color:#017000}.cm-o{color:#e06700}.cm-r{color:#c62828}.cm-b{color:#1e5bb8}.cm-m{color:#8a8a8a}
 body.night .cm-g{color:#7fd88a}body.night .cm-o{color:#ffad5c}body.night .cm-r{color:#ff8a80}body.night .cm-b{color:#8ab4ff}body.night .cm-m{color:#9a9a9a}
@@ -1797,7 +1818,7 @@ function bindStudyGrip(){
 /* ============ 시작 ============ */
 
 /* ================= 렉시오 1.4 — 기본 성경 · 자료실 · 관주 · 오프라인 ================= */
-const LX_VERSION="1.4.46";
+const LX_VERSION="1.4.47";
 const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const bookNo=id=>USFM.indexOf(String(id||"").toUpperCase())+1;
 const HAO="https://bible.helloao.org";
@@ -2288,7 +2309,7 @@ async function pulpitHymns(el){
 }
 
 // 새 버전 안내 (웹)
-const NEWS={"1.4.46":["<b>화면 배치</b> — 위쪽 ‘▦ 화면 배치’에서 연구 중심·균형·작성 중심·원고만을 고르고, 원고와 성경의 좌우를 바꿀 수 있습니다","대조에서 번역본을 <b>나란히</b> 네 개까지 볼 수 있습니다","<b>설교 마인드맵</b> — 제목을 가운데, 블록과 핵심 문장·예화·강조를 가지로 펼쳐 보고 그림으로 저장·인쇄합니다"],"1.4.45":["AI 회사 서버가 붐빌 때(503) 저절로 몇 번 다시 해 보고, 그래도 안 되면 다른 Gemini 모델로 대신 답하게 했습니다"],"1.4.44":["인쇄·PDF에서 <b>악보를 깔끔하게</b> — 맨 뒤에 모으기, 한 쪽·반 쪽·원고 폭 크기, 흑백으로 선명하게 하고 여백을 잘라 냅니다"],"1.4.43":["기호 패널에 <b>강조 색</b> 다섯 가지 — 본문·인용(초록) · 강조(주황) · 핵심 문장(빨강) · 예화(파랑) · 줄일 곳(회색). 원고 보기·인쇄·워드에서는 기호 없이 색만 남습니다"],"1.4.40":["기본 성경이 <b>개역한글S</b>(원어 연결)로 바뀌었습니다 — 본문의 단어를 누르면 바로 히브리어·헬라어 원어가 열립니다"],"1.4.39":["원고를 쓰는 칸 안에서도 〔자막〕은 <b>초록</b>, 《강조》는 <b>주황</b>, 【작업 표시】는 금색 글씨로 보입니다"],"1.4.38":["<b>오늘의 양식 보기</b>가 떠 있는 창으로 열립니다 — 원고를 쓰면서 옆에 두고 보고, 끌어서 옮기거나 크기를 바꿀 수 있습니다","자막은 초록, 강조는 주황 단추로 바꿨습니다","글을 골랐을 때 뜨는 작은 메뉴의 글씨를 또렷하게 고쳤습니다"],"1.4.37":["<b>리허설</b> — 위쪽 ‘리허설’을 누르면 쓰던 설교가 3D 본당 화면에 뜹니다. 회중을 바라보며 실제처럼 연습할 수 있습니다","원고가 목소리를 따라 한 문장씩 넘어갑니다. 크롬에서 마이크를 허용해 주세요. 소리를 글로 바꾸려고 크롬이 구글 서버로 보냅니다","설교 시간은 분이나 끝나는 시각으로 정하고, 마치면 대목별 시간과 말 속도, 되풀이한 말을 보여 줍니다","‘회중 둘러보기 → 내 시선’을 고르면 카메라가 고개 방향을 읽어 화면이 따라 움직입니다. 영상은 이 기기 안에서만 씁니다"],"1.4.35":["<b>매일의 묵상</b> 원고 틀 — 본문과 자막을 넣고, 자막 색이 표시된 워드 파일로 만들어 본인 메일로 보냅니다. 촬영표의 ‘매일의 묵상 작성하기’와 이어집니다"],"1.4.34":["<b>내 종류</b> — ‘어떤 설교인가요?’에서 자주 하는 설교를 종류로 만들어 둡니다. 예배 자리·설교 시간·기본 구조(내 구조 포함)를 미리 정해 두면 고르기만 하면 됩니다"],"1.4.33":["<b>내 구조</b> — 설교의 뼈대를 직접 만들어 저장합니다. 블록 이름·안내 글·순서를 정하고, 설교 종류마다 추천(★)으로 걸어 둘 수 있습니다"],"1.4.32":["왼쪽 위 이름 옆에 원어 <b>Lectio</b>(라틴어 ‘읽기’)를 넣었습니다"],"1.4.31":["<b>내보내기</b>가 넓어졌습니다 — 워드(.docx, 한글에서도 열림) · PDF · 구글 문서 · 인쇄를 한눈에 고릅니다"],"1.4.30":["렉시오 <b>새 로고</b> — 깊은 남색 위에 펼친 말씀과 금빛 등불. 홈 화면 아이콘을 새로 보시려면 지우고 다시 설치해 주세요"],"1.4.29":["<b>인쇄</b> — ⋯ 메뉴나 ⌘P로 설교 원고를 종이로 뽑습니다. 강단용 큰 글씨, 오른쪽 메모 여백, 예배 순서와 찬송 악보까지 넣을 수 있고 PDF로도 저장됩니다"],"1.4.28":["메모·기호 패널을 열거나 창 크기·글꼴을 바꾸면 원고 칸 아래가 잘리던 문제를 고쳤습니다","메모 탭의 숫자를 작은 점으로 바꿨습니다 — 이 설교에 메모가 있다는 표시입니다"],"1.4.27":["<b>글꼴 짝</b> — 설정 › 화면에서 기본·따뜻한·익숙한·단정한·또렷한 다섯 가지 중 고르면 원고 글꼴과 화면 글꼴이 어울리게 한 번에 바뀝니다"],"1.4.26":["창·메뉴·옆 패널·알림이 부드럽게 열리고 닫힙니다","흐린 안내 글씨를 조금 더 진하게 해서 읽기 쉽게 했습니다","키보드로 움직일 때 지금 고른 곳이 테두리로 보입니다"],"1.4.25":["오른쪽 <b>메모 · 기호</b> 탭을 한 묶음으로 정리했습니다 — 패널을 열어도 탭이 옆에 남아 바로 바꿔 볼 수 있고, 다시 누르면 닫힙니다","원고 위 설교 정보 줄(종류·구조·블록 순서·구조·폭)을 단정하게 바꿨습니다"],"1.4.24":["오른쪽 기호·메모 패널이 빈 칸으로 남지 않게 고쳤습니다 — 키보드 Esc로도 닫힙니다"],"1.4.23":["기호 패널을 열면 오른쪽이 빈 칸으로 덮이던 문제를 고쳤습니다"],"1.4.22":["화면을 정리했습니다 — 위쪽 단추는 <b>설교 목록 · 설교 원고 보기 · 자료실 · ⋯</b>만 남기고, 내보내기·설정·설치는 <b>⋯</b> 안으로 옮겼습니다","설교 정보(본문·날짜·예배·순서·중심 메시지)를 한 줄로 <b>접을 수</b> 있습니다","작성 단계에서는 단계 막대를 숨기고 ‘블록 순서 · 구조 바꾸기’ 단추로 대신합니다","설정 창을 <b>화면 · 글쓰기 · 예배 순서 · 성경 자료 · 백업·정보</b> 칸으로 나눴습니다"],"1.4.21":["<b>연구 메모</b>가 원고 위에서 빠져 오른쪽 <b>메모</b> 탭으로 옮겨졌습니다 — 원고를 쓰면서 옆에 펼쳐 두고 보거나 적을 수 있습니다"],"1.4.20":["<b>예배 순서 틀</b> — 금요예배·새벽기도처럼 자주 쓰는 순서를 이름 붙여 저장하고, 예배 순서의 <b>틀</b> 단추로 한 번에 불러옵니다. ☆를 누르면 새 설교가 그 틀로 시작합니다"],"1.4.19":["설교 본문을 정하면 예배 순서에 <b>본문</b>이 설교 바로 앞에 저절로 들어갑니다 — 찬양 다음 등 원하는 자리로 옮길 수 있고, 원고 보기에서 본문 말씀이 그 자리에 나옵니다"],"1.4.18":["<b>새찬송가 악보 묶음</b>을 한 번 넣어 두면, 찬송 장수만 골라도 악보가 저절로 붙고 설교 원고 보기에서 함께 넘겨 봅니다 (찬송 넣기 창 › 새찬송가 악보 묶음 넣기)"],"1.4.17":["종이 넘김을 실제 책장처럼 바꿨습니다 — 오른쪽 아래 모서리부터 말려 올라가며 넘어갑니다"],"1.4.16":["아이패드 사파리에서 종이 넘김 효과가 나오지 않던 문제를 고쳤습니다"],"1.4.15":["아이패드의 ‘동작 줄이기’가 켜져 있어도 종이 넘김 효과가 나오게 했습니다","화면 맨 아래에 지금 버전 번호가 보입니다"],"1.4.14":["페이지 보기에서 <b>종이를 넘기듯</b> 자연스럽게 넘어갑니다 — 아래 오른쪽 ‘넘김’ 단추로 종이·밀기·없음을 고를 수 있습니다"],"1.4.13":["설교 원고 보기에서 <b>페이지</b> 단추를 누르면 한 쪽씩 넘겨 봅니다 — 화면 오른쪽·왼쪽을 누르거나 밀어서 넘기고, 블루투스 페이지 넘김 페달·키보드 화살표도 됩니다"],"1.4.12":["<b>예배 순서</b>를 직접 정합니다 — 찬송·교독문·성경 봉독·사도신경·대표기도·헌금·광고·축도 등을 넣고 <b>순서 바꾸기</b>에서 끌어서 옮기세요","교독문은 번호와 문안을 한 번 적어 두면 다음에는 번호만 넣어도 채워집니다"],"1.4.11":["설교 본문을 정하면 원고 쓰는 화면 위에 <b>본문 말씀</b>이 나옵니다 — 번역본을 고르고 접었다 펼 수 있습니다","<b>설교 원고 보기</b>에도 본문 말씀이 제목 아래 나옵니다"],"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
+const NEWS={"1.4.47":["<b>마인드맵 종류</b> — 양쪽 펼침·오른쪽 가지·위에서 아래·흐름 가운데 고릅니다","마인드맵이 화면에 꼭 맞게 보이고, ＋/− 로 크게 볼 수 있습니다","<b>가지 고치기</b> — 가지 이름, 잎(문장·색·순서)을 고치고, 가지를 숨기거나 새로 더합니다"],"1.4.46":["<b>화면 배치</b> — 위쪽 ‘▦ 화면 배치’에서 연구 중심·균형·작성 중심·원고만을 고르고, 원고와 성경의 좌우를 바꿀 수 있습니다","대조에서 번역본을 <b>나란히</b> 네 개까지 볼 수 있습니다","<b>설교 마인드맵</b> — 제목을 가운데, 블록과 핵심 문장·예화·강조를 가지로 펼쳐 보고 그림으로 저장·인쇄합니다"],"1.4.45":["AI 회사 서버가 붐빌 때(503) 저절로 몇 번 다시 해 보고, 그래도 안 되면 다른 Gemini 모델로 대신 답하게 했습니다"],"1.4.44":["인쇄·PDF에서 <b>악보를 깔끔하게</b> — 맨 뒤에 모으기, 한 쪽·반 쪽·원고 폭 크기, 흑백으로 선명하게 하고 여백을 잘라 냅니다"],"1.4.43":["기호 패널에 <b>강조 색</b> 다섯 가지 — 본문·인용(초록) · 강조(주황) · 핵심 문장(빨강) · 예화(파랑) · 줄일 곳(회색). 원고 보기·인쇄·워드에서는 기호 없이 색만 남습니다"],"1.4.40":["기본 성경이 <b>개역한글S</b>(원어 연결)로 바뀌었습니다 — 본문의 단어를 누르면 바로 히브리어·헬라어 원어가 열립니다"],"1.4.39":["원고를 쓰는 칸 안에서도 〔자막〕은 <b>초록</b>, 《강조》는 <b>주황</b>, 【작업 표시】는 금색 글씨로 보입니다"],"1.4.38":["<b>오늘의 양식 보기</b>가 떠 있는 창으로 열립니다 — 원고를 쓰면서 옆에 두고 보고, 끌어서 옮기거나 크기를 바꿀 수 있습니다","자막은 초록, 강조는 주황 단추로 바꿨습니다","글을 골랐을 때 뜨는 작은 메뉴의 글씨를 또렷하게 고쳤습니다"],"1.4.37":["<b>리허설</b> — 위쪽 ‘리허설’을 누르면 쓰던 설교가 3D 본당 화면에 뜹니다. 회중을 바라보며 실제처럼 연습할 수 있습니다","원고가 목소리를 따라 한 문장씩 넘어갑니다. 크롬에서 마이크를 허용해 주세요. 소리를 글로 바꾸려고 크롬이 구글 서버로 보냅니다","설교 시간은 분이나 끝나는 시각으로 정하고, 마치면 대목별 시간과 말 속도, 되풀이한 말을 보여 줍니다","‘회중 둘러보기 → 내 시선’을 고르면 카메라가 고개 방향을 읽어 화면이 따라 움직입니다. 영상은 이 기기 안에서만 씁니다"],"1.4.35":["<b>매일의 묵상</b> 원고 틀 — 본문과 자막을 넣고, 자막 색이 표시된 워드 파일로 만들어 본인 메일로 보냅니다. 촬영표의 ‘매일의 묵상 작성하기’와 이어집니다"],"1.4.34":["<b>내 종류</b> — ‘어떤 설교인가요?’에서 자주 하는 설교를 종류로 만들어 둡니다. 예배 자리·설교 시간·기본 구조(내 구조 포함)를 미리 정해 두면 고르기만 하면 됩니다"],"1.4.33":["<b>내 구조</b> — 설교의 뼈대를 직접 만들어 저장합니다. 블록 이름·안내 글·순서를 정하고, 설교 종류마다 추천(★)으로 걸어 둘 수 있습니다"],"1.4.32":["왼쪽 위 이름 옆에 원어 <b>Lectio</b>(라틴어 ‘읽기’)를 넣었습니다"],"1.4.31":["<b>내보내기</b>가 넓어졌습니다 — 워드(.docx, 한글에서도 열림) · PDF · 구글 문서 · 인쇄를 한눈에 고릅니다"],"1.4.30":["렉시오 <b>새 로고</b> — 깊은 남색 위에 펼친 말씀과 금빛 등불. 홈 화면 아이콘을 새로 보시려면 지우고 다시 설치해 주세요"],"1.4.29":["<b>인쇄</b> — ⋯ 메뉴나 ⌘P로 설교 원고를 종이로 뽑습니다. 강단용 큰 글씨, 오른쪽 메모 여백, 예배 순서와 찬송 악보까지 넣을 수 있고 PDF로도 저장됩니다"],"1.4.28":["메모·기호 패널을 열거나 창 크기·글꼴을 바꾸면 원고 칸 아래가 잘리던 문제를 고쳤습니다","메모 탭의 숫자를 작은 점으로 바꿨습니다 — 이 설교에 메모가 있다는 표시입니다"],"1.4.27":["<b>글꼴 짝</b> — 설정 › 화면에서 기본·따뜻한·익숙한·단정한·또렷한 다섯 가지 중 고르면 원고 글꼴과 화면 글꼴이 어울리게 한 번에 바뀝니다"],"1.4.26":["창·메뉴·옆 패널·알림이 부드럽게 열리고 닫힙니다","흐린 안내 글씨를 조금 더 진하게 해서 읽기 쉽게 했습니다","키보드로 움직일 때 지금 고른 곳이 테두리로 보입니다"],"1.4.25":["오른쪽 <b>메모 · 기호</b> 탭을 한 묶음으로 정리했습니다 — 패널을 열어도 탭이 옆에 남아 바로 바꿔 볼 수 있고, 다시 누르면 닫힙니다","원고 위 설교 정보 줄(종류·구조·블록 순서·구조·폭)을 단정하게 바꿨습니다"],"1.4.24":["오른쪽 기호·메모 패널이 빈 칸으로 남지 않게 고쳤습니다 — 키보드 Esc로도 닫힙니다"],"1.4.23":["기호 패널을 열면 오른쪽이 빈 칸으로 덮이던 문제를 고쳤습니다"],"1.4.22":["화면을 정리했습니다 — 위쪽 단추는 <b>설교 목록 · 설교 원고 보기 · 자료실 · ⋯</b>만 남기고, 내보내기·설정·설치는 <b>⋯</b> 안으로 옮겼습니다","설교 정보(본문·날짜·예배·순서·중심 메시지)를 한 줄로 <b>접을 수</b> 있습니다","작성 단계에서는 단계 막대를 숨기고 ‘블록 순서 · 구조 바꾸기’ 단추로 대신합니다","설정 창을 <b>화면 · 글쓰기 · 예배 순서 · 성경 자료 · 백업·정보</b> 칸으로 나눴습니다"],"1.4.21":["<b>연구 메모</b>가 원고 위에서 빠져 오른쪽 <b>메모</b> 탭으로 옮겨졌습니다 — 원고를 쓰면서 옆에 펼쳐 두고 보거나 적을 수 있습니다"],"1.4.20":["<b>예배 순서 틀</b> — 금요예배·새벽기도처럼 자주 쓰는 순서를 이름 붙여 저장하고, 예배 순서의 <b>틀</b> 단추로 한 번에 불러옵니다. ☆를 누르면 새 설교가 그 틀로 시작합니다"],"1.4.19":["설교 본문을 정하면 예배 순서에 <b>본문</b>이 설교 바로 앞에 저절로 들어갑니다 — 찬양 다음 등 원하는 자리로 옮길 수 있고, 원고 보기에서 본문 말씀이 그 자리에 나옵니다"],"1.4.18":["<b>새찬송가 악보 묶음</b>을 한 번 넣어 두면, 찬송 장수만 골라도 악보가 저절로 붙고 설교 원고 보기에서 함께 넘겨 봅니다 (찬송 넣기 창 › 새찬송가 악보 묶음 넣기)"],"1.4.17":["종이 넘김을 실제 책장처럼 바꿨습니다 — 오른쪽 아래 모서리부터 말려 올라가며 넘어갑니다"],"1.4.16":["아이패드 사파리에서 종이 넘김 효과가 나오지 않던 문제를 고쳤습니다"],"1.4.15":["아이패드의 ‘동작 줄이기’가 켜져 있어도 종이 넘김 효과가 나오게 했습니다","화면 맨 아래에 지금 버전 번호가 보입니다"],"1.4.14":["페이지 보기에서 <b>종이를 넘기듯</b> 자연스럽게 넘어갑니다 — 아래 오른쪽 ‘넘김’ 단추로 종이·밀기·없음을 고를 수 있습니다"],"1.4.13":["설교 원고 보기에서 <b>페이지</b> 단추를 누르면 한 쪽씩 넘겨 봅니다 — 화면 오른쪽·왼쪽을 누르거나 밀어서 넘기고, 블루투스 페이지 넘김 페달·키보드 화살표도 됩니다"],"1.4.12":["<b>예배 순서</b>를 직접 정합니다 — 찬송·교독문·성경 봉독·사도신경·대표기도·헌금·광고·축도 등을 넣고 <b>순서 바꾸기</b>에서 끌어서 옮기세요","교독문은 번호와 문안을 한 번 적어 두면 다음에는 번호만 넣어도 채워집니다"],"1.4.11":["설교 본문을 정하면 원고 쓰는 화면 위에 <b>본문 말씀</b>이 나옵니다 — 번역본을 고르고 접었다 펼 수 있습니다","<b>설교 원고 보기</b>에도 본문 말씀이 제목 아래 나옵니다"],"1.4.10":["설교 원고 보기의 <b>흐림</b> 단추를 누르면 흐려지는 <b>범위</b>와 <b>진하기</b>를 정할 수 있습니다"],"1.4.9":["<b>전체 백업</b> — 설교와 함께 넣어 둔 성경 번역본·주석, 찬송가 가사·악보, 설정까지 파일 하나로 백업합니다 (내보내기 → 전체 백업)","맥에서 만든 백업을 아이패드에서 <b>불러오면 합쳐집니다</b> — 같은 설교는 더 나중에 고친 쪽이 남습니다"],"1.4.8":["위쪽에 <b>설치</b> 단추가 생겼습니다 — 눌러서 앱처럼 설치하면 단추는 사라집니다"],"1.4.7":["찬송이 <b>부르는 때</b>에 맞는 자리에 나옵니다 — 설교 전 찬송은 원고 앞, 설교 후·결단 찬송은 원고 뒤 (원고 보기·내보내기 모두)"],"1.4.6":["기호에 <b>작업 표시</b> — 【나중에 · 】 【추가 · 】 【확인 · 】 를 넣고, 아래쪽 ‘다음 표시’로 찾아갑니다","설교 머리 <b>순서문</b>에서 사도신경·주기도문·축도를 켜고 끄면 원고 보기·내보내기에 들어갑니다 (설정에서 문안 고치기)"],"1.4.5":["설교마다 <b>찬송</b>을 넣습니다 — 장수·제목으로 찾고, 내 가사 파일을 넣으면 가사 한 구절로도 찾습니다","찬송에 <b>악보</b> 사진·PDF를 끌어다 놓으면 설교 원고 보기에서 함께 넘겨 봅니다","설교 원고 보기에서 위쪽이 은은하게 흐려져 읽는 줄에 눈이 갑니다 (‘흐림’ 단추로 끄고 켜기)"],
  "1.4.4":["기호를 넣을 때 원고가 끝으로 튀던 문제를 고쳤습니다"],
  "1.4.3":["원고에서 <b>/</b> 를 치면 약어·기호 목록, ‘요 3:16/’ 하면 본문 넣기","<b>집중</b> 모드 · 강단 표시 색 · 설정 › 글쓰기 도우미","오른쪽 <b>기호</b> 탭"]};
 function showNews(force){
@@ -2846,41 +2867,129 @@ function openLayoutPop(){
   $("#layReset").onclick=()=>{S.leftW=33.3;S.studyH=44;S.leftMode=0;S.swap=false;S.writeW=860;applySettings();P.remove()};
   setTimeout(()=>{const off=e=>{if(!e.target.closest("#layPop,#bLeft")){P.remove();document.removeEventListener("click",off)}};document.addEventListener("click",off)},0);
 }
-/* ================= 설교 마인드맵 (1.4.46) ================= */
-function mapLeaves(text){
-  const t=expandAbbr(text||"").replace(WORK_RE,"");const out=[];const cut=x=>{x=x.replace(/\s+/g," ").trim();return x.length>28?x.slice(0,27)+"…":x};
-  const pick=(re,k)=>{let m;while((m=re.exec(t))&&out.length<4)if(m[1].trim())out.push({k,t:cut(m[1])})};
-  pick(/⟦([^⟦⟧]+)⟧/g,"r");pick(/⦃([^⦃⦄]+)⦄/g,"b");pick(/《([^《》]+)》/g,"o");
-  if(!out.length){const f=t.replace(/〔[^〕]*〕/g,"").split(/(?<=[.?!。])\s+|\n+/).map(x=>x.trim()).filter(x=>x.length>4)[0];if(f)out.push({k:"n",t:cut(f)})}
-  return out.slice(0,4)}
-function mapSVG(){
-  const bl=SER.blocks.map((b,i)=>({i,t:(b.title||"블록").replace(/\s+/g," ").slice(0,18),L:mapLeaves(b.text)}));
-  const nR=Math.ceil(bl.length/2),R=bl.slice(0,nR),Lf=bl.slice(nR).reverse();
-  const W=1200,rowH=30,gap=22,hOf=b=>Math.max(1,b.L.length)*rowH+gap;
-  const sideH=a=>a.reduce((s,b)=>s+hOf(b),0);const H=Math.max(420,sideH(R),sideH(Lf))+120,cx=W/2,cy=H/2;
-  const tw=(t,fs)=>[...t].reduce((s,c)=>s+(/[ -~]/.test(c)?fs*.58:fs*1.02),0);
-  const C={r:"#c62828",b:"#1e5bb8",o:"#e06700",n:"#5d554b"};let g="",ln="";
-  const side=(arr,dir)=>{let y=cy-sideH(arr)/2;for(const b of arr){const h=hOf(b),by=y+h/2-gap/2,bx=cx+dir*250,bw=tw(b.t,15)+28;
-      ln+=`<path d="M${cx+dir*110},${cy} C${cx+dir*180},${cy} ${bx-dir*90},${by} ${bx-dir*bw/2},${by}" fill="none" stroke="#1e3a8a" stroke-opacity=".35" stroke-width="2.2"/>`;
-      g+=`<g class="mmB" data-i="${b.i}" style="cursor:pointer"><rect x="${bx-bw/2}" y="${by-17}" width="${bw}" height="34" rx="17" fill="#fff" stroke="#1e3a8a" stroke-width="1.6"/><text x="${bx}" y="${by+5}" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">${esc(b.t)}</text></g>`;
-      b.L.forEach((l,j)=>{const ly=y+j*rowH+rowH/2,lx=bx+dir*(bw/2+40);ln+=`<path d="M${bx+dir*bw/2},${by} C${bx+dir*(bw/2+20)},${by} ${lx-dir*20},${ly} ${lx},${ly}" fill="none" stroke="${C[l.k]}" stroke-opacity=".45" stroke-width="1.5"/>`;
-        g+=`<circle cx="${lx}" cy="${ly}" r="3.5" fill="${C[l.k]}"/><text x="${lx+dir*10}" y="${ly+5}" text-anchor="${dir>0?"start":"end"}" font-size="13.5" fill="${C[l.k]}" ${l.k==="r"?'font-weight="700"':""}>${esc(l.t)}</text>`});
-      y+=h}};
-  side(R,1);side(Lf,-1);
-  const title=(SER.title||"제목 없는 설교").slice(0,22),big=(SER.bigIdea||"").slice(0,34),tw0=Math.max(tw(title,19),tw(big,12.5))+44;
-  const ctr=`<rect x="${cx-tw0/2}" y="${cy-(big?36:24)}" width="${tw0}" height="${big?72:48}" rx="18" fill="#1e3a8a"/><text x="${cx}" y="${cy+(big?-4:7)}" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">${esc(title)}</text>${big?`<text x="${cx}" y="${cy+20}" text-anchor="middle" font-size="12.5" fill="#f1d7a0">${esc(big)}</text>`:""}`;
-  const p=SER.passage?`<text x="${cx}" y="${cy+(big?58:46)}" text-anchor="middle" font-size="12.5" fill="#8a8273">${esc(SER.passage.label)}</text>`:"";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Apple SD Gothic Neo, Pretendard Variable, Noto Sans KR, sans-serif"><rect width="${W}" height="${H}" fill="#fffdf8"/>${ln}${g}${ctr}${p}</svg>`;
+/* ================= 설교 마인드맵 (1.4.47: 종류·화면 맞춤·가지 고치기) ================= */
+const MM_TYPES=[{k:"both",n:"양쪽 펼침"},{k:"right",n:"오른쪽 가지"},{k:"down",n:"위에서 아래"},{k:"flow",n:"흐름"}];
+const MM_C={r:"#c62828",b:"#1e5bb8",o:"#e06700",n:"#5d554b"},MM_K=["r","b","o","n"],MM_KN={r:"핵심",b:"예화",o:"강조",n:"보통"};
+const MM_FONT="'Apple SD Gothic Neo','Pretendard Variable','Noto Sans KR',sans-serif";
+let MM_ED=false,MM_SEL=null,MM_ZOOM=0;
+function mmMeasure(t,fs,w){const c=mmMeasure.c||(mmMeasure.c=document.createElement("canvas").getContext("2d"));c.font=`${w||400} ${fs}px ${MM_FONT}`;return c.measureText(t).width}
+function mmFit(t,fs,w,max){t=String(t||"").replace(/\s+/g," ").trim();if(mmMeasure(t,fs,w)<=max)return t;let lo=0,hi=t.length;while(lo<hi){const m=(lo+hi+1)>>1;if(mmMeasure(t.slice(0,m)+"…",fs,w)<=max)lo=m;else hi=m-1}return t.slice(0,lo).trim()+"…"}
+function mmNorm(t){t=expandAbbr(t||"");for(const [k,v] of ABBR)if(k&&v&&k.toLowerCase()!==k)t=t.split(k.toLowerCase()).join(v);return t.replace(WORK_RE,"").replace(/^[\s'"‘’“”]+|[\s'"‘’“”.,]+$/g,"").replace(/\s+/g," ").trim()}
+function mmAuto(text,used){
+  const t=expandAbbr(text||"").replace(WORK_RE,"");const out=[];const add=(x,k)=>{x=mmNorm(x);if(x.length<2||used.has(x)||out.length>=4)return;used.add(x);out.push({k,t:x})};
+  for(const [re,k] of [[/⟦([^⟦⟧]+)⟧/g,"r"],[/⦃([^⦃⦄]+)⦄/g,"b"],[/《([^《》]+)》/g,"o"]]){let m;while((m=re.exec(t)))add(m[1],k)}
+  if(!out.length){const f=t.replace(/[〔〕⟦⟧⦃⦄《》⸨⸩]/g,"").split(/(?<=[.?!。])\s+|\n+/).map(mmNorm).filter(x=>x.length>4&&!used.has(x))[0];if(f){used.add(f);out.push({k:"n",t:f})}}
+  return out}
+function mmData(){SER.mm=SER.mm||{};const M=SER.mm;M.br=M.br||{};M.extra=M.extra||[];M.type=M.type||ls.get("sw.mmType","both");return M}
+function mmModel(){
+  const M=mmData(),used=new Set(),list=[];
+  SER.blocks.forEach((b,i)=>{const o=M.br[b.id]||{};const auto=mmAuto(b.text,used);list.push({key:b.id,bi:i,t:o.t||(b.title||"블록"),leaves:o.leaves||auto,custom:!!o.leaves,hide:!!o.hide})});
+  M.extra.forEach(x=>list.push({key:x.id,bi:null,t:x.t||"새 가지",leaves:x.leaves||[],custom:true,hide:!!x.hide,extra:true}));
+  return {M,nodes:list.filter(n=>MM_ED||!n.hide),center:{t:(M.center&&M.center.t)||SER.title||"제목 없는 설교",s:M.center&&M.center.s!=null?M.center.s:(SER.bigIdea||""),p:SER.passage?SER.passage.label:""}};
+}
+function mmSVG(forExport){
+  const {M,nodes,center}=mmModel(),type=M.type;let ln="",g="";const B={x1:1e9,y1:1e9,x2:-1e9,y2:-1e9};
+  const ext=(x1,y1,x2,y2)=>{B.x1=Math.min(B.x1,x1);B.y1=Math.min(B.y1,y1);B.x2=Math.max(B.x2,x2);B.y2=Math.max(B.y2,y2)};
+  const BF=15,LF=13.5,RH=28,GAP=18,BW=230,LW=260,PH=34;
+  const sel=k=>MM_ED&&MM_SEL===k;
+  const pill=(n,x,y,w,align)=>{const x0=align==="c"?x-w/2:align==="r"?x-w:x;ext(x0,y-PH/2,x0+w,y+PH/2);const num=n.bi!=null?`${n.bi+1}`:"+";
+    g+=`<g class="mmB" data-k="${n.key}" ${n.bi!=null?`data-i="${n.bi}"`:""} style="cursor:pointer;${n.hide?"opacity:.38":""}"><rect x="${x0}" y="${y-PH/2}" width="${w}" height="${PH}" rx="${PH/2}" fill="${sel(n.key)?"#e8edff":"#fff"}" stroke="#1e3a8a" stroke-width="${sel(n.key)?2.6:1.5}" ${n.extra?'stroke-dasharray="5 3"':""}/><circle cx="${x0+PH/2}" cy="${y}" r="11" fill="#1e3a8a"/><text x="${x0+PH/2}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${num}</text><text x="${x0+PH/2+18}" y="${y+5}" font-size="${BF}" font-weight="700" fill="#1e3a8a">${esc(n.lab)}</text></g>`};
+  const leaf=(l,x,y,dir)=>{const tx=x+dir*10;const w=mmMeasure(l.lab,LF,l.k==="r"?700:400);ext(dir>0?x-4:tx-w,y-RH/2,dir>0?tx+w:x+4,y+RH/2);
+    g+=`<circle cx="${x}" cy="${y}" r="3.6" fill="${MM_C[l.k]}"/><text x="${tx}" y="${y+5}" text-anchor="${dir>0?"start":"end"}" font-size="${LF}" fill="${MM_C[l.k]}" ${l.k==="r"?'font-weight="700"':""}>${esc(l.lab)}</text>`};
+  const curve=(x1,y1,x2,y2,c,w,op)=>{const mx=(x1+x2)/2;ln+=`<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${c}" stroke-opacity="${op}" stroke-width="${w}"/>`};
+  const vcurve=(x1,y1,x2,y2)=>{const my=(y1+y2)/2;ln+=`<path d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}" fill="none" stroke="#1e3a8a" stroke-opacity=".35" stroke-width="2"/>`};
+  nodes.forEach(n=>{n.lab=mmFit(n.t,BF,700,BW-PH-24);n.w=Math.max(110,mmMeasure(n.lab,BF,700)+PH+30);n.L=n.leaves.map(l=>({k:l.k,lab:mmFit(l.t,LF,l.k==="r"?700:400,LW)}))});
+  const ct=mmFit(center.t,19,700,420),cs=mmFit(center.s,12.5,400,420),cw=Math.max(mmMeasure(ct,19,700),mmMeasure(cs,12.5))+48,ch=cs?70:48;
+  const drawCenter=(cx,cy)=>{ext(cx-cw/2,cy-ch/2,cx+cw/2,cy+ch/2+(center.p?26:0));g+=`<g class="mmC" style="cursor:pointer"><rect x="${cx-cw/2}" y="${cy-ch/2}" width="${cw}" height="${ch}" rx="18" fill="#1e3a8a" ${sel("__c")?'stroke="#e06700" stroke-width="3"':""}/><text x="${cx}" y="${cy+(cs?-5:7)}" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">${esc(ct)}</text>${cs?`<text x="${cx}" y="${cy+19}" text-anchor="middle" font-size="12.5" fill="#f1d7a0">${esc(cs)}</text>`:""}</g>${center.p?`<text x="${cx}" y="${cy+ch/2+18}" text-anchor="middle" font-size="12.5" fill="#8a8273">${esc(center.p)}</text>`:""}`};
+  const hOf=n=>Math.max(1,n.L.length)*RH+GAP;
+  if(type==="both"||type==="right"){
+    const R=type==="right"?nodes:nodes.slice(0,Math.ceil(nodes.length/2)),Lf=type==="right"?[]:nodes.slice(Math.ceil(nodes.length/2)).reverse();
+    const cx=0,cy=0;drawCenter(cx,cy);
+    const side=(arr,dir)=>{if(!arr.length)return;const tot=arr.reduce((s,n)=>s+hOf(n),0),colB=cx+dir*(cw/2+70),maxW=Math.max(...arr.map(n=>n.w)),colL=colB+dir*(maxW+40);let y=cy-tot/2;
+      for(const n of arr){const h=hOf(n),by=y+h/2-GAP/2,near=colB,far=colB+dir*n.w;curve(cx+dir*cw/2,cy,near,by,"#1e3a8a",2.2,.35);pill(n,colB,by,n.w,dir>0?"l":"r");
+        n.L.forEach((l,j)=>{const ly=y+j*RH+RH/2;curve(far,by,colL,ly,MM_C[l.k],1.5,.45);leaf(l,colL,ly,dir)});y+=h}};
+    side(R,1);side(Lf,-1);
+  }else{
+    const colW=Math.max(BW,...nodes.map(n=>Math.max(n.w,n.L.length?Math.max(...n.L.map(l=>mmMeasure(l.lab,LF,l.k==="r"?700:400)))+PH/2+28:0)))+36;
+    const rowH=r=>PH+14+Math.max(1,...r.map(n=>n.L.length))*RH+46;
+    const N=nodes.length||1,asp=mmSVG.asp||1.6,headH=type==="down"?ch+70:80;
+    let per=1,best=1e9;for(let k=1;k<=Math.min(N,8);k++){let h=headH;for(let i=0;i<N;i+=k)h+=rowH(nodes.slice(i,i+k));const sc=Math.abs(Math.log((k*colW+40)/h/asp));if(sc<best-0.02){best=sc;per=k}}
+    const rows=[];for(let i=0;i<nodes.length;i+=per)rows.push(nodes.slice(i,i+per));
+    const usedW=Math.min(per,N)*colW-36,cx=usedW/2;let y;
+    if(type==="down"){drawCenter(cx,0);y=ch/2+70}else{g+=`<g class="mmC" style="cursor:pointer"><text x="0" y="-8" font-size="20" font-weight="700" fill="#1e3a8a" ${sel("__c")?'text-decoration="underline"':""}>${esc(ct)}</text>${(cs||center.p)?`<text x="0" y="16" font-size="12.5" fill="#8a8273">${esc([cs,center.p].filter(Boolean).join(" · "))}</text>`:""}</g>`;ext(0,-30,Math.max(mmMeasure(ct,20,700),mmMeasure(cs,12.5)+120),22);y=70}
+    const SPX=-22;let firstBus=null,lastBus=null;
+    rows.forEach((r,ri)=>{
+      const busY=y-PH/2-20;
+      if(type==="down"){const lastX=(r.length-1)*colW+PH/2;ln+=`<path d="M${SPX},${busY} L${Math.max(lastX,ri===0?cx:0)},${busY}" stroke="#1e3a8a" stroke-opacity=".3" stroke-width="2" fill="none"/>`;if(firstBus==null)firstBus=busY;lastBus=busY;ext(SPX-2,busY,SPX,busY)}
+      r.forEach((n,i)=>{const x0=i*colW,cxn=x0+n.w/2;
+        if(type==="down")ln+=`<path d="M${x0+PH/2},${busY} L${x0+PH/2},${y-PH/2}" stroke="#1e3a8a" stroke-opacity=".3" stroke-width="2" fill="none"/>`;
+        else if(i>0){const p=r[i-1];ln+=`<path d="M${(i-1)*colW+p.w+6},${y} L${x0-8},${y}" stroke="#1e3a8a" stroke-opacity=".45" stroke-width="2" fill="none" marker-end="url(#mmA)"/>`}
+        pill(n,x0,y,n.w,"l");
+        const lineX=x0+PH/2,lx=lineX+18;n.L.forEach((l,j)=>{const ly=y+PH/2+14+j*RH+RH/2-4;ln+=`<path d="M${lineX},${y+PH/2} L${lineX},${ly} L${lx-5},${ly}" stroke="${MM_C[l.k]}" stroke-opacity=".35" stroke-width="1.3" fill="none"/>`;leaf(l,lx,ly,1)})});
+      y+=rowH(r)});
+    if(type==="down"){ln+=`<path d="M${cx},${ch/2} L${cx},${firstBus}" stroke="#1e3a8a" stroke-opacity=".3" stroke-width="2" fill="none"/>`;if(lastBus>firstBus)ln+=`<path d="M${SPX},${firstBus} L${SPX},${lastBus}" stroke="#1e3a8a" stroke-opacity=".3" stroke-width="2" fill="none"/>`}
+  }
+  if(!nodes.length){g+=`<text x="0" y="${type==="both"||type==="right"?60:130}" text-anchor="middle" font-size="13" fill="#8a8273">가지가 없습니다</text>`;ext(-80,40,80,140)}
+  const P=28,W=Math.ceil(B.x2-B.x1+P*2),H=Math.ceil(B.y2-B.y1+P*2);
+  return {W,H,svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${Math.floor(B.x1-P)} ${Math.floor(B.y1-P)} ${W} ${H}" width="${W}" height="${H}" font-family="${MM_FONT.replace(/"/g,"'")}"><defs><marker id="mmA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1e3a8a" fill-opacity=".55"/></marker></defs><rect x="${Math.floor(B.x1-P)}" y="${Math.floor(B.y1-P)}" width="${W}" height="${H}" fill="#fffdf8"/>${ln}${g}</svg>`};
+}
+function mmSide(){
+  const el=$("#mmSide");if(!el)return;const M=mmData();
+  if(!MM_ED){el.innerHTML="";return}
+  if(!MM_SEL){el.innerHTML=`<div class="mmsH">가지 고치기</div><p class="small muted">지도에서 가지(또는 가운데 제목)를 누르면 여기서 이름과 잎을 고칠 수 있습니다.</p><button class="btn ghost" id="mmAddB" style="width:100%">+ 가지 더하기</button><button class="linkbtn" id="mmResetAll" style="margin-top:10px">모든 가지를 원고대로 되돌리기</button>`;
+    $("#mmAddB").onclick=()=>{const id="x"+uid();M.extra.push({id,t:"새 가지",leaves:[]});MM_SEL=id;touch();mmDraw()};
+    $("#mmResetAll").onclick=()=>{M.br={};M.extra=[];M.center=null;touch();mmDraw();toast("원고대로 되돌렸습니다")};return}
+  if(MM_SEL==="__c"){const c=M.center||{};el.innerHTML=`<div class="mmsH">가운데 제목</div><label class="mmsL">제목<input id="mmCt" value="${esc(c.t||SER.title||"")}"></label><label class="mmsL">부제(중심 메시지)<input id="mmCs" value="${esc(c.s!=null?c.s:(SER.bigIdea||""))}"></label><div class="mmsF"><button class="linkbtn" id="mmCr">원고대로</button><button class="btn ghost sm" id="mmBack">목록</button></div>`;
+    const up=()=>{M.center={t:$("#mmCt").value,s:$("#mmCs").value};touch();mmDraw(true)};$("#mmCt").oninput=up;$("#mmCs").oninput=up;
+    $("#mmCr").onclick=()=>{M.center=null;touch();mmDraw()};$("#mmBack").onclick=()=>{MM_SEL=null;mmDraw()};return}
+  const {nodes}=mmModel();const n=nodes.find(x=>x.key===MM_SEL);if(!n){MM_SEL=null;mmSide();return}
+  const store=()=>{if(n.extra){const x=M.extra.find(e=>e.id===n.key);x.t=n.t;x.leaves=n.leaves;x.hide=n.hide}else{const o=M.br[n.key]||(M.br[n.key]={});o.t=n.t===(SER.blocks[n.bi].title||"블록")?undefined:n.t;o.leaves=n.leaves;o.hide=n.hide||undefined}touch()};
+  const draw=()=>{el.innerHTML=`<div class="mmsH">${n.bi!=null?`${n.bi+1}번 가지`:"더한 가지"}</div>
+   <label class="mmsL">가지 이름<input id="mmBt" value="${esc(n.t)}"></label>
+   <div class="mmsL">잎 <span class="small muted">· 점을 누르면 색이 바뀝니다</span></div>
+   <div class="mmLv">${n.leaves.map((l,j)=>`<div class="mmLr" data-j="${j}"><button class="mmK" data-j="${j}" title="${MM_KN[l.k]}" style="background:${MM_C[l.k]}"></button><input data-j="${j}" value="${esc(l.t)}"><button class="mmUp" data-j="${j}" title="위로">↑</button><button class="mmX" data-j="${j}" title="지우기">✕</button></div>`).join("")||`<div class="small muted" style="padding:6px 0">잎이 없습니다</div>`}</div>
+   <button class="btn ghost sm" id="mmAddL" style="width:100%">+ 잎 더하기</button>
+   <label class="mmsChk"><input type="checkbox" id="mmHide" ${n.hide?"checked":""}> 지도에서 이 가지 숨기기</label>
+   <div class="mmsF">${n.extra?`<button class="linkbtn" id="mmDelB" style="color:var(--bad)">가지 지우기</button>`:`<button class="linkbtn" id="mmRst">원고대로 되돌리기</button>`}<button class="btn ghost sm" id="mmBack">목록</button></div>`;
+    $("#mmBt").oninput=e=>{n.t=e.target.value;store();mmDraw(true)};
+    el.querySelectorAll(".mmLr input").forEach(i=>i.oninput=()=>{n.leaves[+i.dataset.j].t=i.value;store();mmDraw(true)});
+    el.querySelectorAll(".mmK").forEach(b=>b.onclick=()=>{const l=n.leaves[+b.dataset.j];l.k=MM_K[(MM_K.indexOf(l.k)+1)%4];store();mmDraw(true);draw()});
+    el.querySelectorAll(".mmX").forEach(b=>b.onclick=()=>{n.leaves.splice(+b.dataset.j,1);store();mmDraw(true);draw()});
+    el.querySelectorAll(".mmUp").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(!j)return;[n.leaves[j-1],n.leaves[j]]=[n.leaves[j],n.leaves[j-1]];store();mmDraw(true);draw()});
+    $("#mmAddL").onclick=()=>{n.leaves=n.leaves.map(l=>({...l}));n.leaves.push({k:"n",t:"새 잎"});store();mmDraw(true);draw();const ins=el.querySelectorAll(".mmLr input");const last=ins[ins.length-1];last&&(last.focus(),last.select())};
+    $("#mmHide").onchange=e=>{n.hide=e.target.checked;store();mmDraw(true)};
+    $("#mmRst")&&($("#mmRst").onclick=()=>{delete M.br[n.key];touch();mmDraw()});
+    $("#mmDelB")&&($("#mmDelB").onclick=()=>{M.extra=M.extra.filter(e=>e.id!==n.key);MM_SEL=null;touch();mmDraw()});
+    $("#mmBack").onclick=()=>{MM_SEL=null;mmDraw()}};
+  n.leaves=n.leaves.map(l=>({...l}));draw();
+}
+function mmDraw(mapOnly){
+  const W=$("#mmWrap");if(!W)return;mmSVG.asp=W.clientWidth&&W.clientHeight?W.clientWidth/W.clientHeight:1.6;const r=mmSVG();W.innerHTML=r.svg;const sv=W.querySelector("svg");
+  if(MM_ZOOM){sv.style.width=Math.round(r.W*MM_ZOOM)+"px";sv.style.height="auto";W.classList.add("zoomed")}else{sv.style.width="100%";sv.style.height="100%";W.classList.remove("zoomed")}
+  const zl=$("#mmZl");zl&&(zl.textContent=MM_ZOOM?Math.round(MM_ZOOM*100)+"%":"화면 맞춤");
+  document.querySelectorAll("#mmTypes button").forEach(b=>b.classList.toggle("on",b.dataset.t===mmData().type));
+  $("#mmEd")&&$("#mmEd").classList.toggle("on",MM_ED);$("#mmBody")&&$("#mmBody").classList.toggle("editing",MM_ED);
+  if(!mapOnly)mmSide();
 }
 function openMindMap(){
   if(!SER.blocks.length){toast("원고 블록이 아직 없습니다");return}
-  modal("설교 마인드맵",`<div class="mmWrap" id="mmWrap">${mapSVG()}</div>
-   <div class="mmLeg"><span><i style="background:#c62828"></i>핵심 문장</span><span><i style="background:#1e5bb8"></i>예화</span><span><i style="background:#e06700"></i>강조</span><span><i style="background:#5d554b"></i>첫 문장</span><span class="sp"></span><span class="small muted">가지를 누르면 그 블록으로 갑니다 · 기호 패널의 강조 색을 칠하면 가지가 됩니다</span></div>`,
+  MM_ED=false;MM_SEL=null;MM_ZOOM=0;
+  modal("설교 마인드맵",`<div class="mmBar"><div class="seg" id="mmTypes">${MM_TYPES.map(t=>`<button data-t="${t.k}">${t.n}</button>`).join("")}</div><span class="sp"></span>
+     <div class="mmZoom"><button class="iconbtn" id="mmZo" title="작게">−</button><button class="linkbtn" id="mmZl" title="화면에 맞추기">화면 맞춤</button><button class="iconbtn" id="mmZi" title="크게">＋</button></div>
+     <button class="btn ghost sm" id="mmEd">✎ 가지 고치기</button></div>
+   <div class="mmBody" id="mmBody"><div class="mmWrap" id="mmWrap"></div><div class="mmSide" id="mmSide"></div></div>
+   <div class="mmLeg"><span><i style="background:#c62828"></i>핵심 문장</span><span><i style="background:#1e5bb8"></i>예화</span><span><i style="background:#e06700"></i>강조</span><span><i style="background:#5d554b"></i>보통</span><span class="sp"></span><span class="small muted" id="mmHint">가지를 누르면 그 블록으로 갑니다</span></div>`,
    `<button class="btn ghost" id="mmPrint">인쇄</button><button class="btn ghost" id="mmPng">그림으로 저장</button><button class="btn primary" data-close>닫기</button>`,()=>{
-    document.querySelector(".scrim .modal").classList.add("mmModal");
-    $("#mmWrap").onclick=e=>{const b=e.target.closest(".mmB");if(!b)return;const i=+b.dataset.i;closeModal();setTimeout(()=>{const el=document.querySelectorAll("#blocks .block")[i];if(el){el.scrollIntoView({behavior:"smooth",block:"start"});const t=el.querySelector("textarea");t&&t.focus({preventScroll:true})}},200)};
-    $("#mmPng").onclick=async()=>{const svg=mapSVG();const img=new Image();const u=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=u});const c=document.createElement("canvas");c.width=img.width*2;c.height=img.height*2;const x=c.getContext("2d");x.scale(2,2);x.drawImage(img,0,0);URL.revokeObjectURL(u);c.toBlob(b=>download((SER.title||"설교")+"_마인드맵.png",b,"image/png"),"image/png")};
-    $("#mmPrint").onclick=()=>{let A=$("#printArea");if(!A){A=document.createElement("div");A.id="printArea";document.body.appendChild(A)}A.className="";A.innerHTML=`<div class="pmm">${mapSVG()}</div>`;const done=()=>{setTimeout(()=>{A.innerHTML=""},800);removeEventListener("afterprint",done)};addEventListener("afterprint",done);setTimeout(()=>print(),60)}});
+    document.querySelector(".scrim .modal").classList.add("mmModal");mmDraw();
+    if(!openMindMap.rz){openMindMap.rz=1;let t;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(()=>{if($("#mmWrap"))mmDraw(true)},150)})}
+    document.querySelectorAll("#mmTypes button").forEach(b=>b.onclick=()=>{mmData().type=b.dataset.t;ls.set("sw.mmType",b.dataset.t);touch();mmDraw(true)});
+    $("#mmEd").onclick=()=>{MM_ED=!MM_ED;MM_SEL=null;$("#mmHint").textContent=MM_ED?"가지를 눌러 고치세요 · 숨긴 가지는 흐리게 보입니다":"가지를 누르면 그 블록으로 갑니다";mmDraw()};
+    const Z=[0,.6,.8,1,1.25,1.5];$("#mmZi").onclick=()=>{MM_ZOOM=Z[Math.min(Z.length-1,Z.indexOf(MM_ZOOM)+1)]||1;mmDraw(true)};$("#mmZo").onclick=()=>{const i=Z.indexOf(MM_ZOOM);MM_ZOOM=i<=1?0:Z[i-1];mmDraw(true)};$("#mmZl").onclick=()=>{MM_ZOOM=0;mmDraw(true)};
+    $("#mmWrap").onclick=e=>{const c=e.target.closest(".mmC"),b=e.target.closest(".mmB");
+      if(MM_ED){if(c)MM_SEL="__c";else if(b)MM_SEL=b.dataset.k;else return;mmDraw();return}
+      if(!b||b.dataset.i==null)return;const i=+b.dataset.i;closeModal();setTimeout(()=>{const el=document.querySelectorAll("#blocks .block")[i];if(el){el.scrollIntoView({behavior:"smooth",block:"start"});const t=el.querySelector("textarea");t&&t.focus({preventScroll:true})}},200)};
+    $("#mmPng").onclick=async()=>{const ed=MM_ED;MM_ED=false;const r=mmSVG();MM_ED=ed;const img=new Image();const u=URL.createObjectURL(new Blob([r.svg],{type:"image/svg+xml"}));await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=u});const c=document.createElement("canvas");c.width=r.W*2;c.height=r.H*2;const x=c.getContext("2d");x.scale(2,2);x.drawImage(img,0,0,r.W,r.H);URL.revokeObjectURL(u);c.toBlob(b=>download((SER.title||"설교")+"_마인드맵.png",b,"image/png"),"image/png")};
+    $("#mmPrint").onclick=()=>{const ed=MM_ED;MM_ED=false;const r=mmSVG();MM_ED=ed;let A=$("#printArea");if(!A){A=document.createElement("div");A.id="printArea";document.body.appendChild(A)}A.className="";A.innerHTML=`<div class="pmm ${r.W>r.H?"land":""}">${r.svg}</div>`;const done=()=>{setTimeout(()=>{A.innerHTML=""},800);removeEventListener("afterprint",done)};addEventListener("afterprint",done);setTimeout(()=>print(),60)}});
 }
 
 async function start(){
