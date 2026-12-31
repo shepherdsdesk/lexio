@@ -75,15 +75,15 @@ function take(){
   history.replaceState(null,"",location.pathname+location.search);
   let o;try{o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))))}catch(e){return toast("일정을 읽지 못했습니다. 촬영표에서 다시 눌러 주세요",3500)}
   if(/^[0-9a-f]{32}$/.test(o.k||""))try{localStorage.setItem("muksang-k",o.k)}catch(e){}
-  const s=x=>String(x||"").slice(0,120);o={name:s(o.name),film:s(o.film),time:s(o.time),text:s(o.text),air:s(o.air),to:s(o.to),role:o.role===undefined?"목사":s(o.role)};
+  const s=x=>String(x||"").slice(0,120);o={name:s(o.name),film:s(o.film),time:s(o.time),text:s(o.text),air:s(o.air),to:s(o.to),title:s(o.title).trim(),role:o.role===undefined?"목사":s(o.role)};
   if(!o.name||!D(o.air)||!D(o.film))return;
   try{saveLocal()}catch(e){}
   const old=LIST.map(x=>ls.get("sw.s."+x.id,null)).find(x=>x&&x.mk&&key(x.mk)===key(o));
-  if(old){renew(old,o);ls.set("sw.s."+old.id,old);loadSermon(old.id);toast("쓰시던 원고를 열었습니다")}
+  if(old){const auto=(old.mk.title||"");renew(old,o);if(o.title&&(!(old.title||"").trim()||old.title===auto))old.title=o.title;ls.set("sw.s."+old.id,old);loadSermon(old.id);toast("쓰시던 원고를 열었습니다")}
   else{
     const blank=!SER.title&&!SER.passage&&!SER.bigIdea&&!SER.notes&&!SER.type&&!SER.blocks.some(b=>(b.text||"").trim());
     if(!blank)SER=newSermonRaw();
-    SER.mk=o;SER.type="muksang";SER.date=o.air;SER.place=PLACE;SER.minutes=8;SER.passage=mkPassage(o.text);applyStruct("muksang");SER.stage=4;
+    SER.mk=o;SER.title=o.title;SER.type="muksang";SER.date=o.air;SER.place=PLACE;SER.minutes=8;SER.passage=mkPassage(o.text);applyStruct("muksang");SER.stage=4;
     saveLocal();loadSermon(SER.id);toast(`${md(o.air)} 송출 원고를 새로 열었습니다`);
   }
   const ix=ls.get("sw.mk",{});ix[key(o)]=1;ls.set("sw.mk",ix);
@@ -167,7 +167,8 @@ function heads(){
 }
 const body=()=>SER.blocks.map(b=>({h:/기도/.test(b.title)?"기도":"",t:finalText(b)})).filter(x=>x.t);
 const COL=["","017000","F27100"];
-async function docx(){
+async function docx(apple){ // apple: Pages에서 글꼴 경고가 뜨지 않게 애플 글꼴로
+  const F=apple?"Apple SD Gothic Neo":"Malgun Gothic";
   const X=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"");
   const run=(t,k,bold)=>`<w:r><w:rPr>${k||bold?"<w:b/><w:bCs/>":""}${k?`<w:color w:val="${COL[k]}"/>`:""}</w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
   const P=(inner,right)=>`<w:p>${right?'<w:pPr><w:jc w:val="right"/></w:pPr>':""}${inner}</w:p>`;
@@ -180,7 +181,7 @@ async function docx(){
    f("_rels/.rels",`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="word/document.xml"/></Relationships>`),
    f("word/_rels/document.xml.rels",`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/styles" Target="styles.xml"/></Relationships>`),
    f("word/document.xml",`<w:document ${W}><w:body>${b}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`),
-   f("word/styles.xml",`<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="맑은 고딕" w:cs="Malgun Gothic"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="ko-KR" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="0" w:line="336" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`)]);
+   f("word/styles.xml",`<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${F}" w:hAnsi="${F}" w:eastAsia="${apple?F:"맑은 고딕"}" w:cs="${F}"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="ko-KR" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="0" w:line="336" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`)]);
   return new Blob([z],{type:C+"document"});
 }
 const docx0=docxBlob;docxBlob=function(){return mine()?docx():docx0()}; // 내보내기 › 워드도 같은 모양으로
@@ -209,10 +210,14 @@ async function send(){
    <div class="mktwo">${mailBtns}</div><p class="small muted">누르면 원고가 워드 파일로 저장되고 본인 메일의 쓰기 창이 열립니다. 저장된 파일을 메일에 넣고 보내기를 누르세요.</p>
    <p class="small" id="mkMsg" role="status" style="color:var(--accent)"></p>
    <details class="mkpv" ${phone?"":"open"}><summary>보낼 원고 미리 보기</summary><div>${pv}</div></details>`,
-   `<button class="btn" id="mkD">워드 파일만 저장</button><button class="btn" data-close>닫기</button>`,()=>{
+   `<button class="btn" id="mkP" hidden>Pages로 열기</button><button class="btn" id="mkD">워드 파일만 저장</button><button class="btn" data-close>닫기</button>`,()=>{
     const q=encodeURIComponent,to=$("#mkTo"),su=$("#mkSub"),msg=$("#mkMsg");
     const link=()=>{const t=to.value.trim(),s=su.value.trim(),b=txt();$("#mkG").href=`https://mail.google.com/mail/?view=cm&fs=1&to=${q(t)}&su=${q(s)}&body=${q(b)}`;$("#mkM").href=`mailto:${t}?subject=${q(s)}&body=${q(b.replace(/\n/g,"\r\n"))}`};
     to.oninput=()=>{ls.set("sw.mkTo",to.value.trim());if(cur.mk){cur.mk.to=to.value.trim();touch()}link()};su.oninput=link;link();
+    const AP=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent),pg=$("#mkP");pg.hidden=!AP;
+    if(AP)docx(true).then(b=>{const nm=name.replace(/\.docx$/," (Pages용).docx"),pf=new File([b],nm,{type:b.type});pg.onclick=async()=>{
+      if(phone){try{if(navigator.canShare&&navigator.canShare({files:[pf]})){await navigator.share({files:[pf]});msg.textContent="목록에서 Pages를 고르면 열립니다.";return}}catch(x){if(x&&x.name==="AbortError")return}}
+      download(nm,b,b.type);msg.textContent=phone?"파일을 저장했습니다. 파일 앱에서 누른 뒤 공유에서 Pages를 고르세요.":"파일을 저장했습니다. 오른쪽 클릭 › 다음으로 열기 › Pages로 여세요. Pages 형식이 필요하면 그대로 저장하시면 됩니다."}});
     const need1=e=>{if(!/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(to.value.trim())){e.preventDefault();to.focus();msg.textContent="받는 메일 주소를 먼저 적어 주세요.";return true}};
     const save=()=>download(name,blob,blob.type);
     $("#mkG").onclick=$("#mkM").onclick=e=>{if(need1(e))return;save();msg.textContent="워드 파일을 저장했습니다. 열린 메일 창에 파일을 넣고 보내기를 눌러 주세요."};
