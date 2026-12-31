@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>렉시오 리모컨</title><meta name="theme-color" content="#0f1830"><link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0f1830;color:#fff;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+body{display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;font-size:14px;opacity:.85}.top b{font-size:16px;opacity:1}.dot{width:9px;height:9px;border-radius:50%;background:#e06700}.dot.on{background:#4caf50}
+.title{margin:8px 0 0;font-size:15px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer{margin:18px 0 6px;text-align:center;font-size:54px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.timer.ok{color:#8fd694}.timer.warn{color:#ffc46b}.timer.late{color:#ff8a80}
+.rem{text-align:center;font-size:15px;opacity:.75;min-height:20px}
+.pad{flex:1;display:grid;grid-template-rows:1fr 1fr;gap:12px;margin-top:18px}
+button{border:none;border-radius:20px;font:inherit;color:#fff;cursor:pointer;touch-action:manipulation}
+.next{background:#d4b26a;color:#0f1830;font-size:30px;font-weight:700}.prev{background:#24324f;font-size:24px}
+.row{display:flex;gap:12px;margin-top:12px}.row button{flex:1;padding:16px;background:#24324f;font-size:17px}
+.join{margin:auto;width:100%;max-width:340px;text-align:center}.join input{width:100%;font-size:32px;text-align:center;padding:14px;border-radius:14px;border:none;letter-spacing:.2em;margin:16px 0}
+.join button{width:100%;padding:16px;background:#d4b26a;color:#0f1830;font-size:18px;font-weight:700}
+.msg{text-align:center;font-size:14px;opacity:.75;margin-top:12px;min-height:20px}
+</style></head><body>
+<div id="app"></div>
+<script src="vendor/peerjs.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),A=$("#app");let conn=null,peer=null;
+const code=new URLSearchParams(location.search).get("c")||"";
+const mmss=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function joinUI(msg){A.innerHTML=`<div class="join"><h2>렉시오 리모컨</h2><p>강단 화면의 ‘폰’ 단추를 누르면 나오는 연결 번호 6자리를 넣으세요.</p><input id="c" inputmode="numeric" maxlength="6" value="${code}"><button id="go">연결</button><div class="msg">${msg||""}</div></div>`;
+  $("#go").onclick=()=>{const v=$("#c").value.replace(/\D/g,"");if(v.length===6)connect(v)}}
+function padUI(){A.innerHTML=`<div class="top"><span class="dot" id="dot"></span><b>렉시오 리모컨</b><span style="flex:1"></span><span id="st">연결 중…</span></div><div class="title" id="ti"></div>
+  <div class="timer" id="tm">0:00</div><div class="rem" id="rm"></div>
+  <div class="pad"><button class="prev" data-c="prev">‹ 이전</button><button class="next" data-c="next">다음 ›</button></div>
+  <div class="row"><button data-c="timer">타이머 시작·멈춤</button></div>`;
+  A.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(conn&&conn.open){conn.send({c:b.dataset.c});if(navigator.vibrate)navigator.vibrate(15)}})}
+function connect(c){padUI();try{peer&&peer.destroy()}catch(e){}peer=new Peer({debug:0});
+  peer.on("open",()=>{conn=peer.connect("lexio-rm-"+c,{reliable:true});
+    conn.on("open",()=>{$("#dot").classList.add("on");$("#st").textContent="연결됨"});
+    conn.on("data",d=>{if(!d)return;if(d.t==="hi")$("#ti").textContent=d.title||"";if(d.t==="st"){const t=$("#tm");t.textContent=mmss(d.e)+" / "+mmss(d.goal);t.className="timer "+(String(d.cls).match(/ok|warn|late/)||[""])[0];$("#rm").textContent="남은 원고 약 "+d.remain+"분"}});
+    conn.on("close",()=>joinUI("연결이 끊겼습니다. 다시 연결해 주세요."));conn.on("error",()=>joinUI("연결하지 못했습니다."))});
+  peer.on("error",e=>joinUI(e.type==="peer-unavailable"?"그 번호의 강단 화면을 찾지 못했습니다. 번호를 확인해 주세요.":"연결하지 못했습니다. 인터넷 연결을 확인해 주세요."))}
+document.addEventListener("keydown",e=>{if(!conn||!conn.open)return;if(e.key==="ArrowRight"||e.key===" ")conn.send({c:"next"});if(e.key==="ArrowLeft")conn.send({c:"prev"})});
+if(code.length===6)connect(code);else joinUI();
+</script></body></html>
