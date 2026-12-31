@@ -17,7 +17,7 @@
 | [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) | 리허설 시선 연동 (얼굴 방향 인식) | Apache License 2.0 |
 
 ## 원어 한글 뜻 (app/lex-ko.json)
-- 영어 짧은 뜻: STEPBible.org TBESH·TBESG (Translators Brief lexicon of Extended Strongs), CC BY 4.0 — https://github.com/STEPBible/STEPBible-Data
+- 영어 짧은 뜻: STEPBible.org TBESH·TBESG (Translators Brief lexicon of Extended Strongs) 및 TAHOT·TAGNT(뜻 고르기용 빈도), CC BY 4.0, Tyndale House — https://github.com/STEPBible/STEPBible-Data
 - 한국어 뜻은 위 영어 뜻을 렉시오에서 우리말로 옮긴 것이며, 고유명사는 개역한글(1961, 저작권 만료)의 표기를 따랐습니다. 같은 CC BY 4.0으로 나눕니다.
 
 ## 폰 리모컨 (app/vendor)
