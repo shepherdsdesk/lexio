@@ -33,7 +33,8 @@ function win(title){let w=$q("#mapWin");if(w){w.querySelector(".fwh b").textCont
   return w}
 let OSM=null,LANDL=null,LAYER=null;
 function setBase(){if(!MAP)return;const b=ls.get("sw.mapBase","osm");
-  if(!LANDL&&LAND)LANDL=L.geoJSON(LAND,{style:{color:"#b9ab8f",weight:1,fillColor:"#f3ecdc",fillOpacity:1,fillRule:"nonzero"},interactive:false});
+  if(!MAP.getPane("landPane")){MAP.createPane("landPane").style.zIndex=150}
+  if(!LANDL&&LAND)LANDL=L.geoJSON(LAND,{pane:"landPane",style:{color:"#b9ab8f",weight:1,fillColor:"#f3ecdc",fillOpacity:1,fillRule:"nonzero"},interactive:false});
   if(!OSM)OSM=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:16,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> · 자료: STEPBible·OpenBible·Theographic'});
   if(LANDL&&!MAP.hasLayer(LANDL))LANDL.addTo(MAP);
   if(b==="osm"&&navigator.onLine!==false){OSM.addTo(MAP)}else if(MAP.hasLayer(OSM))MAP.removeLayer(OSM);
@@ -43,7 +44,7 @@ async function ensureMap(title){await loadGeo();await loadLeaflet();const w=win(
   else{LAYER.clearLayers();setBase()}return w}
 function dot(i,label,num){const p=GEO.P[i];const m=L.circleMarker([p[2],p[3]],{radius:num?11:8,color:"#fff",weight:2,fillColor:CCOL[p[5]],fillOpacity:.95}).addTo(LAYER);
   if(label)m.bindTooltip((num?num+". ":"")+label,{permanent:true,direction:"right",offset:[8,0],className:"mapLbl"});m.on("click",()=>showPlace(i,true));return m}
-function fitPts(pts,pad){const go=()=>{if(!MAP)return;MAP.invalidateSize();if(pts.length===1)MAP.setView(pts[0],10);else MAP.fitBounds(L.latLngBounds(pts).pad(pad),{maxZoom:10})};go();setTimeout(go,150)}
+function fitPts(pts,pad){const go=()=>{if(!MAP)return;MAP.invalidateSize();if(pts.length===1)MAP.setView(pts[0],8);else MAP.fitBounds(L.latLngBounds(pts).pad(pad),{maxZoom:10})};go();setTimeout(go,150)}
 function evRow(e,k){const E=GEO.E[e];return `<div class="mpEv" data-v="${E[4]}"><span class="d">${fmtYear(E[1])}</span><span class="t">${k?k+". ":""}${esc(E[0])}</span>${E[4]?`<span class="r">${esc(refStr(E[4]))}</span>`:""}</div>`}
 function fmtYear(d){const n=parseInt(d,10);if(isNaN(n))return"";return n<0?`주전 ${-n}년`:`주후 ${n}년`}
 function bindEv(box){box.querySelectorAll(".mpEv[data-v]").forEach(r=>r.onclick=()=>{const n=+r.dataset.v;if(!n)return;LXT.jumpTo({b:Math.floor(n/1e6),c:Math.floor(n/1e3)%1000,v1:n%1000,v2:n%1000})});
