@@ -15,6 +15,7 @@ const rangeHit=(p,b,c,v1,v2)=>p&&p.b===b&&p.c===c&&!(p.v2<v1||p.v1>v2);
 /* ---------- ⋯ 메뉴에 도구 더하기 ---------- */
 const MENU=[
   ["tCmd","⌘","명령 찾기  ⌘K",()=>openCmd()],
+  ["tMap","⌖","성경 지도 (이 장의 지명)",()=>window.LXMAP&&LXMAP.chapterMap()],
   ["tIllus","❝","예화 창고",()=>openIllus()],
   ["tHist","◷","설교 이력",()=>openHistory()],
   ["tShare","▤","사랑방 나눔지",()=>openShare()],
@@ -159,6 +160,7 @@ function fwin(id,title,html){let w=$q("#"+id);if(w)w.remove();w=document.createE
   w.innerHTML=`<div class="fwh"><b>${esc(title)}</b><span style="flex:1"></span><button class="iconbtn" data-x title="닫기">✕</button></div><div class="fwb">${html}</div><div class="fwr"></div>`;document.body.appendChild(w);
   if(P){Object.assign(w.style,{left:P.l+"px",top:P.t+"px",width:P.w+"px",height:P.h+"px"})}
   const save=()=>{const r=w.getBoundingClientRect();ls.set("sw.fwin."+id,{l:r.left,t:r.top,w:r.width,h:r.height})};
+  const fit=()=>{const r=w.getBoundingClientRect();const W=Math.min(r.width,innerWidth-16),H=Math.min(r.height,innerHeight-24);w.style.width=W+"px";w.style.height=H+"px";const L=Math.max(8,Math.min(r.left,innerWidth-W-8)),T=Math.max(8,Math.min(r.top,innerHeight-H-8));w.style.left=L+"px";w.style.top=T+"px"};requestAnimationFrame(fit);addEventListener("resize",()=>{if(document.body.contains(w))fit()});
   w.querySelector("[data-x]").onclick=()=>w.remove();
   const drag=(h,fn)=>h.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;e.preventDefault();const r=w.getBoundingClientRect(),x0=e.clientX,y0=e.clientY;const mv=ev=>fn(r,ev.clientX-x0,ev.clientY-y0);const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);save()};addEventListener("pointermove",mv);addEventListener("pointerup",up)});
   drag(w.querySelector(".fwh"),(r,dx,dy)=>{w.style.left=Math.max(0,Math.min(innerWidth-80,r.left+dx))+"px";w.style.top=Math.max(0,Math.min(innerHeight-40,r.top+dy))+"px"});
@@ -364,5 +366,5 @@ function refillPassage(){try{const p=SER&&SER.passage;if(p&&p.text&&p.text.lengt
 const _ls=window.loadSermon;if(typeof _ls==="function"){window.loadSermon=function(){const r=_ls.apply(this,arguments);setTimeout(refillPassage,300);return r}}
 function boot(){if(typeof LIST==="undefined"||!$q("#moreMenu")){setTimeout(boot,300);return}addMenu();abLoad();setTimeout(refillPassage,2500);setTimeout(()=>{if(!LIST.some(m=>(m.chars||0)>0))openTour(false);else ls.set("sw.tour",1);backupBanner()},1500)}
 boot();
-window.LXT={openHsImport,openCmd,openIllus,openHistory,openShare,openSlides,openAfter,openVocab,openVnotes,openAutoBak,openTour,jumpTo,parseRefAny};
+window.LXT={fwin,openHsImport,openCmd,openIllus,openHistory,openShare,openSlides,openAfter,openVocab,openVnotes,openAutoBak,openTour,jumpTo,parseRefAny};
 })();

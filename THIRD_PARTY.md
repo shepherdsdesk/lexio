@@ -23,3 +23,11 @@
 ## 폰 리모컨 (app/vendor)
 - PeerJS 1.5.5 — MIT License
 - qrcode-generator — MIT License (Kazuhiko Arase)
+
+## 성경 지도 (app/geo.json, app/geomap.js, app/vendor)
+- 지명·인물·좌표·원어 번호: STEPBible.org TIPNR, CC BY 4.0 (Tyndale House)
+- 위치 확실도·좌표 보정: OpenBible.info Bible Geocoding Data, CC BY 4.0
+- 사건·인물 연결: Theographic Bible Metadata (Robert Rouse), CC BY-SA 4.0 — app/geo.json의 사건 자료는 같은 CC BY-SA 4.0으로 나눕니다. 사건 제목은 렉시오에서 우리말로 옮겼습니다.
+- 지도 라이브러리: Leaflet 1.9 — BSD 2-Clause
+- 오프라인 윤곽: Natural Earth (world-atlas) — 퍼블릭 도메인
+- 바탕 지도 타일: © OpenStreetMap 기여자, ODbL
