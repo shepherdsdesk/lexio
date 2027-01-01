@@ -78,13 +78,14 @@ function groupWords(arr){const g=[];for(const e of arr){const last=g[g.length-1]
 function refTxt(r,b){if(!r)return "";return r.map(x=>{const bb=x[4]||b;const lab=(bb===ST.book?"":BOOKS[bb-1][1]+" ")+x[2]+":"+x[3];
   return `<bdi class="w">${e_(x[0])}</bdi> (${e_(x[1])}) <a data-j="${bb}.${x[2]}.${x[3]}">${lab}</a>`}).join(", ")}
 async function render(B){
-  css();const b=ST.book,c=ST.ch,v=curV();const H=b<=39;
+  css();synCss();const b=ST.book,c=ST.ch,v=curV();const H=b<=39;
   B.innerHTML=`<div class="empty">원문 분석 자료를 불러오는 중…</div>`;
   const [d]=await Promise.all([book(b),ko()]);
   if(ST.tab!=="ana"||ST.book!==b||ST.ch!==c||curV()!==v)return;
   if(!d){B.innerHTML=`<div class="empty">원문 분석 자료를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</div>`;return}
   const arr=d[c+"."+v];const maxV=Object.keys(d).filter(k=>k.split(".")[0]==c).length;
-  const hd=`<div class="anaHd"><button data-st="-1" title="앞 절">‹</button><b>${e_(BOOKS[b-1][0])} ${c}:${v}</b><span class="muted small">원문 분석 · ${H?"히브리어(WLC)":"헬라어(SBLGNT)"}</span><span class="sp"></span><button data-st="1" title="다음 절">›</button></div>`;
+  const hd=`<div class="anaHd"><button data-st="-1" title="앞 절">‹</button><b>${e_(BOOKS[b-1][0])} ${c}:${v}</b><span class="muted small">${H?"히브리어(WLC)":"헬라어(SBLGNT)"}</span><span class="sp"></span><span class="seg sm anaMode"><button data-am="w" class="${ST.anaMode==="s"?"":"on"}">낱말 풀이</button><button data-am="s" class="${ST.anaMode==="s"?"on":""}">문장 구조도</button></span><button data-st="1" title="다음 절">›</button></div>`;
+  if(ST.anaMode==="s"){B.innerHTML=hd+`<div class="empty">문장 구조를 불러오는 중…</div>`;wire(B,maxV);return renderSyn(B,hd,b,c,v,maxV)}
   if(!arr){B.innerHTML=hd+`<div class="empty">이 절은 원문 분석 자료에 없습니다. (본문 절 구분이 다를 수 있습니다)</div>`;wire(B,maxV);return}
   const G=groupWords(arr),cls=H?"heb":"grk";
   const refs=arr.filter(e=>e[7]);
@@ -102,15 +103,77 @@ async function render(B){
    <div class="anaSrc">자료: MACULA ${H?"Hebrew (WLC)":"Greek (SBLGNT)"} © Biblica, CC BY 4.0 · 한글 뜻은 렉시오 원어 사전 기준</div>`;
   wire(B,maxV)}
 function wire(B,maxV){
+  B.querySelectorAll("[data-am]").forEach(x=>x.onclick=()=>{ST.anaMode=x.dataset.am;try{ls.set("sw.anaMode",ST.anaMode)}catch(_){}render(B)});
   B.querySelectorAll("[data-st]").forEach(x=>x.onclick=()=>{const v=curV()+(+x.dataset.st);if(v<1||v>maxV)return;ST.anaV=v;ST.sel={a:v,b:v};try{saveView()}catch(_){}
     try{renderLeft()}catch(_){}render(B);setTimeout(()=>{const el=document.querySelector(`#left [data-v="${v}"]`);el&&el.scrollIntoView({block:"center"})},40)});
   B.querySelectorAll(".anaTx span[data-i]").forEach(x=>x.onclick=()=>{const i=x.dataset.i;B.querySelectorAll(".anaTx span.on,.anaR.on").forEach(y=>y.classList.remove("on"));x.classList.add("on");
     const r=B.querySelector(`.anaR[data-i="${i}"]`);if(r){r.classList.add("on");r.scrollIntoView({block:"nearest",behavior:"smooth"})}});
   B.querySelectorAll(".anaR").forEach(r=>r.onclick=ev=>{if(ev.target.closest("a"))return;const i=r.dataset.i;B.querySelectorAll(".anaTx span.on,.anaR.on").forEach(y=>y.classList.remove("on"));r.classList.add("on");const t=B.querySelector(`.anaTx span[data-i="${i}"]`);t&&t.classList.add("on")});
   B.querySelectorAll("a[data-s]").forEach(a=>a.onclick=()=>{ST.word=a.dataset.s;ST.tab="orig";try{saveView()}catch(_){}renderStudyTabs();renderStudy()});
-  B.querySelectorAll("a[data-j]").forEach(a=>a.onclick=()=>{const [b,c,v]=a.dataset.j.split(".").map(Number);ST.anaV=v;(window.LXT&&LXT.jumpTo||jumpTo)(b,c,v);setTimeout(()=>{ST.tab="ana";renderStudyTabs();renderStudy()},60)});
+  B.querySelectorAll("a[data-j]").forEach(a=>a.onclick=()=>{const [b,c,v]=a.dataset.j.split(".").map(Number);ST.anaV=v;jumpTo(b,c,v);setTimeout(()=>{ST.tab="ana";renderStudyTabs();renderStudy()},60)});
 }
+/* ---------- 문장 구조도 ---------- */
+const SYN={};
+function synBook(b){if(SYN[b])return SYN[b];return SYN[b]=fetch("syntax/"+b+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete SYN[b];return null})}
+const PR={s:"주어",v:"동사",vc:"연결 동사",o:"목적어",o2:"둘째 목적어",io:"간접 목적어",p:"서술어",adv:"부사어",pp:"전치사구",aux:"보조어",cj:"접속어",x:""};
+const CR={adv:"부사절",o:"목적어절",s:"주어절",p:"서술절",io:"간접 목적어절",o2:"둘째 목적어절",v:"동사절"};
+function clLabel(cl,top){let r=cl.r||"";let t="";
+  if(r.startsWith("mod:")){const k=r.slice(4);t=(PR[k]?PR[k]+"을(를) 꾸미는 절":"꾸미는 절").replace("어을(를)","어를").replace("구을(를)","구를")}else t=CR[r]||(top?"주절":"");
+  const m=cl.m==="P"?"분사":cl.m==="N"?"부정사":"";return [t,m].filter(Boolean).join(" · ")}
+function koPhrase(st){if(!st||window.LXLANG==="en")return "";const out=[];for(const s of st.split(" ")){if(/^(G846|G3739|G3588|H853|H834)$/.test(s))continue;const g=(koOf(s)[0]||"").split(/[,;·]/)[0].trim();if(g&&!out.includes(g))out.push(g)}return out.slice(0,4).join(" / ")}
+function hasV(node,x){if(Array.isArray(node))return x>=node[3]&&x<=node[4];return node.p.some(p=>hasV(p,x))}
+function chip(p,cur,multi){const [r,tx,gl,a,z,st]=p;const on=cur>=a&&cur<=z;const k=koPhrase(st);
+  return `<span class="syP r-${r}${multi?(on?" cur":" dim"):""}">${PR[r]?`<i>${PR[r]}</i>`:""}<b>${e_(tx)}</b><em>${e_(String(gl).replace(/\./g," "))}${k?` · ${e_(k)}`:""}</em></span>`}
+function clHTML(cl,cur,multi,depth,conj){
+  const lists=cl.p.filter(Array.isArray),kids=cl.p.filter(x=>!Array.isArray(x));
+  const coord=lists.every(p=>p[0]==="cj")&&kids.length>0;
+  if(coord){let out="",cj="";for(const p of cl.p){if(Array.isArray(p)){cj=(cj+" "+p[1]).trim();continue}out+=clHTML(Object.assign({},p,{r:p.r||cl.r}),cur,multi,depth,cj);cj=""}
+    if(cj)out+=`<div class="syC" style="--d:${depth}"><div class="syLine"><span class="syCj">${e_(cj)}</span></div></div>`;return out}
+  let line="",subs="",n=0,pend="";
+  for(const p of cl.p){
+    if(Array.isArray(p)){if(p[0]==="cj"&&!line){pend=(pend+" "+p[1]).trim();continue}line+=chip(p,cur,multi)}
+    else{n++;line+=`<span class="syRef">↳${n}</span>`;subs+=clHTML(Object.assign({},p,{_n:n}),cur,multi,depth+1,"")}}
+  const lab=clLabel(cl,depth===0);const cjx=(conj?conj+" ":"")+pend;
+  return `<div class="syC${depth?" sub":""}" style="--d:${depth}"><div class="syLab">${cl._n?`<span class="syNo">${cl._n}</span>`:""}${lab?e_(lab):""}${cjx?`<span class="syCj">${e_(cjx.trim())}</span>`:""}</div><div class="syLine">${line}</div></div>${subs}`}
+function synCss(){if($q("#synCss"))return;const st=document.createElement("style");st.id="synCss";st.textContent=`
+.anaHd .anaMode{order:5;flex-basis:100%;display:flex}.anaHd .anaMode button{flex:1;white-space:nowrap;font-size:12px;padding:4px 8px}
+#sbody .anaHd{flex-wrap:wrap}
+.sySen{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px;background:var(--card,transparent)}
+.sySen .syTop{font-size:11.5px;color:var(--ink3);margin-bottom:4px}
+.syC{margin-left:calc(var(--d) * 16px);padding:6px 0 6px 0;border-top:1px dashed var(--line)}
+.syC:first-of-type{border-top:none}
+.syC.sub{padding-left:10px;border-left:2px solid color-mix(in srgb,var(--accent) 45%,transparent);border-top:none;margin-top:2px}
+.syLab{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--accent);min-height:0}
+.syLab:empty{display:none}
+.syNo{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--accent);color:#fff;font-size:10.5px}
+.syCj{font-weight:600;color:var(--ink2);font-family:"SBL Greek","SBL Hebrew","Noto Serif",serif;font-size:13px}
+.syLine{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.syLine.heb{direction:rtl}
+.syP{display:inline-flex;flex-direction:column;border:1px solid var(--line2);border-radius:8px;padding:3px 8px;background:var(--paper);min-width:0;max-width:100%}
+.syP i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--ink3)}
+.syP b{font-family:"SBL Greek","SBL Hebrew","Ezra SIL","Noto Serif",serif;font-weight:500;font-size:16px;line-height:1.35}
+.syP em{font-style:normal;font-size:11px;color:var(--ink3);line-height:1.3}
+.syP.r-s{border-color:#8fb3d9}.syP.r-s i{color:#2f6aa8}
+.syP.r-v,.syP.r-vc{border-color:#d99a8f}.syP.r-v i,.syP.r-vc i{color:#b24a39}
+.syP.r-o,.syP.r-o2,.syP.r-io{border-color:#9fc79a}.syP.r-o i,.syP.r-o2 i,.syP.r-io i{color:#3f7f38}
+.syP.r-p{border-color:#cdb27a}.syP.r-p i{color:#8a6a1f}
+.syP.cur{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.syP.dim{opacity:.55}
+.syRef{align-self:center;font-size:11px;font-weight:700;color:var(--accent)}
+.syKey{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:var(--ink3);margin:2px 0 8px}
+.syKey span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:2px solid var(--c)}`;document.head.appendChild(st)}
+async function renderSyn(B,hd,b,c,v,maxV){synCss();const [d]=await Promise.all([synBook(b),ko()]);
+  if(ST.tab!=="ana"||ST.anaMode!=="s"||ST.book!==b||ST.ch!==c||curV()!==v)return;
+  const H=b<=39;if(!d){B.innerHTML=hd+`<div class="empty">문장 구조 자료를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</div>`;wire(B,maxV);return}
+  const ids=d.V[c+"."+v]||[];const cur=c*1000+v;
+  if(!ids.length){B.innerHTML=hd+`<div class="empty">이 절의 문장 구조 자료가 없습니다.</div>`;wire(B,maxV);return}
+  const sens=ids.map(i=>{const S=d.S[i];let a=1e9,z=0;(function f(n){if(Array.isArray(n)){if(n[3]){a=Math.min(a,n[3]);z=Math.max(z,n[4])}}else n.p.forEach(f)})(S);
+    const multi=z>a;const lab=multi?`이 문장은 ${Math.floor(a/1000)}:${a%1000}~${Math.floor(z/1000)}:${z%1000}에 걸쳐 있습니다 · 지금 절은 진하게`:"";
+    return `<div class="sySen"><div class="syTop">${lab}</div>${S.p.map(cl=>clHTML(cl,cur,multi,0,"")).join("")}</div>`}).join("");
+  B.innerHTML=hd+`<div class="syKey"><span style="--c:#2f6aa8">주어</span><span style="--c:#b24a39">동사</span><span style="--c:#3f7f38">목적어</span><span style="--c:#8a6a1f">서술어</span><span style="--c:var(--accent)">↳ 딸린 절</span></div>`+sens.replace(/class="syLine"/g,H?'class="syLine heb"':'class="syLine"')+
+   `<div class="anaSrc">자료: MACULA ${H?"Hebrew (WLC)":"Greek (SBLGNT)"} 구문 트리 © Biblica, CC BY 4.0 · 한글 뜻은 렉시오 원어 사전 기준</div>`;wire(B,maxV)}
 /* 절을 고르면 분석도 따라가기 */
 if(typeof renderSelbar==="function"){const o=renderSelbar;window.renderSelbar=function(){const r=o.apply(this,arguments);try{if(ST.tab==="ana"&&ST.sel&&ST.sel.a!==ST._anaLast){ST._anaLast=ST.sel.a;const B=$q("#sbody");B&&render(B)}}catch(_){}return r}}
-window.LXANA={render,heb,grk};
+try{ST.anaMode=ls.get("sw.anaMode","w")}catch(_){}
+window.LXANA={render,heb,grk,renderSyn};
 })();

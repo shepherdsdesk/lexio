@@ -74,7 +74,7 @@ async function inject(){
   const st=box.querySelector(".ubSt");let mode=ko&&pref?"ko":"en";
   function wire(){
     box.querySelectorAll("[data-show]").forEach(a=>a.onclick=()=>{const r=box.querySelector(`[data-rl="${a.dataset.show}"]`);r.hidden=!r.hidden;a.textContent=r.hidden?"구절 보기":"접기"});
-    box.querySelectorAll("a[data-j]").forEach(a=>a.onclick=()=>{const n=+a.dataset.j;const b=Math.floor(n/1e6),c=Math.floor(n/1e3)%1000,v=n%1000;ST.wordAt=n;(window.LXT&&LXT.jumpTo||jumpTo)(b,c,v)});
+    box.querySelectorAll("a[data-j]").forEach(a=>a.onclick=()=>{const n=+a.dataset.j;const b=Math.floor(n/1e6),c=Math.floor(n/1e3)%1000,v=n%1000;ST.wordAt=n;jumpTo(b,c,v)});
     const mb=box.querySelector(".ubMore");if(mb)mb.onclick=()=>{box._all=true;draw(mode==="ko")}}
   box.querySelectorAll("[data-m]").forEach(b=>b.onclick=async()=>{const m=b.dataset.m;ls.set("sw.trPref",m);box.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x===b));
     if(m==="ko"&&!ko){ko=await translate(key,e,st);if(!ko){box.querySelector('[data-m="en"]').classList.add("on");b.classList.remove("on");return}}

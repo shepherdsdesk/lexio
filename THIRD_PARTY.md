@@ -48,3 +48,6 @@
 
 ## 성경 개관 영상 (app/bpvideo.js)
 - BibleProject 한국어 개관 영상 — 유튜브 영상을 그대로 넣어 보여 줄 뿐, 영상 파일은 렉시오에 없습니다. 영상의 저작권은 BibleProject에 있습니다 (bibleproject.com).
+
+## 문장 구조도 (app/syntax/*.json)
+- MACULA Greek (SBLGNT) · MACULA Hebrew (WLC) lowfat 구문 트리 — © Biblica, CC BY 4.0. 렉시오는 절 단위 역할·동사꼴만 뽑아 쓰고, 허락을 받아 실린 의미 영역 자료는 넣지 않았습니다. 히브리어 절 구분은 STEPBible TAHOT(CC BY) 대응표로 맞췄습니다.
