@@ -51,3 +51,6 @@
 
 ## 문장 구조도 (app/syntax/*.json)
 - MACULA Greek (SBLGNT) · MACULA Hebrew (WLC) lowfat 구문 트리 — © Biblica, CC BY 4.0. 렉시오는 절 단위 역할·동사꼴만 뽑아 쓰고, 허락을 받아 실린 의미 영역 자료는 넣지 않았습니다. 히브리어 절 구분은 STEPBible TAHOT(CC BY) 대응표로 맞췄습니다.
+
+## 한글(HWPX) 내보내기 (app/vendor/hwpx-tpl.json)
+- python-hwpx (Apache-2.0)의 빈 문서 틀(Skeleton.hwpx)을 바탕으로 렉시오 글자 모양을 더해 만들었습니다.
