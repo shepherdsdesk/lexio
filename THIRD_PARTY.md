@@ -41,3 +41,10 @@
 - MACULA Hebrew Linguistic Datasets, available at https://github.com/Clear-Bible/macula-hebrew/ — © Biblica, CC BY 4.0 (WLC 본문 퍼블릭 도메인)
 - 렉시오는 형태·역할·가리키는 말(referent) 자료만 씁니다. 허락을 받아 실린 의미 영역 자료(Louw-Nida/MARBLE `ln`·`domain`, SDBH `sdbh`·`lexdomain`·`coredomain`·`contextualdomain`)는 넣지 않았습니다.
 - 히브리어 절 구분은 STEPBible TAHOT(CC BY)의 대응표로 한글 성경 절 구분에 맞췄습니다.
+
+## 뜻 갈래 (app/ubs/*.json, app/ubsdict.js)
+- UBS Dictionary of Biblical Hebrew (SDBH) · UBS Dictionary of the Greek New Testament — © United Bible Societies, CC BY-SA 4.0 (https://github.com/ubsicap/ubs-open-license)
+- 렉시오는 스트롱 번호별로 나누고, 구절 표기를 한글 성경 절 구분(STEPBible TAHOT 대응표)에 맞췄습니다. 이렇게 바꾼 app/ubs 자료도 같은 CC BY-SA 4.0으로 공개합니다.
+
+## 성경 개관 영상 (app/bpvideo.js)
+- BibleProject 한국어 개관 영상 — 유튜브 영상을 그대로 넣어 보여 줄 뿐, 영상 파일은 렉시오에 없습니다. 영상의 저작권은 BibleProject에 있습니다 (bibleproject.com).

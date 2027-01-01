@@ -21,7 +21,7 @@ window.LXI18N={langRow,lang:LANG};
 if(LANG!=="en")return;
 
 document.documentElement.lang="en";
-const st=document.createElement("style");st.textContent=`html[lang=en] .trBar,html[lang=en] .koDef,html[lang=en] .koPr{display:none!important}html[lang=en] .symTab .lb{writing-mode:vertical-rl;letter-spacing:.04em;word-break:normal;font-size:11.5px}`;document.head.appendChild(st);
+const st=document.createElement("style");st.textContent=`html[lang=en] .trBar,html[lang=en] .koDef,html[lang=en] .koPr,html[lang=en] .ubHd .seg,html[lang=en] .bpBtn{display:none!important}html[lang=en] .symTab .lb{writing-mode:vertical-rl;letter-spacing:.04em;word-break:normal;font-size:11.5px}`;document.head.appendChild(st);
 /* AI 답도 영어로 */
 try{if(typeof CAP!=="undefined"){let raw=CAP.ai;Object.defineProperty(CAP,"ai",{configurable:true,get(){return raw?function(p,o){return raw.call(this,String(p)+"\n\n(Please write your answer in English.)",o)}:raw},set(v){raw=v}})}}catch(_){}
 
