@@ -4,13 +4,13 @@
 (function(){
 const PLACE="매일의 묵상",SERIES="오늘의 양식편";
 if(TYPES.some(t=>t.id==="muksang"))return;
-PLACES.splice(2,0,[PLACE,12]);
-/* 목표 시간 8분 → 12분 (이미 만든 원고도 8분이면 12분으로) */
-function to12(){try{if(SER&&SER.place===PLACE&&(+SER.minutes===8)){SER.minutes=12;saveLocal();const m=document.getElementById("sMin");if(m)m.value=12;renderFooter()}}catch(_){}}
+PLACES.splice(2,0,[PLACE,10]);
+/* 목표 시간 10분 (이미 만든 원고가 8분·12분이면 10분으로) */
+function to12(){try{if(SER&&SER.place===PLACE&&(+SER.minutes===8||+SER.minutes===12)){SER.minutes=10;saveLocal();const m=document.getElementById("sMin");if(m)m.value=10;renderFooter()}}catch(_){}}
 setTimeout(to12,0);
 if(typeof loadSermon==="function"){const oL=loadSermon;window.loadSermon=function(){const r=oL.apply(this,arguments);Promise.resolve(r).then(to12);return r}}
 TYPES.splice(4,0,{id:"muksang",nm:"매일의 묵상",ds:"영상 촬영용 짧은 묵상 원고. 자막 표시와 메일 보내기",place:PLACE,st:"muksang"});
-STRUCTS.splice(4,0,{id:"muksang",nm:"매일의 묵상 (촬영 원고)",ds:"인사 → 여는 이야기 → 말씀 → 교훈 → 고백과 축복 → 기도, 약 3,300자",blocks:[
+STRUCTS.splice(4,0,{id:"muksang",nm:"매일의 묵상 (촬영 원고)",ds:"인사 → 여는 이야기 → 말씀 → 교훈 → 고백과 축복 → 기도, 약 2,800자",blocks:[
  ["인사","평안을 묻고 오늘의 은혜를 구하는 두 문장"],
  ["여는 이야기","오늘의 양식 예화나 삶의 장면으로 시작해 본문으로 잇기"],
  ["말씀","본문을 두세 번에 나누어 자막으로 넣고, 그 사이에 뜻을 풀기"],
