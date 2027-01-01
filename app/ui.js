@@ -15,6 +15,7 @@ function css(){if($q("#uiCss"))return;const s=document.createElement("style");s.
 .moreMenu .uiLab{font-size:11px;font-weight:700;color:var(--ink3);padding:8px 14px 3px;letter-spacing:.02em}
 .moreMenu .uiLab:first-child{padding-top:4px}
 .moreMenu .uiGone{display:none!important}
+.moreMenu .mic.uiIc{display:inline-grid;place-items:center;width:22px;height:22px;font-size:0;color:var(--ink2);flex:none}.moreMenu .mi:hover .mic.uiIc{color:var(--accent)}
 .uiDrop{position:relative;display:inline-flex}
 .uiPop{position:absolute;right:0;top:calc(100% + 6px);z-index:70;min-width:190px;background:var(--paper);border:1px solid var(--line2);border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:2px}
 .uiPop[hidden]{display:none}
@@ -29,6 +30,22 @@ function css(){if($q("#uiCss"))return;const s=document.createElement("style");s.
 .uiMapBtn{margin-left:6px}`;document.head.appendChild(s)}
 
 /* ---------- 1. ⋯ 메뉴 ---------- */
+const IC={
+ mgWeek:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13.5v2.5l1.8 1.2"/>',
+ mgVer:'<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/><path d="M12 8v4.2l3 1.8"/>',
+ mgSide:'<rect x="3.5" y="4.5" width="7.5" height="15" rx="1.5"/><rect x="13" y="4.5" width="7.5" height="15" rx="1.5"/>',
+ tHist:'<path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx=".6"/><rect x="10.5" y="6.5" width="3" height="11" rx=".6"/><rect x="15.5" y="13.5" width="3" height="4" rx=".6"/>',
+ tAfter:'<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 3v3h6V3M8.8 13l2.2 2.2 4.2-4.4"/>',
+ tIllus:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.3 1 2.2h5.2c0-.9.4-1.7 1-2.2A6 6 0 0 0 12 3z"/>',
+ tVocab:'<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M8 16.5l4-9 4 9M9.6 13h4.8"/>',
+ tVnote:'<path d="M6 3.5h12v17l-6-4-6 4z"/>',
+ bExport:'<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/>',
+ bPrint:'<path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="8" rx="1.8"/><rect x="7" y="13" width="10" height="7.5" rx=".8"/>',
+ bSet:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+ tCmd:'<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
+ tTour:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 17.2h.01"/>',
+ bNews:'<path d="M12 3.5l2.3 5.2 5.2 2.3-5.2 2.3L12 18.5l-2.3-5.2L4.5 11l5.2-2.3z"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const GROUPS=[["원고",["mgWeek","mgVer","mgSide","tHist","tAfter"]],["내 자료",["tIllus","tVocab","tVnote"]],["내보내기·인쇄",["bExport","bPrint"]],["설정",["bSet"]],["도움말",["tCmd","tTour","bNews"]]];
 const GONE=["tMap","tDict","tShare","tSlide","tHs","tAuto","bInstall","mgSet","dvSync","mgImpM"];
 const RENAME={bExport:"내보내기",tCmd:"명령 찾기  ⌘K"};
@@ -36,7 +53,7 @@ function menu(){const m=$q("#moreMenu");if(!m)return false;const need=["tCmd","m
   m.querySelectorAll(".miLab,.miSep,.uiLab").forEach(x=>x.remove());
   const used=new Set();const frag=document.createDocumentFragment();
   GROUPS.forEach(([lab,ids])=>{const L=document.createElement("div");L.className="uiLab";L.textContent=lab;frag.appendChild(L);
-    ids.forEach(id=>{const b=document.getElementById(id);if(!b)return;used.add(id);b.classList.remove("uiGone");if(RENAME[id]){const ic=b.querySelector(".mic");b.textContent="";if(ic)b.appendChild(ic);b.append(RENAME[id])}frag.appendChild(b)})});
+    ids.forEach(id=>{const b=document.getElementById(id);if(!b)return;used.add(id);b.classList.remove("uiGone");if(RENAME[id]){const ic=b.querySelector(".mic");b.textContent="";if(ic)b.appendChild(ic);b.append(RENAME[id])}const ic=b.querySelector(".mic");if(ic&&IC[id]&&!ic.dataset.svg){ic.innerHTML=svg(id);ic.dataset.svg=1;ic.classList.add("uiIc")}frag.appendChild(b)})});
   [...m.querySelectorAll(".mi")].forEach(b=>{if(!used.has(b.id))b.classList.add("uiGone");frag.appendChild(b)});
   m.appendChild(frag);m.dataset.ui=1;return true}
 
