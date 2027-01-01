@@ -231,14 +231,14 @@ function openSettingsMove(){css();const o=settingsObj();
 /* ================= 메뉴 ================= */
 const ITEMS=[["mgWeek","◔","이번 주 설교",openWeek],["mgVer","↺","판 기록 (되돌리기)",openVersions],["mgSide","⫴","두 설교 나란히",()=>openSide()],["mgImpM","⇩","예전 원고 불러오기",openImport],["mgSet","⚙","설정 옮기기",openSettingsMove]];
 function addMenu(){const m=$q("#moreMenu");if(!m||$q("#mgWeek"))return;const ref=$q("#bExport")||m.firstChild;
-  const lab=document.createElement("div");lab.className="miLab";lab.textContent="원고 관리";lab.style.cssText="font-size:11px;font-weight:700;color:var(--ink3);padding:6px 12px 2px";m.insertBefore(lab,ref);
+  
   ITEMS.forEach(([id,ic,lb,fn])=>{const b=document.createElement("button");b.className="mi";b.id=id;b.innerHTML=`<span class="mic">${ic}</span>${lb}`;b.onclick=()=>{m.hidden=true;fn()};m.insertBefore(b,ref)});
-  const sp=document.createElement("div");sp.className="miSep";m.insertBefore(sp,ref)}
+}
 function labels(){const m=$q("#moreMenu");if(!m)return;const mk=(t,before)=>{if(!before||before.previousElementSibling&&before.previousElementSibling.dataset.lab===t)return;const l=document.createElement("div");l.className="miLab";l.dataset.lab=t;l.textContent=t;l.style.cssText="font-size:11px;font-weight:700;color:var(--ink3);padding:6px 12px 2px";m.insertBefore(l,before)};
   mk("파일·설정",$q("#bExport"));const tc=$q("#tCmd");if(tc){const sep=tc.previousElementSibling;mk("연구 도구",tc);if(sep&&sep.classList.contains("miSep")){}}
   if(!$q("#mgMenuCss")){const st=document.createElement("style");st.id="mgMenuCss";st.textContent=".moreMenu{max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);overflow-y:auto;overscroll-behavior:contain}";document.head.appendChild(st)}}
 function bindList(){const b=$q("#bList");if(b)b.onclick=openList2;window.openList=openList2}
-function boot(){if(typeof LIST==="undefined"||!$q("#moreMenu")||!SER){setTimeout(boot,300);return}bindList();addMenu();setTimeout(()=>{bindList();labels();weekBanner()},2500);setTimeout(labels,6000)}
+function boot(){if(typeof LIST==="undefined"||!$q("#moreMenu")||!SER){setTimeout(boot,300);return}bindList();addMenu();setTimeout(()=>{bindList();weekBanner()},2500)}
 boot();
 window.LXMG={openList:openList2,openVersions,openWeek,openSide,openImport,openSettingsMove,hwpxBlob,diffHTML,toSermon};
 })();

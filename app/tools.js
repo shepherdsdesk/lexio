@@ -56,7 +56,7 @@ function cmdList(){const L=[
   ["연구 메모 열기","memo",()=>toggleNotes(true)],
   ["기호 패널 열기","symbols",()=>toggleSym&&toggleSym(true)],
   ...MENU.filter(m=>m[0]!=="tCmd").map(m=>[m[2],"",m[3]]),
-  ["새로워진 점","news",()=>showNews(true)]];
+  ["새로워진 점","news",()=>showNews(true)],...(window.LXCMDS?window.LXCMDS():[])];
   return L.map(([n,k,f])=>({n,k,f,g:"기능"}))}
 let CMD=null;
 function openCmd(){
