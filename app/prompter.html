@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>렉시오 프롬프터</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#f4f1e8;overflow:hidden;font-family:"Noto Serif KR","Apple SD Gothic Neo",serif}
+#v{position:absolute;inset:0;overflow:hidden}
+#in{padding:42vh 8vw 60vh;font-size:var(--pfs,54px);line-height:1.55}
+body.mirror #in{transform:scaleX(-1)}body.flip #in{transform:scaleY(-1)}body.mirror.flip #in{transform:scale(-1,-1)}
+h1{font-size:1.1em;margin:0 0 .6em;color:#ffd36b}h4{font-size:.78em;color:#8fd3ff;margin:1.2em 0 .3em}p{margin:0 0 .7em}
+.cm-g{color:#9be39b}.cm-o{color:#ffb35c}.cm-r{color:#ff8a80}
+#line{position:absolute;left:0;right:0;top:40%;border-top:2px solid rgba(255,211,107,.55)}
+#wait{position:absolute;inset:0;display:grid;place-items:center;font:16px -apple-system,sans-serif;color:#888;text-align:center;line-height:1.8}
+#fs{position:absolute;right:12px;bottom:12px;font:13px -apple-system,sans-serif;background:#222;color:#ddd;border:1px solid #444;border-radius:8px;padding:6px 10px}
+</style></head>
+<body><div id="v"><div id="in"></div><div id="line"></div></div>
+<div id="wait">렉시오 프롬프터<br>원래 창에서 ‘다른 화면에 띄우기’로 연결합니다.<br>이 창을 모니터·TV 쪽으로 옮긴 뒤 아래 ‘전체 화면’을 누르세요.</div>
+<button id="fs">전체 화면</button>
+<script>
+var V=document.getElementById('v'),IN=document.getElementById('in'),W=document.getElementById('wait');
+document.getElementById('fs').onclick=function(){var d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)};
+var bc=new BroadcastChannel('lexio-prompter');
+bc.onmessage=function(e){var m=e.data||{};
+  if(m.t==='load'){IN.innerHTML=m.html;document.body.style.setProperty('--pfs',(m.fs||54)+'px');document.body.classList.toggle('mirror',!!m.mirror);document.body.classList.toggle('flip',!!m.flip);W.style.display='none'}
+  else if(m.t==='pos'){var max=IN.scrollHeight-V.clientHeight;V.scrollTop=Math.max(0,max*m.r)}
+  else if(m.t==='close'){window.close()}};
+bc.postMessage({t:'ready'});
+</script></body></html>
