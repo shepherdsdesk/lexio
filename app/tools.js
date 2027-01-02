@@ -341,7 +341,7 @@ function trBar(host,html,key,label){if(host.querySelector(".trBar"))return;const
   const bar=document.createElement("div");bar.className="trBar";bar.innerHTML=`<div class="seg sm"><button data-m="en" class="on">원문</button><button data-m="ko">한글로 보기</button></div><span class="trSt small muted"></span>`;
   const body=host.querySelector(".cmt,.esTx");host.insertBefore(bar,body);const st=bar.querySelector(".trSt");const orig=body.innerHTML;let ko=null;
   const show=m=>{bar.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));if(m==="en"){body.innerHTML=orig;body.classList.remove("ko")}else if(ko){body.innerHTML=trHTML(ko);body.classList.add("ko")}};
-  trGet(key).then(h=>{if(h){ko=h;st.textContent="번역 저장됨";if(ls.get("sw.trPref","")==="ko")show("ko")}});
+  trGet(key).then(h=>{if(h){ko=h;st.textContent="번역 저장됨";if(ls.get("sw.trPref","")==="ko")show("ko")}else if(ls.get("sw.trPref","")==="ko"&&CAP.ai&&document.body.contains(bar))bar.querySelector('[data-m="ko"]').click()});
   bar.querySelector('[data-m="en"]').onclick=()=>{ls.set("sw.trPref","en");show("en")};
   bar.querySelector('[data-m="ko"]').onclick=async()=>{ls.set("sw.trPref","ko");if(ko)return show("ko");if(!CAP.ai){st.innerHTML="AI 연결이 필요합니다 — 설정 › 글쓰기 › AI에서 키를 넣어 주세요";return}
     st.textContent="번역하는 중…";bar.querySelector('[data-m="ko"]').classList.add("on");bar.querySelector('[data-m="en"]').classList.remove("on");

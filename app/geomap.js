@@ -53,7 +53,7 @@ async function showPlace(i,keepView){const p=GEO&&GEO.P[i];if(!p)return;await en
   dot(i,p[1]);if(!keepView||!MAP.getBounds().contains([p[2],p[3]])){const z=p[5]>=2?10:9;MAP.setView([p[2],p[3]],z);setTimeout(()=>{MAP&&(MAP.invalidateSize(),MAP.setView([p[2],p[3]],z))},120)}
   const refs=p[8],evs=p[9];const who=[...new Set(evs.flatMap(e=>GEO.E[e][3]))].slice(0,12);
   $q("#mapInfo").innerHTML=`<div class="mpH"><b>${esc(p[1])}</b><span class="en">${esc(p[0])}</span>${p[4]?`<span class="ty">${esc(p[4])}</span>`:""}<span class="cf" style="--c:${CCOL[p[5]]}">${CONF[p[5]]}</span></div>
-   ${p[6]?`<div class="mpM">오늘날: ${esc(p[6])}</div>`:""}${p[7]?`<div class="mpB"><span class="small muted">설명(영문)</span> ${esc(p[7])}</div>`:""}
+   ${p[6]?`<div class="mpM">오늘날: ${esc(p[6])}</div>`:""}${p[11]?`<div class="mpB">${esc(p[11])} <details class="mpEn"><summary class="small muted">영문</summary><span class="small muted">${esc(p[7])}</span></details></div>`:p[7]?`<div class="mpB"><span class="small muted">설명(영문)</span> ${esc(p[7])}</div>`:""}
    ${evs.length?`<div class="mpL">이곳에서 일어난 일</div>${evs.slice(0,8).map(e=>evRow(e)).join("")}`:""}
    ${who.length?`<div class="mpL">이곳에 온 사람</div><div class="mpChips">${who.map(r=>`<button class="chip" data-pr="${r}">${esc(GEO.R[r][1])}</button>`).join("")}</div>`:""}
    <div class="mpL">성경에 나오는 곳 (${refs.length}절)</div><div class="mpRefs">${refs.slice(0,24).map(n=>`<span class="mpEv" data-v="${n}">${esc(refStr(n))}</span>`).join("")}${refs.length>24?`<span class="small muted">외 ${refs.length-24}절</span>`:""}</div>
@@ -76,7 +76,7 @@ async function chapterMap(){await loadGeo();const toks=[...document.querySelecto
   bindEv($q("#mapInfo"))}
 
 /* ---------- 연결 ---------- */
-document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("#left .w.plc, #left .w.prs");if(!w||!GEO)return;const vv=w.closest("[data-v]");const v=vv?+vv.dataset.v:1;
+document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("#left .w.plc, #left .w.prs");if(!w||!GEO)return;if(w.classList.contains("prs")&&window.LXS2&&LXS2.takePerson(w))return;const vv=w.closest("[data-v]");const v=vv?+vv.dataset.v:1;
   if(w.classList.contains("plc")){const i=pickPlace(w.dataset.s,ST.book,ST.ch,v);if(i!=null)setTimeout(()=>showPlace(i),30)}
   else{const r=pickPerson(w.dataset.s,ST.book,ST.ch,v);if(r!=null&&GEO.R[r][3].some(x=>GEO.E[x][2].length))setTimeout(()=>showPerson(r),30)}},true);
 const _rl=window.renderLeft;if(typeof _rl==="function"){window.renderLeft=function(){const r=_rl.apply(this,arguments);try{if(GEO)markNames();else loadGeo().then(markNames)}catch(e){}return r}}

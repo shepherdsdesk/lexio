@@ -45,9 +45,13 @@ const IC={
  bSet:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
  tCmd:'<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
  tTour:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 17.2h.01"/>',
+ s2Mode:'<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M9 4.5v15M15 4.5v15"/>',
+ s2Tl:'<path d="M3.5 12h17"/><circle cx="7" cy="12" r="1.8"/><circle cx="13" cy="12" r="1.8"/><path d="M7 8V5M13 16v3M18 8V5"/>',
+ s2Ft:'<rect x="9" y="3.5" width="6" height="4.5" rx="1"/><rect x="3.5" y="16" width="6" height="4.5" rx="1"/><rect x="14.5" y="16" width="6" height="4.5" rx="1"/><path d="M12 8v4M6.5 16v-4h11v4"/>',
+ s2St:'<path d="M4 20h16"/><path d="M6.5 17V11M10.5 17V6M14.5 17v-8M18.5 17v-4"/>',
  bNews:'<path d="M12 3.5l2.3 5.2 5.2 2.3-5.2 2.3L12 18.5l-2.3-5.2L4.5 11l5.2-2.3z"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-const GROUPS=[["원고",["mgWeek","mgVer","mgSide","tHist","tAfter"]],["내 자료",["tIllus","tVocab","tVnote"]],["내보내기·인쇄",["bExport","bPrint"]],["설정",["bSet"]],["도움말",["tCmd","tTour","bNews"]]];
+const GROUPS=[["원고",["mgWeek","mgVer","mgSide","tHist","tAfter"]],["성경 연구",["s2Mode","s2Tl","s2Ft","s2St"]],["내 자료",["tIllus","tVocab","tVnote"]],["내보내기·인쇄",["bExport","bPrint"]],["설정",["bSet"]],["도움말",["tCmd","tTour","bNews"]]];
 const GONE=["tMap","tDict","tShare","tSlide","tHs","tAuto","bInstall","mgSet","dvSync","mgImpM"];
 const RENAME={bExport:"내보내기",tCmd:"명령 찾기  ⌘K"};
 function menu(){const m=$q("#moreMenu");if(!m)return false;const need=["tCmd","mgWeek","dvSync"];if(need.some(id=>!document.getElementById(id)))return false;css();

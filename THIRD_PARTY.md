@@ -54,3 +54,9 @@
 
 ## 한글(HWPX) 내보내기 (app/vendor/hwpx-tpl.json)
 - python-hwpx (Apache-2.0)의 빈 문서 틀(Skeleton.hwpx)을 바탕으로 렉시오 글자 모양을 더해 만들었습니다.
+
+## 가계도·연대표 (1.8.0)
+- 인물 가족 관계(부모·배우자·형제·자녀)와 성경 사건 연대: **Theographic Bible Metadata** (Robert Rouse, https://github.com/robertrouse/theographic-bible-metadata) — CC BY-SA 4.0. 가공한 파일 `app/fam.json`도 같은 CC BY-SA 4.0으로 나눕니다.
+- 인물 한글 이름: 앱의 원어 사전(lex-ko) 이름 항목과 STEPBible TIPNR(CC BY 4.0) 연결, 일부는 직접 옮김.
+- 연대표의 왕·선지자·사사 연대: 어셔(Ussher) 전통 연대와 틸레(Thiele) 왕정 연대를 바탕으로 한 대략값(직접 정리).
+- 지도 지명 설명 995곳의 한글 번역: TIPNR·OpenBible 영문 설명을 직접 우리말로 옮긴 것(원 자료 라이선스를 따름).
