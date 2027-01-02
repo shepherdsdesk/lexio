@@ -133,9 +133,9 @@ function chRow(){const L=$q("#left .lhead");if(!L||L.querySelector(".chRow")||ty
 
 /* ---------- 연구 모드 단추 ---------- */
 const RM_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M9 4.5v15M15 4.5v15"/></svg>';
-function rmBtn(){const rows=document.querySelectorAll("#left .lhead .row");const r=rows[1];if(!r||r.querySelector(".rmBtn"))return;
-  const b=document.createElement("button");b.className="btn sm rmBtn"+(RM.on?" on":"");b.title="원고 칸을 접고 성경과 연구 창을 나란히 펼칩니다";b.innerHTML=RM_IC+(RM.on?"글쓰기로":"연구 모드");
-  b.onclick=()=>setRM(!RM.on);const sp=r.querySelector('span[style*="flex:1"]');sp?sp.after(b):r.appendChild(b)}
+function rmBtn(){if($q("#left .lhead .rmBtn"))return;const rows=document.querySelectorAll("#left .lhead .row");const host=$q("#left .lhead .nvC")||rows[1];if(!host)return;
+  const b=document.createElement("button");b.className="btn sm rmBtn"+(RM.on?" on":"");b.type="button";b.title=RM.on?"글쓰기 화면으로 돌아가기":"연구 모드 — 원고 칸을 접고 성경과 연구 창을 나란히 펼칩니다";b.setAttribute("aria-label",b.title);b.innerHTML=RM_IC;
+  b.onclick=()=>setRM(!RM.on);host.appendChild(b)}
 
 /* ---------- 2. 원어 미리보기 ---------- */
 let hvT=null,hvW=null;
@@ -305,14 +305,14 @@ function buildPanes(){document.querySelectorAll(".rxP").forEach(x=>x.remove());c
     const a=P.querySelector("[data-add]");a&&(a.onclick=()=>{RM.panes.push(RM.panes[0]==="ft"?"st":"ft");saveRM();buildPanes()});
     const r=P.querySelector("[data-rm]");r&&(r.onclick=()=>{RM.panes.splice(k,1);saveRM();buildPanes()})})}
 function setRM(on){RM.on=on;saveRM();document.body.classList.toggle("rmode",on);if(on){ST.studyMin=false;const s=$q("#study");s&&s.classList.remove("min")}
-  const b=$q(".rmBtn");if(b){b.classList.toggle("on",on);b.innerHTML=RM_IC+(on?"글쓰기로":"연구 모드")}buildPanes();
+  const b=$q(".rmBtn");if(b){b.classList.toggle("on",on);b.title=on?"글쓰기 화면으로 돌아가기":"연구 모드 — 원고 칸을 접고 성경과 연구 창을 나란히 펼칩니다";b.setAttribute("aria-label",b.title)}buildPanes();
   if(on&&!wide())toast("연구 모드는 넓은 화면(가로 1100px 이상)에서 펼쳐집니다");else toast(on?"연구 모드 — 원고 칸을 접었습니다":"글쓰기 화면으로 돌아왔습니다",1400);
   const m=$q("#s2Mode");if(m){const ic=m.querySelector(".mic");m.textContent="";if(ic)m.appendChild(ic);m.append(on?"글쓰기 화면으로":"연구 모드")}}
 
 /* ---------- 본문 다시 그릴 때 ---------- */
 function refreshPanes(){if(!RM.on)return;RM.panes.forEach((kind,k)=>{const B=$q(`#rx${k} .rxB`);if(!B){buildPanes();return}if(kind==="tl"||kind==="pl"||kind==="ft")paint(kind,B)})}
 const _rl=window.renderLeft;
-if(typeof _rl==="function"){window.renderLeft=function(){const r=_rl.apply(this,arguments);try{css();chRow();rmBtn();hvBind();const k=ST.book*1000+ST.ch;if(RM.on){if(!$q(".rxP"))buildPanes();else if(k!==hostKey){hostKey=k;refreshPanes()}}hostKey=k}catch(e){console.warn(e)}return r}}
+if(typeof _rl==="function"){window.renderLeft=function(){const r=_rl.apply(this,arguments);try{css();rmBtn();hvBind();const k=ST.book*1000+ST.ch;if(RM.on){if(!$q(".rxP"))buildPanes();else if(k!==hostKey){hostKey=k;refreshPanes()}}hostKey=k}catch(e){console.warn(e)}return r}}
 let hostKey=0;
 
 /* 본문의 인물 낱말을 누르면 가계도 칸이 따라옵니다 */
@@ -327,6 +327,6 @@ const _cm=window.LXCMDS;window.LXCMDS=function(){const L=_cm?_cm():[];return L.c
 /* ---------- 시작 ---------- */
 loadRM();css();
 if(RM.on)document.body.classList.add("rmode");
-let tries=0;const iv=setInterval(()=>{tries++;addMenu();if($q("#left .lhead")){chRow();rmBtn();hvBind();if(RM.on&&!$q(".rxP"))buildPanes()}if(tries>40)clearInterval(iv)},500);
+let tries=0;const iv=setInterval(()=>{tries++;addMenu();if($q("#left .lhead")){rmBtn();hvBind();if(RM.on&&!$q(".rxP"))buildPanes()}if(tries>40)clearInterval(iv)},500);
 fam();
 })();
