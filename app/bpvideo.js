@@ -38,5 +38,7 @@ function addBtn(){const h=document.querySelector("#left .chTitle");if(!h||h.quer
   const b=document.createElement("button");b.className="bpBtn";b.textContent="▶ 개관 영상";b.title="이 책의 바이블프로젝트 한국어 개관 영상";b.onclick=e=>{e.stopPropagation();open(ST.book,ST.ch)};h.appendChild(b)}
 if(typeof renderLeft==="function"){const o=renderLeft;window.renderLeft=function(){const r=o.apply(this,arguments);try{setTimeout(addBtn,0)}catch(_){}return r}}
 setTimeout(addBtn,500);
-window.LXBP={open,pick};
+/* 어떤 길로 본문이 그려져도(다른 프로그램에서 넘어온 경우 포함) 단추가 붙도록 */
+(function watch(){const L=document.getElementById("left");if(!L){setTimeout(watch,400);return}let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>{addBtn();window.LXUI&&LXUI.mapBtn&&LXUI.mapBtn()},30)}).observe(L,{childList:true,subtree:true})})();
+window.LXBP={open,pick,addBtn,css};
 })();

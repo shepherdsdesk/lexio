@@ -87,7 +87,7 @@ function take(){
   else{
     const blank=!SER.title&&!SER.passage&&!SER.bigIdea&&!SER.notes&&!SER.type&&!SER.blocks.some(b=>(b.text||"").trim());
     if(!blank)SER=newSermonRaw();
-    SER.mk=o;SER.title=o.title;SER.type="muksang";SER.date=o.air;SER.place=PLACE;SER.minutes=8;SER.passage=mkPassage(o.text);applyStruct("muksang");SER.stage=4;
+    SER.mk=o;SER.title=o.title;SER.type="muksang";SER.date=o.air;SER.place=PLACE;SER.minutes=10;SER.passage=mkPassage(o.text);applyStruct("muksang");SER.stage=4;
     saveLocal();loadSermon(SER.id);toast(`${md(o.air)} 송출 원고를 새로 열었습니다`);
   }
   const ix=ls.get("sw.mk",{});ix[key(o)]=1;ls.set("sw.mk",ix);

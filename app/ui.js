@@ -27,7 +27,8 @@ function css(){if($q("#uiCss"))return;const s=document.createElement("style");s.
 .xfmt.x8{grid-template-columns:repeat(4,1fr)}@media(max-width:560px){.xfmt.x8{grid-template-columns:repeat(2,1fr)}}
 .setFind{display:flex;margin:0 0 10px}.setFind input{flex:1;border:1px solid var(--line2);border-radius:9px;padding:8px 12px;background:var(--panel);font-size:14px}
 .setFinding .setTabs{opacity:.35;pointer-events:none}.setFinding .stab{display:block!important}.setFinding .setrow.uiNo,.setFinding .stab>p,.setFinding .stab>h4{display:none!important}
-.uiMapBtn{margin-left:6px}`;document.head.appendChild(s)}
+.uiMapBtn{margin-left:6px}
+.chTitle .uiMapBtn{font-family:var(--ui,inherit);font-size:12px;font-weight:600;color:var(--accent);background:none;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:999px;padding:2px 10px;cursor:pointer;vertical-align:3px;white-space:nowrap;line-height:1.5}`;document.head.appendChild(s)}
 
 /* ---------- 1. ⋯ 메뉴 ---------- */
 const IC={
@@ -58,7 +59,7 @@ function menu(){const m=$q("#moreMenu");if(!m)return false;const need=["tCmd","m
   m.appendChild(frag);m.dataset.ui=1;return true}
 
 /* ---------- 2. 장 제목 옆 ‘지도’ ---------- */
-function mapBtn(){const h=$q("#left .chTitle");if(!h||h.querySelector(".uiMapBtn")||!window.LXMAP)return;const v=h.querySelector(".bpBtn");
+function mapBtn(){const h=$q("#left .chTitle");if(!h||h.querySelector(".uiMapBtn")||!window.LXMAP)return;if(window.LXBP){try{LXBP.css();LXBP.addBtn()}catch(_){}}const v=h.querySelector(".bpBtn:not(.uiMapBtn)");
   const b=document.createElement("button");b.className="bpBtn uiMapBtn";b.textContent="⌖ 지도";b.title="이 장에 나오는 곳을 지도에서 보기";b.onclick=e=>{e.stopPropagation();try{LXMAP.chapterMap()}catch(_){ck("tMap")}};
   if(v)v.after(b);else h.appendChild(b)}
 if(typeof renderLeft==="function"){const o=renderLeft;window.renderLeft=function(){const r=o.apply(this,arguments);setTimeout(mapBtn,20);return r}}
@@ -119,5 +120,5 @@ window.LXCMDS=function(){const L=[["이번 주 설교","week",()=>ck("mgWeek")],
 function boot(){if(typeof SER==="undefined"||!SER){setTimeout(boot,300);return}const rh=$q("#bRehearse");if(rh&&getComputedStyle(rh).display==="none"&&!rh.dataset.checked){rh.dataset.off=1}if(rh)rh.dataset.checked=1;
   topBar();const ok=menu();mapBtn();if(!ok)setTimeout(boot,400);else{setTimeout(menu,3000);setTimeout(menu,7000)}}
 setTimeout(boot,300);
-window.LXUI={menu,topBar,pulpitBar};
+window.LXUI={menu,topBar,pulpitBar,mapBtn};
 })();
