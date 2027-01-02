@@ -257,5 +257,13 @@ body.night .mkbtns .mkCap{background:#173a1d;border-color:#2f6b38;color:#a9e0ae}
 .mkpv summary{cursor:pointer;font-weight:600;padding:8px 0}.mkpv>div{max-height:300px;overflow:auto;padding:14px 16px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:#222;font-size:14px;line-height:1.7}.mkpv p{white-space:pre-wrap;margin:0 0 1em}.mkpv .r{text-align:right}.mkpv .k1{color:#017000}.mkpv .k2{color:#d96200}
 @media(max-width:620px){.mkbar{display:contents}.mkinfo{margin:12px 2px}.mkbtns{position:sticky;top:0;z-index:4;gap:6px;margin:0 0 12px;padding:8px;background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius)}.mkbtns .btn{min-height:44px;padding:0 2px;font-size:13px;line-height:1.25;white-space:normal;text-align:center;word-break:keep-all}}`;
 document.head.appendChild(st);
-addEventListener("hashchange",take);take();if(mine()&&SER.stage===4&&!$(".mkbar"))renderStage();
+/* 촬영표가 '이어서 작성하기'를 가릴 수 있게, 실제로 쓴 글이 있는 묵상 원고를 적어 둡니다 (원고는 큰 저장소에 있어 촬영표가 직접 못 봅니다) */
+const wrote=s=>!!(s&&s.mk&&((s.title||"").trim()!==(s.mk.title||"")||(s.blocks||[]).some(b=>(b.text||"").trim())));
+function index(){try{const L=LIST.map(x=>x.id===SER.id?SER:ls.get("sw.s."+x.id,null)).filter(wrote).map(s=>key(s.mk)),j=JSON.stringify([...new Set(L)]);if(localStorage.getItem("sw.mkw")!==j)localStorage.setItem("sw.mkw",j)}catch(e){}}
+const save0=saveLocal;let was=null;
+saveLocal=function(){const r=save0.apply(this,arguments);if(SER&&SER.mk){const w=SER.id+wrote(SER);if(w!==was){was=w;index()}}return r};
+addEventListener("pagehide",()=>{if(SER)index()});
+/* 렉시오가 원고를 다 불러온 뒤에 받습니다. 먼저 받으면 불러온 원고가 덮어씁니다 */
+function ready(n){if(!SER){if(n<400)setTimeout(ready,50,n+1);return}addEventListener("hashchange",take);take();index();if(mine()&&SER.stage===4&&!$(".mkbar"))renderStage()}
+ready(0);
 })();
